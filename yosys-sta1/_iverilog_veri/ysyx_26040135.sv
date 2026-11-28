@@ -387,41 +387,29 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
     wire [2:0]  bus_icache_awsize;
     wire [1:0]  bus_icache_awburst, bus_icache_bresp;
 
-    assign io_master_awvalid = bus_master_awvalid;
-    assign io_master_awid    = bus_master_awid;
-    assign io_master_awaddr  = bus_master_awaddr;
-    assign io_master_awlen   = bus_master_awlen;
-    assign io_master_awsize  = bus_master_awsize;
-    assign io_master_awburst = bus_master_awburst;
 
-    assign bus_master_awready = io_master_awready;
-    assign io_master_wvalid = bus_master_wvalid;
-    assign io_master_wdata  = bus_master_wdata;
-    assign io_master_wstrb  = bus_master_wstrb;
-    assign io_master_wlast  = bus_master_wlast;
+    assign io_master_awvalid = 1'b0;
+    assign io_master_awid    = 4'h0;
+    assign io_master_awaddr  = 32'h0;
+    assign io_master_awlen   = 8'h0;
+    assign io_master_awsize  = 3'h0;
+    assign io_master_awburst = 2'h0;
 
+    assign io_master_wvalid  = 1'b0;
+    assign io_master_wdata   = 32'h0;
+    assign io_master_wstrb   = 4'h0;
+    assign io_master_wlast   = 1'b0;
 
-    assign bus_master_wready = io_master_wready;
-    assign bus_master_bvalid = io_master_bvalid;
-    assign bus_master_bid    = io_master_bid;
-    assign bus_master_bresp  = io_master_bresp;
+    assign io_master_bready  = 1'b0;
 
+    assign io_master_arvalid = 1'b0;
+    assign io_master_arid    = 4'h0;
+    assign io_master_araddr  = 32'h0;
+    assign io_master_arlen   = 8'h0;
+    assign io_master_arsize  = 3'h0;
+    assign io_master_arburst = 2'h0;
 
-    assign io_master_bready = bus_master_bready;
-    assign io_master_arvalid = bus_master_arvalid;
-    assign io_master_arid    = bus_master_arid;
-    assign io_master_araddr  = bus_master_araddr;
-    assign io_master_arlen   = bus_master_arlen;
-    assign io_master_arsize  = bus_master_arsize;
-    assign io_master_arburst = bus_master_arburst;
-
-    assign bus_master_arready = io_master_arready;
-    assign bus_master_rvalid = io_master_rvalid;
-    assign bus_master_rid    = io_master_rid;
-    assign bus_master_rdata  = io_master_rdata;
-    assign bus_master_rresp  = io_master_rresp;
-    assign bus_master_rlast  = io_master_rlast;
-    assign io_master_rready = bus_master_rready;
+    assign io_master_rready  = 1'b0;
 
 
 
@@ -531,6 +519,48 @@ ysyx_26040135_AXI_CLINT u_clint (
     .bus_rready (bus_clint_rready),
     .clock (clock),
     .reset (reset)
+);
+
+
+ysyx_26040135_AXI_RAM #(
+    .ADDR_WIDTH (20)                 // 1MB
+) ram (
+    .clock              (clock),
+    .reset              (reset),
+
+    .bus_araddr         (bus_master_araddr),
+    .bus_arid           (bus_master_arid),
+    .bus_arlen          (bus_master_arlen),
+    .bus_arsize         (bus_master_arsize),
+    .bus_arburst        (bus_master_arburst),
+    .bus_arvalid        (bus_master_arvalid),
+    .bus_arready        (bus_master_arready),
+
+    .bus_rdata          (bus_master_rdata),
+    .bus_rid            (bus_master_rid),
+    .bus_rresp          (bus_master_rresp),
+    .bus_rlast          (bus_master_rlast),
+    .bus_rvalid         (bus_master_rvalid),
+    .bus_rready         (bus_master_rready),
+
+    .bus_awaddr         (bus_master_awaddr),
+    .bus_awid           (bus_master_awid),
+    .bus_awlen          (bus_master_awlen),
+    .bus_awsize         (bus_master_awsize),
+    .bus_awburst        (bus_master_awburst),
+    .bus_awvalid        (bus_master_awvalid),
+    .bus_awready        (bus_master_awready),
+
+    .bus_wdata          (bus_master_wdata),
+    .bus_wstrb          (bus_master_wstrb),
+    .bus_wlast          (bus_master_wlast),
+    .bus_wvalid         (bus_master_wvalid),
+    .bus_wready         (bus_master_wready),
+
+    .bus_bid            (bus_master_bid),
+    .bus_bresp          (bus_master_bresp),
+    .bus_bvalid         (bus_master_bvalid),
+    .bus_bready         (bus_master_bready)
 );
 
     assign io_slave_awready = 1'b0;

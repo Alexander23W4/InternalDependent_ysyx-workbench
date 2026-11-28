@@ -9,9 +9,31 @@ TOP=
 
 WAVE_FILE=wave.vcd
 
-run:
-iverilog $(FLAGS) $(RESULT) --top $(TOP) $(SOURCES)
-vvp $(RESULT)
+
+PROG       = microbench
+ARCH       = riscv32e-npc
+ELF_SOURCE = /home/wang/InternalDependent_ysyx-workbench/am-kernels/benchmarks/microbench
+
+ELF = ./$(PROG)-$(ARCH).elf         
+HEX = ram_init.hex
+BASE = 0x80000000                 
+
+$(ELF):
+	$(MAKE) -C $(ELF_SOURCE) ARCH=$(ARCH)
+	cp $(ELF_SOURCE)/build/$(ELF) $@
+
+hex: $(ELF)
+	riscv64-unknown-elf-objcopy -O verilog --adjust-vma=-$(BASE) $< $(HEX)
+
+clean:
+	rm -f $(ELF) $(HEX) $(RESULT)
+
+
+run: hex
+	iverilog $(FLAGS) $(RESULT) --top $(TOP) $(SOURCES)
+	vvp $(RESULT)
 
 trace:
-gtkwave $(WAVE_FILE)
+	gtkwave $(WAVE_FILE)
+
+

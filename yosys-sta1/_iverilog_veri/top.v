@@ -58,6 +58,8 @@ module top;
 
     defparam dut.ram.MEM_INIT = 1;
     defparam dut.ram.MEM_FILE = "ram_init.hex";
+    defparam dut.u_icache.MEM_INIT = 1;
+    defparam dut.u_icache.MEM_FILE = "ram_init.hex";
 
 
     integer    cyc      = 0;
@@ -123,7 +125,6 @@ module top;
                 $dumpvars(1, top.dut.GPR);
                 // RAM: 只要控制/握手信号, 不要 mem[]
                 $dumpvars(0, top.dut.ram.rstate);
-                $dumpvars(0, top.dut.ram.wstate);
                 $dumpvars(0, top.dut.ram.bus_arready);
                 $dumpvars(0, top.dut.ram.bus_rvalid);
                 $dumpvars(0, top.dut.ram.bus_rlast);

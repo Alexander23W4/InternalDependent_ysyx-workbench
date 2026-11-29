@@ -134,7 +134,9 @@ module ysyx_26040135_AXI_RAM #(
             wstrb_q    <= 4'h0;
         end else begin
             if (bus_awvalid && bus_awready) begin
-                waddr_q <= bus_awaddr;
+                // ⭐ 写也要按字对齐: LSU 已经把数据按 addr[1:0] 移位并给出 wstrb,
+                //    这里若再用未对齐地址写, 会把偏移算两次 -> 字节写到错地方
+                waddr_q <= {bus_awaddr[31:2], 2'b00};   // 只对齐低 2 位, 高位保留(要用来判断 UART)
                 aw_done <= 1'b1;
             end
             if (bus_wvalid && bus_wready) begin

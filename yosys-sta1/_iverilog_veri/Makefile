@@ -30,7 +30,7 @@ ELF_SOURCE = /home/wang/InternalDependent_ysyx-workbench/am-kernels/benchmarks/m
 ELF = ./$(PROG)-$(ARCH).elf         
 HEX = ram_init.hex
 BASE = 0x80000000
-MAINARGS ?= ref          # microbench/npc 的程序参数, 会被 insert-arg 写进镜像                 
+MAINARGS ?= test         # 和 make ARCH=riscv32e-npc run mainargs=... 对齐(test/ref/huge)                 
 
 DEBUG=0
 DEBUG_FLAG=$(if $(filter 0,$(DEBUG)),,-Ptop.DEBUG_CYC=40)

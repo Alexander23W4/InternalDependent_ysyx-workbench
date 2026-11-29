@@ -72,7 +72,27 @@ module top;
 
             // ---- 波形窗口控制 ----
             if (WAVE_EN && cyc == WAVE_START) begin
-                $dumpvars(0, top);
+                // 只 dump CPU 侧, 不 dump ram 的 mem[](1MB 字节数组会把 VCD 撑爆)
+                $dumpvars(1, top);              // TB: clock/reset
+                $dumpvars(1, top.dut);          // CPU 顶层 wire(bus_* 等)
+                $dumpvars(1, top.dut.ifu);
+                $dumpvars(1, top.dut.idu);
+                $dumpvars(1, top.dut.exu);
+                $dumpvars(1, top.dut.lsu);
+                $dumpvars(1, top.dut.wbu);
+                $dumpvars(1, top.dut.u_icache);
+                $dumpvars(1, top.dut.u_xbar);
+                $dumpvars(1, top.dut.u_clint);
+                $dumpvars(1, top.dut.GPR);
+                // RAM: 只要控制/握手信号, 不要 mem[]
+                $dumpvars(0, top.dut.ram.rstate);
+                $dumpvars(0, top.dut.ram.wstate);
+                $dumpvars(0, top.dut.ram.bus_arready);
+                $dumpvars(0, top.dut.ram.bus_rvalid);
+                $dumpvars(0, top.dut.ram.bus_rlast);
+                $dumpvars(0, top.dut.ram.bus_awready);
+                $dumpvars(0, top.dut.ram.bus_wready);
+                $dumpvars(0, top.dut.ram.bus_bvalid);
                 $display("[TB] 开始 dump 波形 (cyc=%0d)", cyc);
             end
             if (WAVE_EN && WAVE_END != 0 && cyc == WAVE_END) begin
@@ -83,7 +103,6 @@ module top;
             end
 
             cyc <= cyc + 1;
-            $display("@@@");
             $display("[TB] cyc=%0d  pc=%08x  instr=%08x", cyc, dut.ifu.pc, dut.ifu.out_instr);
 
             // pc 变化: 打印前 TRACE_N 条, 并清"卡住"计数

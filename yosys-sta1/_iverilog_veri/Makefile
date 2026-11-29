@@ -14,7 +14,7 @@ WAVE_FILE = wave.vcd
 WAVE_EN   ?= 1
 WAVE_START ?= 0
 WAVE_END   ?= 2000
-CLK_HALF   ?= 5
+CLK_HALF   ?= 1
 
 WAVE_FLAGS = -Ptop.WAVE_EN=$(WAVE_EN) -Ptop.WAVE_START=$(WAVE_START) \
              -Ptop.WAVE_END=$(WAVE_END) -Ptop.CLK_HALF=$(CLK_HALF)
@@ -28,15 +28,16 @@ ELF = ./$(PROG)-$(ARCH).elf
 HEX = ram_init.hex
 BASE = 0x80000000                 
 
-DEBUG=1
+DEBUG=0
 DEBUG_FLAG=$(if $(filter 0,$(DEBUG)),,-Ptop.DEBUG_CYC=40)
 
 GTKW_FILE   ?= wave.gtkw
 GTKW_PERSIST ?= ./scripts/gtkw_persist.py
+RC_FILE      ?= ./trace.rc
 
 WAVE_EN=1
 WAVE_START ?= 0
-WAVE_END ?= 2000
+WAVE_END ?= 0
 WAVE_HALF_PERIOD ?= 1
 
 $(ELF):
@@ -47,7 +48,7 @@ hex: $(ELF)
 	riscv64-unknown-elf-objcopy -O verilog --adjust-vma=-$(BASE) $< $(HEX)
 
 clean:
-	rm -f $(ELF) $(HEX) $(RESULT)
+	rm -f $(ELF) $(HEX) $(RESULT) ./wave.vcd
 
 
 run: hex
@@ -56,8 +57,10 @@ run: hex
 
 
 
+# 波形查看: 先清 wave.gtkw 里过期的 dumpfile 元信息(不补回信号), 再带 save + rc 打开
+#   trace.rc 里 use_big_fonts on -> 每行波形更高(和 npc 一样)
 trace:
 	@python3 $(GTKW_PERSIST) $(WAVE_FILE) $(GTKW_FILE)
-	gtkwave $(WAVE_FILE) $(GTKW_FILE)
+	gtkwave $(WAVE_FILE) $(GTKW_FILE) $(RC_FILE) -7
 
 

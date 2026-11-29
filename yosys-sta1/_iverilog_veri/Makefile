@@ -13,7 +13,7 @@ TOP=top
 WAVE_FILE = wave.vcd
 WAVE_EN   ?= 1
 WAVE_START ?= 0
-WAVE_END   ?= 0
+WAVE_END   ?= 2000
 CLK_HALF   ?= 1
 
 WAVE_FLAGS = -Ptop.WAVE_EN=$(WAVE_EN) -Ptop.WAVE_START=$(WAVE_START) \

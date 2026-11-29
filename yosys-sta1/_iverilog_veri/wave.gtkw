@@ -1,19 +1,19 @@
 [*]
 [*] GTKWave Analyzer v3.3.104 (w)1999-2020 BSI
-[*] Sun Nov 29 04:23:46 2026
+[*] Sun Nov 29 10:44:08 2026
 [*]
 [dumpfile] "/home/wang/InternalDependent_ysyx-workbench/yosys-sta1/_iverilog_veri/wave.vcd"
-[dumpfile_mtime] "Sun Nov 29 04:23:27 2026"
-[dumpfile_size] 32768
+[dumpfile_mtime] "Sun Nov 29 10:38:32 2026"
+[dumpfile_size] 476580
 [savefile] "/home/wang/InternalDependent_ysyx-workbench/yosys-sta1/_iverilog_veri/wave.gtkw"
-[timestart] 92
+[timestart] 94
 [size] 2072 1135
 [pos] -1 -1
-*-1.748826 113 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+*-2.748826 116 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
 [treeopen] top.
 [treeopen] top.dut.
 [sst_width] 300
-[signals_width] 200
+[signals_width] 222
 [sst_expanded] 1
 [sst_vpaned_height] 583
 @28
@@ -32,5 +32,12 @@ top.dut.u_icache.mbus_rready
 top.dut.u_icache.mbus_rvalid
 top.dut.u_icache.next[1:0]
 top.dut.u_icache.instr_valid
+@22
+top.dut.ifu.instr[31:0]
+@28
+top.dut.u_icache.instr_valid
+top.dut.u_icache.state[1:0]
+@29
+top.dut.u_icache.last[1:0]
 [pattern_trace] 1
 [pattern_trace] 0

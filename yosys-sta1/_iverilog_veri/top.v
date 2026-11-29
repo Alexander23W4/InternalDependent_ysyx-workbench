@@ -61,12 +61,16 @@ module top;
         #100;
         reset = 1'b0;
         $display("[TB] reset 释放, 从 pc = %08x 开始执行", dut.ifu.pc);
+        $display("mem[0..7] = %02x %02x %02x %02x %02x %02x %02x %02x",
+            dut.ram.mem[0], dut.ram.mem[1], dut.ram.mem[2], dut.ram.mem[3],
+            dut.ram.mem[4], dut.ram.mem[5], dut.ram.mem[6], dut.ram.mem[7]);
     end
 
     always @(posedge clock) begin
         if (!reset) begin
             cyc <= cyc + 1;
-            // $display("@@@");
+            $display("@@@");
+            $display("[TB] cyc=%0d  pc=%08x  instr=%08x", cyc, dut.ifu.pc, dut.ifu.out_instr);
 
             // pc 变化: 打印前 TRACE_N 条, 并清"卡住"计数
             if (dut.ifu.pc !== last_pc) begin

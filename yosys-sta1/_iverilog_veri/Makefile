@@ -21,6 +21,9 @@ ELF = ./$(PROG)-$(ARCH).elf
 HEX = ram_init.hex
 BASE = 0x80000000                 
 
+DEBUG=1
+DEBUG_FLAG=$(if $(filter 0,$(DEBUG)),,-Ptop.DEBUG_CYC=40)
+
 $(ELF):
 	$(MAKE) -C $(ELF_SOURCE) ARCH=$(ARCH)
 	cp $(ELF_SOURCE)/build/$(ELF) $@
@@ -33,7 +36,7 @@ clean:
 
 
 run: hex
-	$(IVERILOG) $(FLAGS) $(RESULT) -s $(TOP) $(SOURCES)
+	$(IVERILOG) $(FLAGS) $(RESULT) -s $(TOP) $(DEBUG_FLAG) $(SOURCES)
 	$(VVP) $(RESULT)
 
 trace:

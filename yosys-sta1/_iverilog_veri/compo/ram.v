@@ -1,7 +1,7 @@
 
 
 module ysyx_26040135_AXI_RAM #(
-    parameter ADDR_WIDTH = 20,                        // 字节地址位宽(默认 1MB)
+    parameter ADDR_WIDTH = 32,                        // 字节地址位宽(默认 1MB)
     parameter MEM_INIT   = 0,                         // 1 = 用 $readmemh 初始化
     parameter MEM_FILE   = "ram_init.hex"             // 镜像文件(objcopy -O verilog)
 ) (

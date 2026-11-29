@@ -29,7 +29,8 @@ ELF_SOURCE = /home/wang/InternalDependent_ysyx-workbench/am-kernels/benchmarks/m
 
 ELF = ./$(PROG)-$(ARCH).elf         
 HEX = ram_init.hex
-BASE = 0x80000000                 
+BASE = 0x80000000
+MAINARGS ?= ref          # microbench/npc 的程序参数, 会被 insert-arg 写进镜像                 
 
 DEBUG=0
 DEBUG_FLAG=$(if $(filter 0,$(DEBUG)),,-Ptop.DEBUG_CYC=40)
@@ -55,10 +56,12 @@ txt: elf
 	@test -f $(TXT) || riscv64-unknown-elf-objdump -d $(PROG)-$(ARCH).elf > $(TXT)
 	@echo "[txt] $(TXT)"
 
-# 生成 $readmemh 用的镜像: objcopy -O verilog + --adjust-vma 把基址挪到 0
+# 生成 $readmemh 用的镜像:
+#   1) 用 insert-arg 把 mainargs(如 ref/huge) 写进 .bin
+#   2) 把 .bin 直接转成 hex(地址从 0 开始, 因为 npc 的 LMA 就是 0x8000_0000)
 hex: elf
-	riscv64-unknown-elf-objcopy -O verilog --adjust-vma=-$(BASE) $(PROG)-$(ARCH).elf $(HEX)
-	@echo "[hex] $(HEX) 生成完成"
+	$(MAKE) -C $(ELF_SOURCE) ARCH=$(ARCH) mainargs=$(MAINARGS) insert-arg
+	@python3 ./scripts/bin2hex.py $(ELF_SOURCE)/build/$(PROG)-$(ARCH).bin $(HEX)
 
 clean:
 	rm -f $(ELF) $(TXT) $(HEX) $(RESULT) ./wave.vcd

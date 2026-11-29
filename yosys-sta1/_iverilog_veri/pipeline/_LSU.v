@@ -73,10 +73,10 @@ module ysyx_26040135_AXI_LSU (
     } state_t;
     state_t state, next;
     reg aw_done, w_done;              // AW / W 是否已被从设备收下(两者可能不同拍完成)
-    reg aw_done_next, w_done_next;    // 组合下一拍值(供 always_ff 打拍)
+    reg aw_done_next, w_done_next;    
 
 
-    always_ff @(posedge clock or posedge reset) begin
+    always @(posedge clock or posedge reset) begin
         if(reset) begin
             state <= IDLE;
             aw_done <= 1'b0;
@@ -127,7 +127,7 @@ module ysyx_26040135_AXI_LSU (
         end
     end
 
-    always_comb begin
+    always @(*) begin
         bus_wstrb = 4'b0000;  
         bus_arsize = 3'b010;
         bus_awsize = 3'b010;
@@ -158,7 +158,7 @@ module ysyx_26040135_AXI_LSU (
         end 
     end
 
-    always_comb begin
+    always @(*) begin
 
         bus_arvalid = 1'b0;
         bus_araddr = lsu_addr_save;

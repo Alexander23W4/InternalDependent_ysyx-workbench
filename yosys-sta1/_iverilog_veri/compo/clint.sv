@@ -55,7 +55,7 @@ module ysyx_26040135_AXI_CLINT (
     end
 
 
-    always_comb begin
+    always @(*) begin
         bus_arready = 1'b0;
 
         bus_rvalid  = 1'b0;

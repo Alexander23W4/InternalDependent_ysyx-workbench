@@ -1,5 +1,5 @@
 $date
-	Sun Nov 29 12:18:22 2026
+	Sun Nov 29 12:28:17 2026
 $end
 $version
 	Icarus Verilog
@@ -688,911 +688,106 @@ $var wire 3 $& current_index [2:0] $end
 $var parameter 8 %& ARLEN $end
 $var parameter 32 && BEAT_LEN $end
 $var parameter 64 '& CACHE_LINE_BITS $end
-$var parameter 32 (& ICACHE_LINE_AMT $end
-$var parameter 32 )& ICACHE_LINE_BYTES $end
-$var parameter 32 *& INDEX_LEN $end
-$var parameter 32 +& LINE_WORDS $end
-$var parameter 32 ,& OFFSET_LEN $end
-$var parameter 34 -& TAG_LEN $end
-$var reg 2 .& beat [1:0] $end
-$var reg 2 /& fetch_error [1:0] $end
-$var reg 32 0& instr [31:0] $end
+$var parameter 64 (& CACHE_WORDS $end
+$var parameter 32 )& ICACHE_LINE_AMT $end
+$var parameter 32 *& ICACHE_LINE_BYTES $end
+$var parameter 32 +& INDEX_LEN $end
+$var parameter 32 ,& LINE_WORDS $end
+$var parameter 32 -& OFFSET_LEN $end
+$var parameter 34 .& TAG_LEN $end
+$var reg 2 /& beat [1:0] $end
+$var reg 2 0& fetch_error [1:0] $end
+$var reg 32 1& instr [31:0] $end
 $var reg 1 J" instr_valid $end
-$var reg 32 1& mbus_araddr [31:0] $end
-$var reg 2 2& mbus_arburst [1:0] $end
-$var reg 4 3& mbus_arid [3:0] $end
-$var reg 8 4& mbus_arlen [7:0] $end
-$var reg 3 5& mbus_arsize [2:0] $end
+$var reg 32 2& mbus_araddr [31:0] $end
+$var reg 2 3& mbus_arburst [1:0] $end
+$var reg 4 4& mbus_arid [3:0] $end
+$var reg 8 5& mbus_arlen [7:0] $end
+$var reg 3 6& mbus_arsize [2:0] $end
 $var reg 1 ?# mbus_arvalid $end
 $var reg 1 ;# mbus_rready $end
-$var reg 2 6& next [1:0] $end
-$var reg 2 7& rresp_save [1:0] $end
-$var reg 2 8& state [1:0] $end
+$var reg 2 7& next [1:0] $end
+$var reg 2 8& rresp_save [1:0] $end
+$var reg 2 9& state [1:0] $end
 $upscope $end
 $upscope $end
 $upscope $end
 $scope module top $end
 $scope module dut $end
 $scope module u_xbar $end
-$var wire 32 9& clint_m_araddr [31:0] $end
-$var wire 2 :& clint_m_arburst [1:0] $end
-$var wire 4 ;& clint_m_arid [3:0] $end
-$var wire 8 <& clint_m_arlen [7:0] $end
+$var wire 32 :& clint_m_araddr [31:0] $end
+$var wire 2 ;& clint_m_arburst [1:0] $end
+$var wire 4 <& clint_m_arid [3:0] $end
+$var wire 8 =& clint_m_arlen [7:0] $end
 $var wire 1 N# clint_m_arready $end
-$var wire 3 =& clint_m_arsize [2:0] $end
+$var wire 3 >& clint_m_arsize [2:0] $end
 $var wire 1 L# clint_m_arvalid $end
-$var wire 32 >& clint_m_rdata [31:0] $end
-$var wire 4 ?& clint_m_rid [3:0] $end
+$var wire 32 ?& clint_m_rdata [31:0] $end
+$var wire 4 @& clint_m_rid [3:0] $end
 $var wire 1 I# clint_m_rlast $end
 $var wire 1 H# clint_m_rready $end
-$var wire 2 @& clint_m_rresp [1:0] $end
+$var wire 2 A& clint_m_rresp [1:0] $end
 $var wire 1 F# clint_m_rvalid $end
 $var wire 1 ) clock $end
-$var wire 32 A& ifu_s_araddr [31:0] $end
-$var wire 2 B& ifu_s_arburst [1:0] $end
-$var wire 4 C& ifu_s_arid [3:0] $end
-$var wire 8 D& ifu_s_arlen [7:0] $end
+$var wire 32 B& ifu_s_araddr [31:0] $end
+$var wire 2 C& ifu_s_arburst [1:0] $end
+$var wire 4 D& ifu_s_arid [3:0] $end
+$var wire 8 E& ifu_s_arlen [7:0] $end
 $var wire 1 A# ifu_s_arready $end
-$var wire 3 E& ifu_s_arsize [2:0] $end
+$var wire 3 F& ifu_s_arsize [2:0] $end
 $var wire 1 ?# ifu_s_arvalid $end
-$var wire 32 F& ifu_s_rdata [31:0] $end
-$var wire 4 G& ifu_s_rid [3:0] $end
+$var wire 32 G& ifu_s_rdata [31:0] $end
+$var wire 4 H& ifu_s_rid [3:0] $end
 $var wire 1 <# ifu_s_rlast $end
 $var wire 1 ;# ifu_s_rready $end
-$var wire 2 H& ifu_s_rresp [1:0] $end
+$var wire 2 I& ifu_s_rresp [1:0] $end
 $var wire 1 9# ifu_s_rvalid $end
-$var wire 32 I& lsu_s_araddr [31:0] $end
-$var wire 2 J& lsu_s_arburst [1:0] $end
-$var wire 4 K& lsu_s_arid [3:0] $end
-$var wire 8 L& lsu_s_arlen [7:0] $end
+$var wire 32 J& lsu_s_araddr [31:0] $end
+$var wire 2 K& lsu_s_arburst [1:0] $end
+$var wire 4 L& lsu_s_arid [3:0] $end
+$var wire 8 M& lsu_s_arlen [7:0] $end
 $var wire 1 4# lsu_s_arready $end
-$var wire 3 M& lsu_s_arsize [2:0] $end
+$var wire 3 N& lsu_s_arsize [2:0] $end
 $var wire 1 2# lsu_s_arvalid $end
-$var wire 32 N& lsu_s_awaddr [31:0] $end
-$var wire 2 O& lsu_s_awburst [1:0] $end
-$var wire 4 P& lsu_s_awid [3:0] $end
-$var wire 8 Q& lsu_s_awlen [7:0] $end
+$var wire 32 O& lsu_s_awaddr [31:0] $end
+$var wire 2 P& lsu_s_awburst [1:0] $end
+$var wire 4 Q& lsu_s_awid [3:0] $end
+$var wire 8 R& lsu_s_awlen [7:0] $end
 $var wire 1 -# lsu_s_awready $end
-$var wire 3 R& lsu_s_awsize [2:0] $end
+$var wire 3 S& lsu_s_awsize [2:0] $end
 $var wire 1 +# lsu_s_awvalid $end
-$var wire 4 S& lsu_s_bid [3:0] $end
+$var wire 4 T& lsu_s_bid [3:0] $end
 $var wire 1 )# lsu_s_bready $end
-$var wire 2 T& lsu_s_bresp [1:0] $end
+$var wire 2 U& lsu_s_bresp [1:0] $end
 $var wire 1 '# lsu_s_bvalid $end
 $var wire 1 ## lsu_s_rready $end
-$var wire 32 U& lsu_s_wdata [31:0] $end
+$var wire 32 V& lsu_s_wdata [31:0] $end
 $var wire 1 }" lsu_s_wlast $end
 $var wire 1 |" lsu_s_wready $end
-$var wire 4 V& lsu_s_wstrb [3:0] $end
+$var wire 4 W& lsu_s_wstrb [3:0] $end
 $var wire 1 z" lsu_s_wvalid $end
 $var wire 1 u" m_m_arready $end
 $var wire 1 s" m_m_arvalid $end
-$var wire 32 W& m_m_awaddr [31:0] $end
-$var wire 2 X& m_m_awburst [1:0] $end
-$var wire 4 Y& m_m_awid [3:0] $end
-$var wire 8 Z& m_m_awlen [7:0] $end
+$var wire 32 X& m_m_awaddr [31:0] $end
+$var wire 2 Y& m_m_awburst [1:0] $end
+$var wire 4 Z& m_m_awid [3:0] $end
+$var wire 8 [& m_m_awlen [7:0] $end
 $var wire 1 n" m_m_awready $end
-$var wire 3 [& m_m_awsize [2:0] $end
+$var wire 3 \& m_m_awsize [2:0] $end
 $var wire 1 l" m_m_awvalid $end
-$var wire 4 \& m_m_bid [3:0] $end
+$var wire 4 ]& m_m_bid [3:0] $end
 $var wire 1 j" m_m_bready $end
-$var wire 2 ]& m_m_bresp [1:0] $end
-$var wire 1 i" m_m_bvalid $end
-$var wire 32 ^& m_m_rdata [31:0] $end
-$var wire 4 _& m_m_rid [3:0] $end
-$var wire 1 f" m_m_rlast $end
-$var wire 2 `& m_m_rresp [1:0] $end
-$var wire 1 d" m_m_rvalid $end
-$var wire 32 a& m_m_wdata [31:0] $end
-$var wire 1 b" m_m_wlast $end
-$var wire 1 a" m_m_wready $end
-$var wire 4 b& m_m_wstrb [3:0] $end
-$var wire 1 _" m_m_wvalid $end
-$var wire 1 , reset $end
-$var wire 1 c& sel_lsu $end
-$var wire 1 d& sel_ifu $end
-$var wire 1 e" m_m_rready $end
-$var wire 3 e& m_m_arsize [2:0] $end
-$var wire 8 f& m_m_arlen [7:0] $end
-$var wire 4 g& m_m_arid [3:0] $end
-$var wire 2 h& m_m_arburst [1:0] $end
-$var wire 32 i& m_m_araddr [31:0] $end
-$var wire 1 !# lsu_s_rvalid $end
-$var wire 2 j& lsu_s_rresp [1:0] $end
-$var wire 1 $# lsu_s_rlast $end
-$var wire 4 k& lsu_s_rid [3:0] $end
-$var wire 32 l& lsu_s_rdata [31:0] $end
-$var reg 2 m& next [1:0] $end
-$var reg 1 n& sel_clint $end
-$var reg 2 o& state [1:0] $end
-$upscope $end
-$upscope $end
-$upscope $end
-$scope module top $end
-$scope module dut $end
-$scope module u_clint $end
-$var wire 1 ) clock $end
-$var wire 1 , reset $end
-$var wire 1 H# bus_rready $end
-$var wire 1 L# bus_arvalid $end
-$var wire 3 p& bus_arsize [2:0] $end
-$var wire 8 q& bus_arlen [7:0] $end
-$var wire 4 r& bus_arid [3:0] $end
-$var wire 2 s& bus_arburst [1:0] $end
-$var wire 32 t& bus_araddr [31:0] $end
-$var parameter 32 u& MTIMEH_ADDR $end
-$var parameter 32 v& MTIME_ADDR $end
-$var reg 32 w& araddr_save [31:0] $end
-$var reg 1 N# bus_arready $end
-$var reg 32 x& bus_rdata [31:0] $end
-$var reg 4 y& bus_rid [3:0] $end
-$var reg 1 I# bus_rlast $end
-$var reg 2 z& bus_rresp [1:0] $end
-$var reg 1 F# bus_rvalid $end
-$var reg 64 {& mtime [63:0] $end
-$var reg 2 |& next [1:0] $end
-$var reg 2 }& state [1:0] $end
-$upscope $end
-$upscope $end
-$upscope $end
-$scope module top $end
-$scope module dut $end
-$scope module GPR $end
-$var wire 1 ) clock $end
-$var wire 1 ~& wen_r $end
-$var wire 1 n wen $end
-$var wire 32 !' wdata [31:0] $end
-$var wire 4 "' waddr_idx [3:0] $end
-$var wire 5 #' waddr [4:0] $end
-$var wire 1 +" ren $end
-$var wire 4 $' raddr2_idx [3:0] $end
-$var wire 5 %' raddr2 [4:0] $end
-$var wire 4 &' raddr1_idx [3:0] $end
-$var wire 5 '' raddr1 [4:0] $end
-$var reg 32 (' rdata1 [31:0] $end
-$var reg 32 )' rdata2 [31:0] $end
-$upscope $end
-$upscope $end
-$upscope $end
-$scope module top $end
-$scope module dut $end
-$scope module ram $end
-$var reg 1 *' rstate $end
-$upscope $end
-$upscope $end
-$upscope $end
-$scope module top $end
-$scope module dut $end
-$scope module ram $end
-$var reg 2 +' wstate [1:0] $end
-$upscope $end
-$upscope $end
-$upscope $end
-$scope module top $end
-$scope module dut $end
-$scope module ram $end
-$var reg 1 u" bus_arready $end
-$upscope $end
-$upscope $end
-$upscope $end
-$scope module top $end
-$scope module dut $end
-$scope module ram $end
-$var reg 1 d" bus_rvalid $end
-$upscope $end
-$upscope $end
-$upscope $end
-$scope module top $end
-$scope module dut $end
-$scope module ram $end
-$var reg 1 f" bus_rlast $end
-$upscope $end
-$upscope $end
-$upscope $end
-$scope module top $end
-$scope module dut $end
-$scope module ram $end
-$var reg 1 n" bus_awready $end
-$upscope $end
-$upscope $end
-$upscope $end
-$scope module top $end
-$scope module dut $end
-$scope module ram $end
-$var reg 1 a" bus_wready $end
-$upscope $end
-$upscope $end
-$upscope $end
-$scope module top $end
-$scope module dut $end
-$scope module ram $end
-$var reg 1 i" bus_bvalid $end
-$upscope $end
-$upscope $end
-$upscope $end
-$enddefinitions $end
-$comment Show the parameter values. $end
-$dumpall
-b10000000000000000000000000 v&
-b10000000000000000000000100 u&
-b11001 -&
-b100 ,&
-b100 +&
-b11 *&
-b10000 )&
-b1000 (&
-b10000000 '&
-b10 &&
-b11 %&
-1v%
-0u%
-b0 O$
-b11 N$
-b10 M$
-b1 L$
-b0 (
-b10100 '
-b1 &
-b110010 %
-b111110100 $
-b111101000010010000000 #
-b101000 "
-b1 !
-$end
-#101
-$dumpvars
-b0 +'
-0*'
-bx )'
-bx ('
-bx ''
-bx &'
-bx %'
-bx $'
-bx #'
-bx "'
-bx !'
-0~&
-b0 }&
-b0 |&
-b1 {&
-b0 z&
-b0 y&
-b0 x&
-bx w&
-bx t&
-b0 s&
-b0 r&
-b0 q&
-b10 p&
-b0 o&
-0n&
-b0 m&
-b0 l&
-b0 k&
-b0 j&
-b10000000000000000000000000000000 i&
-b1 h&
-b0 g&
-b11 f&
-b10 e&
-0d&
-0c&
-b0 b&
-bx a&
-b0 `&
-b0 _&
-b0 ^&
-b0 ]&
-b0 \&
-b10 [&
-b0 Z&
-b0 Y&
-b0 X&
-bx W&
-b0 V&
-bx U&
-b0 T&
-b0 S&
-b10 R&
-b0 Q&
-b0 P&
-b0 O&
-bx N&
-b10 M&
-b0 L&
-b0 K&
-b0 J&
-bx I&
-b0 H&
-b0 G&
-b0 F&
-b10 E&
-b11 D&
-b0 C&
-b1 B&
-b10000000000000000000000000000000 A&
-b0 @&
-b0 ?&
-b0 >&
-b10 =&
-b0 <&
-b0 ;&
-b0 :&
-bx 9&
-b0 8&
-b0 7&
-b1 6&
-b10 5&
-b11 4&
-b0 3&
-b1 2&
-b10000000000000000000000000000000 1&
-b0 0&
-b0 /&
-bx .&
-b0 $&
-b1000000000000000000000000 #&
-b0 "&
-b10000000000000000000000000000000 !&
-b0 ~%
-b0 }%
-b0 |%
-b10000000000000000000000000000000 {%
-bx z%
-0y%
-bx x%
-0w%
-bx t%
-bx s%
-0r%
-0q%
-b0 p%
-xo%
-bx n%
-bx m%
-b0 l%
-bx k%
-bx j%
-bx i%
-xh%
-bx g%
-b0 f%
-bx e%
-b10 d%
-b0 c%
-b0 b%
-b0 a%
-bx `%
-b10 _%
-b0 ^%
-b0 ]%
-b0 \%
-bx [%
-0Z%
-0Y%
-b0 X%
-b0 W%
-b0 V%
-b0 U%
-b0 T%
-xS%
-xR%
-xQ%
-bx P%
-bx O%
-bx N%
-bx M%
-bx L%
-bx K%
-bx J%
-b11 I%
-bx H%
-xG%
-xF%
-0E%
-xD%
-xC%
-xB%
-b0 A%
-x@%
-x?%
-x>%
-x=%
-x<%
-x;%
-x:%
-x9%
-x8%
-x7%
-x6%
-x5%
-bx 4%
-bx 3%
-bx 2%
-bx 1%
-bx 0%
-bx /%
-bx .%
-b0 -%
-b0 ,%
-bx +%
-bx *%
-bx )%
-x(%
-x'%
-b0 &%
-b1111001011100110111100101111000 %%
-bx $%
-b1100000000000 #%
-x"%
-bx !%
-b0 ~$
-b1 }$
-bx |$
-b1100011010110011010000111 {$
-xz$
-xy$
-bx x$
-bx w$
-xv$
-xu$
-xt$
-xs$
-xr$
-xq$
-b11 p$
-bx o$
-bx n$
-xm$
-xl$
-xk$
-xj$
-xi$
-xh$
-b0 g$
-xf$
-xe$
-xd$
-bx c$
-b0 b$
-bx a$
-x`$
-x_$
-x^$
-x]$
-x\$
-x[$
-xZ$
-xY$
-xX$
-b0 W$
-b0 V$
-xU$
-xT$
-xS$
-xR$
-xQ$
-bx P$
-bx K$
-bx J$
-bx I$
-xH$
-b0 G$
-bx F$
-b0 E$
-bx D$
-b0 C$
-b0 B$
-bx A$
-bx @$
-bx ?$
-bx >$
-b0x =$
-b0x <$
-b0x ;$
-b0x :$
-bx 9$
-bx 8$
-bx 7$
-bx 6$
-bx 5$
-bx 4$
-bx 3$
-x2$
-x1$
-x0$
-x/$
-x.$
-bx -$
-bx ,$
-x+$
-bx *$
-bx )$
-x($
-x'$
-x&$
-x%$
-x$$
-bx #$
-bx "$
-b0 !$
-b0 ~#
-b0 }#
-bx |#
-b0 {#
-b0 z#
-b0 y#
-b0 x#
-b0 w#
-b0 v#
-b0 u#
-b0 t#
-b0 s#
-b0 r#
-b0 q#
-bx p#
-b0 o#
-b0 n#
-b1 m#
-bx l#
-b10000000000000000000000000000000 k#
-bx j#
-b0 i#
-b1 h#
-0g#
-b10000000000000000000000000000000 f#
-b0 e#
-b0 d#
-bx c#
-b0 b#
-b0 a#
-0`#
-0_#
-0^#
-0]#
-0\#
-b0 [#
-b0 Z#
-0Y#
-0X#
-0W#
-0V#
-0U#
-0T#
-0S#
-bx R#
-b0 Q#
-b0 P#
-b0 O#
-0N#
-b10 M#
-0L#
-b0 K#
-b0 J#
-0I#
-0H#
-b0 G#
-0F#
-b10000000000000000000000000000000 E#
-b1 D#
-b0 C#
-b11 B#
-0A#
-b10 @#
-0?#
-b0 >#
-b0 =#
-0<#
-0;#
-b0 :#
-09#
-bx 8#
-b0 7#
-b0 6#
-b0 5#
-04#
-b10 3#
-02#
-bx 1#
-b0 0#
-b0 /#
-b0 .#
-1-#
-b10 ,#
-0+#
-b0 *#
-0)#
-b0 (#
-0'#
-b0 &#
-b0 %#
-0$#
-0##
-b0 "#
-0!#
-bx ~"
-1}"
-0|"
-b0 {"
-0z"
-b10000000000000000000000000000000 y"
-b1 x"
-b0 w"
-b11 v"
-1u"
-b10 t"
-0s"
-bx r"
-b0 q"
-b0 p"
-b0 o"
-1n"
-b10 m"
-0l"
-b0 k"
-0j"
-0i"
-b0 h"
-b0 g"
-0f"
-0e"
-0d"
-bx c"
-1b"
-0a"
-b0 `"
-0_"
-0^"
-0]"
-0\"
-0["
-0Z"
-0Y"
-0X"
-1W"
-0V"
-b10000000000000000000000000000000 U"
-b0 T"
-1S"
-0R"
-bx Q"
-0P"
-xO"
-xN"
-b0 M"
-b0 L"
-b0 K"
-0J"
-xI"
-b11 H"
-xG"
-0F"
-0E"
-0D"
-0C"
-0B"
-0A"
-bx @"
-bx ?"
-0>"
-0="
-0<"
-0;"
-0:"
-bx 9"
-bx 8"
-bx 7"
-b0 6"
-bx 5"
-bx 4"
-bx 3"
-bx 2"
-bx 1"
-x0"
-1/"
-1."
-1-"
-1,"
-0+"
-b0 *"
-bx )"
-b0 ("
-bx '"
-0&"
-0%"
-0$"
-0#"
-0""
-0!"
-0~
-0}
-0|
-0{
-0z
-0y
-0x
-0w
-xv
-xu
-0t
-0s
-0r
-0q
-bx p
-bx o
-0n
-0m
-0l
-zk
-bz j
-0i
-zh
-bz g
-0f
-b0 e
-zd
-0c
-b0 b
-b0 a
-0`
-b0 _
-z^
-b0 ]
-z\
-bz [
-0Z
-bz Y
-bz X
-bz W
-bz V
-zU
-bz T
-0S
-bz R
-bz Q
-bz P
-bz O
-0N
-b0 M
-zL
-0K
-b0 J
-zI
-bz H
-0G
-zF
-bz E
-bz D
-zC
-bz B
-0A
-bz @
-0?
-b0 >
-z=
-b0 <
-b0 ;
-b0 :
-b0 9
-08
-b0 7
-z6
-b0 5
-b0 4
-b0 3
-b0 2
-01
-b0 0
-b0 /
-b0 .
-b1 -
-0,
-b10000000000000000000000000000000 +
-0*
-1)
-$end
-#102
-0)
-#103
-b1 m&
-1?#
-b1 .
-b10 -
-b1 8&
-b10 {&
-b10 }$
-1)
-#104
-0)
-#105
-1s"
-b10 6&
-1?#
-1A#
-b10 .
-b11 -
-b11 }$
-1d&
-b1 o&
-b11 {&
-b0 .&
-1)
-#106
-0)
-#107
-0s"
-1e"
-b10000010011 &#
-b10000010011 V%
-b10000010011 l&
-1!#
-0A#
+$var wire 2 ^& m_m_bresp [1:0] $end
+$var wire 1 i" m_m_bvalid $                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                1101111 G&
+b1011100100000000101000011101111 h"
+b1011100100000000101000011101111 _&
 1;#
-0?#
-b10000010011 >#
-b10000010011 ~%
-b10000010011 F&
-b10000010011 h"
-b10000010011 ^&
-19#
-1d"
-0u"
-b11 .
-b100 -
-b10 8&
-1*'
-b100 {&
-b100 }$
+b110 .
+b111 -
+b111 }$
+b111 |&
+b11 /&
 1)
-#108
+#114
 0)
-#109
-b10000000100010111 &#
-b10000000100010111 V%
-b10000000100010111 l&
-b10000000100010111 >#
-b10000000100010111 ~%
-b10000000100010111 F&
-b10000000100010111 h"
-b10000000100010111 ^&
-1;#
-b100 .
-b101 -
-b101 }$
-b101 {&
-b1 .&
-1)
-#110
-0)
-#111
-b11111111110000010000000100010011 &#
-b11111111110000010000000100010011 V%
-b11111111110000010000000100010011 l&
-1;#
-b11111111110000010000000100010011 >#
-b11111111110000010000000100010011 ~%
-b11111111110000010000000100010011 F&
-b11111111110000010000000100010011 h"
-b11111111110000010000000100010011 ^&
-b101 .
-b110 -
-b10 .&
-b110 {&
-b110 }$
-1)
-#112
-0)
-#113
-b0 6&
-1$#
-b1011100100000000101000011101111 &#
-b1011100100000000101000011101111 V%
-b1011100100000000101000011101111 l&
-b0 m&
-1<#
-1f"
-b1011100100000000101000011101111 >#
-b1011100100000000101000011101111 ~%
-b1011100100000000101000011101111 F&
-b10111001000000001010000111
+#115

@@ -46,7 +46,10 @@ module ysyx_26040135_AXI_ICACHE (
 
 
 
-    logic [CACHE_LINE_BITS-1:0] icache [0:ICACHE_LINE_AMT-1];     // icache
+    localparam CACHE_WORDS     = ICACHE_LINE_AMT * LINE_WORDS;
+
+    logic [31:0] icache [0:CACHE_WORDS-1];
+
 
     logic [TAG_LEN-1:0]         tag    [0:ICACHE_LINE_AMT-1];
     logic                       valid  [0:ICACHE_LINE_AMT-1];
@@ -110,7 +113,7 @@ module ysyx_26040135_AXI_ICACHE (
             // burst每一拍
             if(state == MISS_R && mbus_rvalid) begin
                 if(mbus_rresp == 2'b00) begin
-                    icache[current_index][beat*32 +: 32] <= mbus_rdata;     // ⭐
+                    icache[current_index * LINE_WORDS + beat] <= mbus_rdata;     // ⭐
 
                     if(mbus_rlast) begin
                         valid[current_index] <= 1'b1;   // 整行收齐了才算有效
@@ -155,7 +158,7 @@ module ysyx_26040135_AXI_ICACHE (
                     end
                     else if(current_tag == tag[current_index] && valid[current_index] == 1'b1) begin    // cache hit
                         instr_valid = 1'b1;
-                        instr = icache[current_index][current_word*32 +: 32]; 
+                        instr = icache[current_index * LINE_WORDS + current_word[BEAT_LEN-1:0]]; 
                     end else begin
                         next = MISS_AR;     // cache miss
                     end

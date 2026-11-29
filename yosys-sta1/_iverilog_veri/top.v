@@ -77,7 +77,11 @@ module top;
                 $dumpvars(0, top.dut.ram.bus_bvalid);
                 $display("[TB] 开始 dump 波形 (cyc=%0d)", cyc);
             end
-            
+
+            if(WAVE_EN) begin
+                $dumpflush;
+            end
+
             if (WAVE_EN && WAVE_END != 0 && cyc == WAVE_END) begin
                 $dumpoff;
                 $dumpflush;

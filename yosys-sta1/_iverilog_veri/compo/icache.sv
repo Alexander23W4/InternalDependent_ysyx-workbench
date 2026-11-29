@@ -36,7 +36,6 @@ module ysyx_26040135_AXI_ICACHE (
     always @( posedge clock or posedge reset ) begin
         if(reset) begin
             state <= IDLE;
-
         end else begin
             state <= next;
         end

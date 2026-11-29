@@ -6,7 +6,7 @@ module top;
     parameter MAX_CYC   = 2000000;      // 超时拍数
     parameter TRACE_N   = 50;           // 前 N 条 pc 打印出来
     parameter STUCK_CYC = 500;          // pc 连续不变多少拍认为程序结束
-    parameter DUMP_VCD  = 0;            // 1 = 打开 wave.vcd
+    parameter DUMP_VCD  = 1;            // 1 = 打开 wave.vcd
     parameter DEBUG_CYC = 0;            // >0: 前 N 拍打印握手链，排查卡死用
     parameter CLK_HALF  = 5;            // 半周期 5ns -> 100MHz
 
@@ -30,6 +30,10 @@ module top;
     defparam dut.ram.MEM_FILE = "ram_init.hex";
 
 
+    integer    cyc      = 0;
+    reg [31:0] last_pc  = 32'h0;
+    integer    same_cnt = 0;
+
     // ------------------------- 握手链调试打印 -------------------------
     // DEBUG_CYC > 0 时，前 DEBUG_CYC 拍把 IFU / icache / xbar / RAM 的握手状态打出来
     always @(posedge clock) begin
@@ -47,9 +51,6 @@ module top;
     end
 
     // ------------------------- 运行控制 -------------------------
-    integer    cyc      = 0;
-    reg [31:0] last_pc  = 32'h0;
-    integer    same_cnt = 0;
 
     initial begin
         if (DUMP_VCD) begin
@@ -65,6 +66,7 @@ module top;
     always @(posedge clock) begin
         if (!reset) begin
             cyc <= cyc + 1;
+            // $display("@@@");
 
             // pc 变化: 打印前 TRACE_N 条, 并清"卡住"计数
             if (dut.ifu.pc !== last_pc) begin

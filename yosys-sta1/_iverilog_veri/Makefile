@@ -1,4 +1,7 @@
 
+IVERILOG=/home/wang/oss-cad-suite/bin/iverilog
+VVP=/home/wang/oss-cad-suite/bin/vvp
+
 SOURCES=$(shell find ./ -type f \( -name "*.v" -o -name "*.sv" \) | sort)
 
 FLAGS=-g2012 -Wall -o
@@ -30,8 +33,8 @@ clean:
 
 
 run: hex
-	iverilog $(FLAGS) $(RESULT) -s $(TOP) $(SOURCES)
-	vvp $(RESULT)
+	$(IVERILOG) $(FLAGS) $(RESULT) -s $(TOP) $(SOURCES)
+	$(VVP) $(RESULT)
 
 trace:
 	gtkwave $(WAVE_FILE)

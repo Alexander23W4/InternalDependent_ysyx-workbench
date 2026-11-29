@@ -100,7 +100,70 @@ module ysyx_26040135_EXU (
 
     reg taken_save;
 
+    // ------------------------ 控制RAW阻塞的相关信号  
+    wire read = lw_save | lh_save | lb_save | lbu_save | lhu_save;
+    wire write = sw_save | sh_save | sb_save;
+    assign is_ls = read | write;
+    wire is_nlwb = beq_save | bne_save | blt_save | bge_save | bltu_save | bgeu_save | ecall_save | ebreak_save | fence_i_save | mret_save | exception;
+    wire exception = exception_0_save | exception_1_save | exception_2_save;
 
+    // rs 读寄存器相关
+    wire nrs = jal_save | lui_save | auipc_save | fence_i_save | ecall_save | ebreak_save | exception;  // 这几个不需要读取, 没有gpr依赖问题
+    wire r_type = add_save | sub_save | sll_save | slt_save | sltu_save | xor_inst_save | srl_save | sra_save | or_inst_save | and_inst_save;
+    wire s_type = sb_save | sh_save | sw_save;
+    wire b_type = beq_save | bne_save | blt_save | bge_save | bltu_save | bgeu_save;
+    wire rsb_type = r_type | s_type | b_type;   // 要读rs1 和 rs2 的
+    wire single_rs = ~rsb_type & ~nrs;    // ⭐: 注意, 这个是会有变化的, 如果其他类型支持的instr增加, 就不一定对了
+
+    // gpr_read_valid = 没有 RAW 冒险 (注意: 不读 GPR 的指令也必须为 1, 否则会卡死)
+    wire gpr_read_valid = !((rsb_type && (rd_list[rs1_save] || rd_list[rs2_save])) || (single_rs && rd_list[rs1_save]));   // 会读gpr且gpr存在io前后依赖问题
+
+
+
+    // ------------------------ EX阶段的组合计算逻辑(EX)    ⭐: 这里用来计算的信号已经全部是寄存器信号了, 所以不会有向前的组合路径延伸
+
+    wire [4:0] shamt_r = rdata2[4:0];
+    wire [4:0] shamt_i = imm_save[4:0];
+    wire [31:0] add1 = (auipc_save | jal_save | blt_save | bltu_save | bge_save | bgeu_save | bne_save | beq_save) ? pc_save : rdata1;
+    wire [31:0] add2 = add_save ? rdata2 : imm_save;  
+    wire [31:0] add_rst_w = add1 + add2;      // ⭐
+    wire [31:0] sub_rst  = rdata1 - rdata2;
+    wire [31:0] xor_rst  = rdata1 ^ rdata2;
+    wire [31:0] xori_rst = rdata1 ^ imm_save;
+    wire [31:0] or_rst   = rdata1 | rdata2;
+    wire [31:0] ori_rst  = rdata1 | imm_save;
+    wire [31:0] and_rst  = rdata1 & rdata2;
+    wire [31:0] andi_rst = rdata1 & imm_save;
+
+    wire [31:0] slt_rst   = {31'b0, cmp_lt};
+    wire [31:0] sltu_rst  = {31'b0, cmp_ltu};
+    wire [31:0] slti_rst  = {31'b0, ($signed(rdata1) < $signed(imm_save))};
+    wire [31:0] sltiu_rst = {31'b0, (rdata1 < imm_save)};
+
+
+    wire [31:0] sll_rst   = rdata1 << shamt_r;
+    wire [31:0] slli_rst  = rdata1 << shamt_i;
+    wire [31:0] srl_rst   = rdata1 >> shamt_r;
+    wire [31:0] srli_rst  = rdata1 >> shamt_i;
+    wire [31:0] sra_rst   = $signed(rdata1) >>> shamt_r;
+    wire [31:0] srai_rst  = $signed(rdata1) >>> shamt_i;
+
+    reg [31:0] csrr_wb;
+    reg [2:0] csrr_wb_en;
+
+    reg [31:0] pc_next_dft;
+    reg [31:0] add_rst_w_save;
+    reg cmp_lt;
+    reg cmp_eq;
+    reg cmp_ltu;
+
+    wire br_taken = (blt_save  &  cmp_lt) |
+                    (beq_save  &  cmp_eq) |
+                    (bne_save  & ~cmp_eq) |
+                    (bge_save  & ~cmp_lt) |
+                    (bltu_save &  cmp_ltu)|
+                    (bgeu_save & ~cmp_ltu);
+                    
 
     always @(*) begin   // 这个在没in握手的时候就完成, 握手时用csr_rst_save锁存
         case(imm[11:0])
@@ -335,61 +398,8 @@ module ysyx_26040135_EXU (
         if(next == EX) begin
             ren = 1'b1;
         end
-
     end 
 
-    // ------------------------ 控制RAW阻塞的相关信号  
-    wire read = lw_save | lh_save | lb_save | lbu_save | lhu_save;
-    wire write = sw_save | sh_save | sb_save;
-    assign is_ls = read | write;
-    wire is_nlwb = beq_save | bne_save | blt_save | bge_save | bltu_save | bgeu_save | ecall_save | ebreak_save | fence_i_save | mret_save | exception;
-    wire exception = exception_0_save | exception_1_save | exception_2_save;
-
-    // rs 读寄存器相关
-    wire nrs = jal_save | lui_save | auipc_save | fence_i_save | ecall_save | ebreak_save | exception;  // 这几个不需要读取, 没有gpr依赖问题
-    wire r_type = add_save | sub_save | sll_save | slt_save | sltu_save | xor_inst_save | srl_save | sra_save | or_inst_save | and_inst_save;
-    wire s_type = sb_save | sh_save | sw_save;
-    wire b_type = beq_save | bne_save | blt_save | bge_save | bltu_save | bgeu_save;
-    wire rsb_type = r_type | s_type | b_type;   // 要读rs1 和 rs2 的
-    wire single_rs = ~rsb_type & ~nrs;    // ⭐: 注意, 这个是会有变化的, 如果其他类型支持的instr增加, 就不一定对了
-
-    // gpr_read_valid = 没有 RAW 冒险 (注意: 不读 GPR 的指令也必须为 1, 否则会卡死)
-    wire gpr_read_valid = !((rsb_type && (rd_list[rs1_save] || rd_list[rs2_save])) || (single_rs && rd_list[rs1_save]));   // 会读gpr且gpr存在io前后依赖问题
-
-
-
-
-
-    // ------------------------ EX阶段的组合计算逻辑(EX)    ⭐: 这里用来计算的信号已经全部是寄存器信号了, 所以不会有向前的组合路径延伸
-
-    wire [4:0] shamt_r = rdata2[4:0];
-    wire [4:0] shamt_i = imm_save[4:0];
-    wire [31:0] add1 = (auipc_save | jal_save | blt_save | bltu_save | bge_save | bgeu_save | bne_save | beq_save) ? pc_save : rdata1;
-    wire [31:0] add2 = add_save ? rdata2 : imm_save;  
-    wire [31:0] add_rst_w = add1 + add2;      // ⭐
-    wire [31:0] sub_rst  = rdata1 - rdata2;
-    wire [31:0] xor_rst  = rdata1 ^ rdata2;
-    wire [31:0] xori_rst = rdata1 ^ imm_save;
-    wire [31:0] or_rst   = rdata1 | rdata2;
-    wire [31:0] ori_rst  = rdata1 | imm_save;
-    wire [31:0] and_rst  = rdata1 & rdata2;
-    wire [31:0] andi_rst = rdata1 & imm_save;
-
-    wire [31:0] slt_rst   = {31'b0, cmp_lt};
-    wire [31:0] sltu_rst  = {31'b0, cmp_ltu};
-    wire [31:0] slti_rst  = {31'b0, ($signed(rdata1) < $signed(imm_save))};
-    wire [31:0] sltiu_rst = {31'b0, (rdata1 < imm_save)};
-
-
-    wire [31:0] sll_rst   = rdata1 << shamt_r;
-    wire [31:0] slli_rst  = rdata1 << shamt_i;
-    wire [31:0] srl_rst   = rdata1 >> shamt_r;
-    wire [31:0] srli_rst  = rdata1 >> shamt_i;
-    wire [31:0] sra_rst   = $signed(rdata1) >>> shamt_r;
-    wire [31:0] srai_rst  = $signed(rdata1) >>> shamt_i;
-
-    reg [31:0] csrr_wb;
-    reg [2:0] csrr_wb_en;
     
 
     always @(*) begin
@@ -451,11 +461,6 @@ module ysyx_26040135_EXU (
 
     end
 
-    reg [31:0] pc_next_dft;
-    reg [31:0] add_rst_w_save;
-    reg cmp_lt;
-    reg cmp_eq;
-    reg cmp_ltu;
 
     always @(posedge clock) begin
         if(state == EX) begin
@@ -466,15 +471,6 @@ module ysyx_26040135_EXU (
             cmp_eq <= (rdata1 == rdata2);
         end
     end
-
-
-
-    wire br_taken = (blt_save  &  cmp_lt) |
-                    (beq_save  &  cmp_eq) |
-                    (bne_save  & ~cmp_eq) |
-                    (bge_save  & ~cmp_lt) |
-                    (bltu_save &  cmp_ltu)|
-                    (bgeu_save & ~cmp_ltu);
 
     always @(*) begin
         pc_flush = ({32{jalr_save }} & {add_rst_w_save[31:1], 1'b0}) |

@@ -39,15 +39,29 @@ GTKW_PERSIST ?= ./scripts/gtkw_persist.py
 RC_FILE      ?= ./trace.rc
 
 
-$(ELF):
-	$(MAKE) -C $(ELF_SOURCE) ARCH=$(ARCH)
-	cp $(ELF_SOURCE)/build/$(ELF) $@
+TXT = ./$(PROG)-$(ARCH).txt
 
-hex: $(ELF)
-	riscv64-unknown-elf-objcopy -O verilog --adjust-vma=-$(BASE) $< $(HEX)
+.PHONY: elf txt hex run trace spin clean clean_elf
+
+# 只编译不仿真: 生成 ELF + 反汇编 txt, 拷到本目录
+elf:
+	$(MAKE) -C $(ELF_SOURCE) ARCH=$(ARCH)
+	cp $(ELF_SOURCE)/build/$(PROG)-$(ARCH).elf .
+	cp $(ELF_SOURCE)/build/$(PROG)-$(ARCH).txt .
+	@echo "[elf] $(PROG)-$(ARCH).elf / .txt 已就绪"
+
+# 反汇编(如果 build 里没有就自己 objdump)
+txt: elf
+	@test -f $(TXT) || riscv64-unknown-elf-objdump -d $(PROG)-$(ARCH).elf > $(TXT)
+	@echo "[txt] $(TXT)"
+
+# 生成 $readmemh 用的镜像: objcopy -O verilog + --adjust-vma 把基址挪到 0
+hex: elf
+	riscv64-unknown-elf-objcopy -O verilog --adjust-vma=-$(BASE) $(PROG)-$(ARCH).elf $(HEX)
+	@echo "[hex] $(HEX) 生成完成"
 
 clean:
-	rm -f $(ELF) $(HEX) $(RESULT) ./wave.vcd
+	rm -f $(ELF) $(TXT) $(HEX) $(RESULT) ./wave.vcd
 
 
 run: hex

@@ -81,7 +81,8 @@ module ysyx_26040135_AXI_RAM #(
                 R_IDLE: begin
                     if (bus_arvalid) begin
                         bus_arready <= 1'b0;
-                        raddr_q     <= bus_araddr;
+                        // ⭐ 读数据要按"字对齐"返回, 字节选择由 LSU 用 addr[1:0] 自己做
+                        raddr_q     <= {bus_araddr[ADDR_WIDTH-1:2], 2'b00};
                         rlen_q      <= bus_arlen;
                         bus_rvalid  <= 1'b1;
                         bus_rlast   <= (bus_arlen == 8'h00);
@@ -89,7 +90,7 @@ module ysyx_26040135_AXI_RAM #(
                         if (bus_araddr[31:16] == 16'h1000)
                             bus_rdata <= (bus_araddr[7:0] == 8'h05) ? 32'h0000_0020 : 32'h0;
                         else
-                            bus_rdata <= rd_word(bus_araddr[ADDR_WIDTH-1:0]);
+                            bus_rdata <= rd_word({bus_araddr[ADDR_WIDTH-1:2], 2'b00});
                         rstate      <= R_DATA;
                     end
                 end

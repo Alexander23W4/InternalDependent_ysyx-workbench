@@ -1,6 +1,6 @@
-`timescale 1ns/1ns
 module ysyx_26040135_dbg_register(
     input clock,
+    input reset,
     input wen,
     input ren,
     
@@ -20,10 +20,14 @@ module ysyx_26040135_dbg_register(
 
     wire wen_r = wen & (|waddr_idx);
 
-    always @(posedge clock) begin
-        if(ren) begin
-            rdata1 <= gpr[raddr1_idx];
-            rdata2 <= gpr[raddr2_idx];
+    always @(posedge clock or posedge reset) begin
+        if(reset) begin
+            gpr[0] <= '0;
+        end else begin
+            if(ren) begin
+                rdata1 <= gpr[raddr1_idx];
+                rdata2 <= gpr[raddr2_idx];
+            end
         end
     end
 

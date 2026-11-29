@@ -65,6 +65,32 @@ module top;
     integer    same_cnt = 0;
 
 
+    // ------------------------- X 检测 -------------------------
+    // 只看 pc 和访存地址(IFU 取指地址 / LSU 读地址 / LSU 写地址)
+    // 只要其中任何一个 bit 是 X/Z, 立即报错并结束仿真
+    parameter X_CHECK = 1;
+
+    always @(posedge clock) begin
+        if (!reset && X_CHECK) begin
+            if (^{dut.ifu.pc} === 1'bx) begin
+                $display("[X] pc             = %b  (c=%0d t=%0t)", dut.ifu.pc, cyc, $time);
+                $display("[X] X on pc, finish"); $finish;
+            end
+            if (dut.ifu.fetch_valid && (^{dut.ifu.fetch_addr} === 1'bx)) begin
+                $display("[X] ifu.fetch_addr = %b  (c=%0d t=%0t)", dut.ifu.fetch_addr, cyc, $time);
+                $display("[X] X on ifu.fetch_addr, finish"); $finish;
+            end
+            if (dut.lsu.bus_arvalid && (^{dut.lsu.bus_araddr} === 1'bx)) begin
+                $display("[X] lsu.bus_araddr = %b  (c=%0d t=%0t)", dut.lsu.bus_araddr, cyc, $time);
+                $display("[X] X on lsu.bus_araddr, finish"); $finish;
+            end
+            if (dut.lsu.bus_awvalid && (^{dut.lsu.bus_awaddr} === 1'bx)) begin
+                $display("[X] lsu.bus_awaddr = %b  (c=%0d t=%0t)", dut.lsu.bus_awaddr, cyc, $time);
+                $display("[X] X on lsu.bus_awaddr, finish"); $finish;
+            end
+        end
+    end
+
     // ------------------------- 运行控制 -------------------------
 
     initial begin
@@ -118,8 +144,19 @@ module top;
                 $finish;
             end
 
+            // ------------------------- 结束条件: ebreak -------------------------
+            // AM 的 halt() 是 ebreak, 执行到它就意味着程序结束
+            if (dut.exu.ebreak_save) begin
+                $display("[TB] 执行到 ebreak, 结束仿真");
+                $display("[TB]   pc   = %08x", dut.ifu.pc);
+                $display("[TB]   a0   = %08x  (0 = 程序返回 0)", dut.GPR.gpr[10]);
+                $display("[TB]   cyc  = %0d", cyc);
+                if (WAVE_EN) begin $dumpoff; $dumpflush; end
+                $finish;
+            end
+
             cyc <= cyc + 1;
-            // $display("[TB] cyc=%0d  pc=%08x  instr=%08x", cyc, dut.ifu.pc, dut.ifu.out_instr);
+            $display("[TB] cyc=%0d  pc=%08x  instr=%08x", cyc, dut.ifu.pc, dut.ifu.out_instr);
 
         end
     end

@@ -14,7 +14,7 @@ RESULT= ./result/npc.vvp
 TOP=top
 
 WAVE_FILE = wave.vcd
-WAVE_EN   ?= 1
+WAVE_EN   ?= 0
 WAVE_START ?= 0
 WAVE_END   ?= 2000
 CLK_HALF   ?= 1
@@ -38,10 +38,6 @@ GTKW_FILE   ?= wave.gtkw
 GTKW_PERSIST ?= ./scripts/gtkw_persist.py
 RC_FILE      ?= ./trace.rc
 
-WAVE_EN=1
-WAVE_START ?= 0
-WAVE_END ?= 0
-WAVE_HALF_PERIOD ?= 1
 
 $(ELF):
 	$(MAKE) -C $(ELF_SOURCE) ARCH=$(ARCH)

@@ -39,13 +39,20 @@ module ysyx_26040135_AXI_ICACHE (
     assign mbus_arlen   = 8'h0;             // 单拍读
     assign mbus_arsize  = 3'h2;             // 4 字节
     assign mbus_arburst = 2'h1;             // INCR
-    assign mbus_rready  = 1'b1;             // 永远接收
 
-    assign instr_valid  = mbus_rvalid;      // 数据回来就是有效指令
+    // ---- 记录这次 AR 对应的地址, 只接受"当前 pc"的数据, 避免旧数据被当成新指令 ----
+    reg [31:0] ar_addr_q;
+    always @(posedge clock or posedge reset) begin
+        if (reset)                     ar_addr_q <= 32'h0;
+        else if (mbus_arvalid && mbus_arready) ar_addr_q <= fetch_addr;
+    end
+
+    assign instr_valid  = fetch_valid && mbus_rvalid && (ar_addr_q == fetch_addr);
+    assign mbus_rready  = instr_valid;          // 只在采纳这一拍时收数据
     assign instr        = mbus_rdata;
     assign fetch_error  = (mbus_rresp == 2'b00) ? 2'b00 : 2'b10;
 
     // 没用到的输入(避免 UNUSED 警告): clock/reset/mbus_arready/mbus_rlast/mbus_rid/icache_flush
-    wire _unused = &{1'b0, clock, reset, mbus_arready, mbus_rlast, mbus_rid, icache_flush};
+    wire _unused = &{1'b0, clock, reset, mbus_rlast, mbus_rid, icache_flush};
 
 endmodule

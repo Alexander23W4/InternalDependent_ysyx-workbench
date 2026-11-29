@@ -119,7 +119,7 @@ module top;
             end
 
             cyc <= cyc + 1;
-            $display("[TB] cyc=%0d  pc=%08x  instr=%08x", cyc, dut.ifu.pc, dut.ifu.out_instr);
+            // $display("[TB] cyc=%0d  pc=%08x  instr=%08x", cyc, dut.ifu.pc, dut.ifu.out_instr);
 
         end
     end

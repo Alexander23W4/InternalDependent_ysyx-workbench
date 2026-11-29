@@ -1,3 +1,4 @@
+`timescale 1ns/1ns
 
 module ysyx_26040135_AXI_LSU (
     output logic [31:0] bus_araddr,

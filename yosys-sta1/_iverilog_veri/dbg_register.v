@@ -1,3 +1,4 @@
+`timescale 1ns/1ns
 module ysyx_26040135_dbg_register(
     input clock,
     input wen,

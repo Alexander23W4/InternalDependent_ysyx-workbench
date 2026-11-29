@@ -1,3 +1,4 @@
+`timescale 1ns/1ns
 
 module ysyx_26040135_IDU(
     input [31:0] in_pc,

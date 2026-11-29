@@ -22,7 +22,36 @@ module top;
     ysyx_26040135 dut (
         .clock        (clock),
         .reset        (reset),
-        .io_interrupt (io_interrupt)
+        .io_interrupt (io_interrupt),
+        .io_master_awready (1'b0),
+        .io_master_wready  (1'b0),
+        .io_master_bvalid  (1'b0),
+        .io_master_bid     ({4{1'b0}}),
+        .io_master_bresp   ({2{1'b0}}),
+        .io_master_arready (1'b0),
+        .io_master_rvalid  (1'b0),
+        .io_master_rid     ({4{1'b0}}),
+        .io_master_rdata   ({32{1'b0}}),
+        .io_master_rresp   ({2{1'b0}}),
+        .io_master_rlast   (1'b0),
+        .io_slave_awvalid  (1'b0),
+        .io_slave_awid     ({4{1'b0}}),
+        .io_slave_awaddr   ({32{1'b0}}),
+        .io_slave_awlen    ({8{1'b0}}),
+        .io_slave_awsize   ({3{1'b0}}),
+        .io_slave_awburst  ({2{1'b0}}),
+        .io_slave_wvalid   (1'b0),
+        .io_slave_wdata    ({32{1'b0}}),
+        .io_slave_wstrb    ({4{1'b0}}),
+        .io_slave_wlast    (1'b0),
+        .io_slave_bready   (1'b0),
+        .io_slave_arvalid  (1'b0),
+        .io_slave_arid     ({4{1'b0}}),
+        .io_slave_araddr   ({32{1'b0}}),
+        .io_slave_arlen    ({8{1'b0}}),
+        .io_slave_arsize   ({3{1'b0}}),
+        .io_slave_arburst  ({2{1'b0}}),
+        .io_slave_rready   (1'b0)
     );
 
     // ------------------------- 装载存储器镜像 -------------------------

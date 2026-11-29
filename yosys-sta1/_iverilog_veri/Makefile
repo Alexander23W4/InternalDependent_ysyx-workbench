@@ -2,6 +2,9 @@
 IVERILOG=/home/wang/oss-cad-suite/bin/iverilog
 VVP=/home/wang/oss-cad-suite/bin/vvp
 
+# IVERILOG=iverilog
+# VVP=vvp
+
 SOURCES=$(shell find ./ -type f \( -name "*.v" -o -name "*.sv" \) | sort)
 
 FLAGS=-g2012 -Wall -o
@@ -63,4 +66,7 @@ trace:
 	@python3 $(GTKW_PERSIST) $(WAVE_FILE) $(GTKW_FILE)
 	gtkwave $(WAVE_FILE) $(GTKW_FILE) $(RC_FILE) -7
 
-
+# 找出卡死时在不停转的信号: 先 make run WAVE_EN=1 WAVE_END=0 跑到卡住(Ctrl-C), 再 make spin
+SPIN_TOP ?= 15
+spin:
+	@python3 ./scripts/find_spin.py $(WAVE_FILE) $(SPIN_TOP)

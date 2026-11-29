@@ -1,5 +1,5 @@
 $date
-	Sun Nov 29 20:34:49 2026
+	Sun Nov 29 21:05:17 2026
 $end
 $version
 	Icarus Verilog
@@ -1388,60 +1388,60 @@ bx l
 0k
 0j
 0i
-zh
-bz g
+0h
+b0 g
 0f
-ze
-bz d
+0e
+b0 d
 0c
 b0 b
-za
+0a
 0`
 b0 _
 b0 ^
 0]
 b0 \
-z[
+0[
 b0 Z
-zY
-bz X
+0Y
+b0 X
 0W
-bz V
-bz U
-bz T
-bz S
-zR
-bz Q
+b0 V
+b0 U
+b0 T
+b0 S
+0R
+b0 Q
 0P
-bz O
-bz N
-bz M
-bz L
+b0 O
+b0 N
+b0 M
+b0 L
 0K
 b0 J
-zI
+0I
 0H
 b0 G
-zF
-bz E
+0F
+b0 E
 0D
-zC
-bz B
-bz A
-z@
-bz ?
+0C
+b0 B
+b0 A
+0@
+b0 ?
 0>
-bz =
+b0 =
 0<
 b0 ;
-z:
+0:
 b0 9
 b0 8
 b0 7
 b0 6
 05
 b0 4
-z3
+03
 b0 2
 b0 1
 b0 0

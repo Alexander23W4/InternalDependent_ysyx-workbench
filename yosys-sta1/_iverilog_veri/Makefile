@@ -10,7 +10,14 @@ RESULT= ./result/npc.vvp
 
 TOP=top
 
-WAVE_FILE=wave.vcd
+WAVE_FILE = wave.vcd
+WAVE_EN   ?= 1
+WAVE_START ?= 0
+WAVE_END   ?= 2000
+CLK_HALF   ?= 5
+
+WAVE_FLAGS = -Ptop.WAVE_EN=$(WAVE_EN) -Ptop.WAVE_START=$(WAVE_START) \
+             -Ptop.WAVE_END=$(WAVE_END) -Ptop.CLK_HALF=$(CLK_HALF)
 
 
 PROG       = microbench
@@ -24,6 +31,14 @@ BASE = 0x80000000
 DEBUG=1
 DEBUG_FLAG=$(if $(filter 0,$(DEBUG)),,-Ptop.DEBUG_CYC=40)
 
+GTKW_FILE   ?= wave.gtkw
+GTKW_PERSIST ?= ./scripts/gtkw_persist.py
+
+WAVE_EN=1
+WAVE_START ?= 0
+WAVE_END ?= 2000
+WAVE_HALF_PERIOD ?= 1
+
 $(ELF):
 	$(MAKE) -C $(ELF_SOURCE) ARCH=$(ARCH)
 	cp $(ELF_SOURCE)/build/$(ELF) $@
@@ -36,10 +51,13 @@ clean:
 
 
 run: hex
-	$(IVERILOG) $(FLAGS) $(RESULT) -s $(TOP) $(DEBUG_FLAG) $(SOURCES)
+	$(IVERILOG) $(FLAGS) $(RESULT) -s $(TOP) $(WAVE_FLAGS) $(DEBUG_FLAG) $(SOURCES)
 	$(VVP) $(RESULT)
 
+
+
 trace:
-	gtkwave $(WAVE_FILE)
+	@python3 $(GTKW_PERSIST) $(WAVE_FILE) $(GTKW_FILE)
+	gtkwave $(WAVE_FILE) $(GTKW_FILE)
 
 

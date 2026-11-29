@@ -6,9 +6,13 @@ module top;
     parameter MAX_CYC   = 2000000;      // 超时拍数
     parameter TRACE_N   = 50;           // 前 N 条 pc 打印出来
     parameter STUCK_CYC = 500;          // pc 连续不变多少拍认为程序结束
-    parameter DUMP_VCD  = 1;            // 1 = 打开 wave.vcd
     parameter DEBUG_CYC = 0;            // >0: 前 N 拍打印握手链，排查卡死用
-    parameter CLK_HALF  = 5;            // 半周期 5ns -> 100MHz
+    parameter CLK_HALF  = 5;            // 时钟半周期(ns), 5 -> 100MHz
+
+    // ---- 波形控制（Makefile 的 WAVE_EN/WAVE_START/WAVE_END 通过 -Ptop.xxx 传入）----
+    parameter WAVE_EN    = 0;           // 1 = 生成 wave.vcd, 0 = 不生成
+    parameter WAVE_START = 0;           // 从第几拍开始 dump
+    parameter WAVE_END   = 0;        // 第几拍停止 dump 并结束仿真(0 = 不限制)
 
     // ------------------------- 时钟 / 复位 -------------------------
     reg clock        = 1'b0;
@@ -53,10 +57,7 @@ module top;
     // ------------------------- 运行控制 -------------------------
 
     initial begin
-        if (DUMP_VCD) begin
-            $dumpfile("wave.vcd");
-            $dumpvars(0, top);
-        end
+        if (WAVE_EN) $dumpfile("wave.vcd");          // 先定文件名, 真正 dump 在 WAVE_START 那拍
         $display("[TB] NPC iverilog 仿真开始");
         #100;
         reset = 1'b0;
@@ -68,6 +69,19 @@ module top;
 
     always @(posedge clock) begin
         if (!reset) begin
+
+            // ---- 波形窗口控制 ----
+            if (WAVE_EN && cyc == WAVE_START) begin
+                $dumpvars(0, top);
+                $display("[TB] 开始 dump 波形 (cyc=%0d)", cyc);
+            end
+            if (WAVE_EN && WAVE_END != 0 && cyc == WAVE_END) begin
+                $dumpoff;
+                $dumpflush;
+                $display("[TB] 到达 WAVE_END=%0d, 停止 dump 并结束仿真", WAVE_END);
+                $finish;
+            end
+
             cyc <= cyc + 1;
             $display("@@@");
             $display("[TB] cyc=%0d  pc=%08x  instr=%08x", cyc, dut.ifu.pc, dut.ifu.out_instr);

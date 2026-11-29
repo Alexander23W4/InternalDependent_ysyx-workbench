@@ -105,6 +105,8 @@ module top;
             cyc <= cyc + 1;
             $display("[TB] cyc=%0d  pc=%08x  instr=%08x", cyc, dut.ifu.pc, dut.ifu.out_instr);
 
+
+
             // pc 变化: 打印前 TRACE_N 条, 并清"卡住"计数
             if (dut.ifu.pc !== last_pc) begin
                 last_pc  <= dut.ifu.pc;

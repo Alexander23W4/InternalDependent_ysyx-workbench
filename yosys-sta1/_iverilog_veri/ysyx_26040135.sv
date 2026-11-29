@@ -96,8 +96,6 @@ module ysyx_26040135(
     wire valid_fd;
     wire ready_rd;
 
-    wire compulsory_branch_instrs = jalr | jal | ecall | mret | ebreak | fence_i;
-
 
     wire valid_de, ready_de;
     wire [31:0] pc_d;
@@ -109,6 +107,8 @@ module ysyx_26040135(
     wire lui, auipc;
     wire ebreak, ecall, csrrw, csrrs, csrrc, mret, fence_i;
     wire exception_0, exception_1, exception_2;
+
+    wire compulsory_branch_instrs = jalr | jal | ecall | mret | ebreak | fence_i;
                        
     wire [4:0] rd, rs1, rs2;
     wire [31:0] imm;

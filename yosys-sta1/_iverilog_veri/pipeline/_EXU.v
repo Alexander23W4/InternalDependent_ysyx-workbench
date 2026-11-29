@@ -104,8 +104,8 @@ module ysyx_26040135_EXU (
     wire read = lw_save | lh_save | lb_save | lbu_save | lhu_save;
     wire write = sw_save | sh_save | sb_save;
     assign is_ls = read | write;
-    wire is_nlwb = beq_save | bne_save | blt_save | bge_save | bltu_save | bgeu_save | ecall_save | ebreak_save | fence_i_save | mret_save | exception;
     wire exception = exception_0_save | exception_1_save | exception_2_save;
+    wire is_nlwb = beq_save | bne_save | blt_save | bge_save | bltu_save | bgeu_save | ecall_save | ebreak_save | fence_i_save | mret_save | exception;
 
     // rs 读寄存器相关
     wire nrs = jal_save | lui_save | auipc_save | fence_i_save | ecall_save | ebreak_save | exception;  // 这几个不需要读取, 没有gpr依赖问题
@@ -122,6 +122,17 @@ module ysyx_26040135_EXU (
 
     // ------------------------ EX阶段的组合计算逻辑(EX)    ⭐: 这里用来计算的信号已经全部是寄存器信号了, 所以不会有向前的组合路径延伸
 
+    reg cmp_lt;
+    reg cmp_eq;
+    reg cmp_ltu;
+
+    wire br_taken = (blt_save  &  cmp_lt) |
+                    (beq_save  &  cmp_eq) |
+                    (bne_save  & ~cmp_eq) |
+                    (bge_save  & ~cmp_lt) |
+                    (bltu_save &  cmp_ltu)|
+                    (bgeu_save & ~cmp_ltu);
+                    
     wire [4:0] shamt_r = rdata2[4:0];
     wire [4:0] shamt_i = imm_save[4:0];
     wire [31:0] add1 = (auipc_save | jal_save | blt_save | bltu_save | bge_save | bgeu_save | bne_save | beq_save) ? pc_save : rdata1;
@@ -153,17 +164,7 @@ module ysyx_26040135_EXU (
 
     reg [31:0] pc_next_dft;
     reg [31:0] add_rst_w_save;
-    reg cmp_lt;
-    reg cmp_eq;
-    reg cmp_ltu;
 
-    wire br_taken = (blt_save  &  cmp_lt) |
-                    (beq_save  &  cmp_eq) |
-                    (bne_save  & ~cmp_eq) |
-                    (bge_save  & ~cmp_lt) |
-                    (bltu_save &  cmp_ltu)|
-                    (bgeu_save & ~cmp_ltu);
-                    
 
     always @(*) begin   // 这个在没in握手的时候就完成, 握手时用csr_rst_save锁存
         case(imm[11:0])

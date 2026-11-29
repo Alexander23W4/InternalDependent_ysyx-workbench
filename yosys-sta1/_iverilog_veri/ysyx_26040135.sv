@@ -1,4 +1,8 @@
 
+/*
+所有的always块的名字
+
+*/
 module ysyx_26040135(
     
     input clock,

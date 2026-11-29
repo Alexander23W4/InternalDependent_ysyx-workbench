@@ -1,5 +1,5 @@
 $date
-	Sun Nov 29 18:48:57 2026
+	Sun Nov 29 20:26:40 2026
 $end
 $version
 	Icarus Verilog
@@ -273,14 +273,14 @@ $var wire 32 _# b_target [31:0] $end
 $var wire 1 P# bt_valid $end
 $var wire 1 . cbi $end
 $var wire 1 & clock $end
+$var wire 32 `# fetch_addr [31:0] $end
 $var wire 1 O" flush $end
 $var wire 1 )" out_ready $end
-$var wire 32 `# pc_flush [31:0] $end
+$var wire 32 a# pc_flush [31:0] $end
 $var wire 1 ) reset $end
 $var wire 1 G" instr_valid $end
-$var wire 32 a# instr [31:0] $end
-$var wire 2 b# fetch_error [1:0] $end
-$var wire 32 c# fetch_addr [31:0] $end
+$var wire 32 b# instr [31:0] $end
+$var wire 2 c# fetch_error [1:0] $end
 $var reg 1 L" exception_0 $end
 $var reg 1 K" exception_1 $end
 $var reg 1 P" fetch_valid $end
@@ -678,132 +678,115 @@ $var wire 1 9# mbus_rlast $end
 $var wire 4 z% mbus_rid [3:0] $end
 $var wire 32 {% mbus_rdata [31:0] $end
 $var wire 1 ># mbus_arready $end
-$var wire 32 |% line_addr [31:0] $end
-$var wire 32 }% current_word [31:0] $end
-$var wire 25 ~% current_tag [24:0] $end
-$var wire 3 !& current_index [2:0] $end
-$var parameter 8 "& ARLEN $end
-$var parameter 32 #& BEAT_LEN $end
-$var parameter 64 $& CACHE_LINE_BITS $end
-$var parameter 32 %& ICACHE_LINE_AMT $end
-$var parameter 32 && ICACHE_LINE_BYTES $end
-$var parameter 32 '& INDEX_LEN $end
-$var parameter 32 (& LINE_WORDS $end
-$var parameter 32 )& OFFSET_LEN $end
-$var parameter 34 *& TAG_LEN $end
-$var reg 2 +& beat [1:0] $end
-$var reg 2 ,& fetch_error [1:0] $end
-$var reg 32 -& hit_data_q [31:0] $end
-$var reg 32 .& instr [31:0] $end
+$var reg 2 |% fetch_error [1:0] $end
+$var reg 32 }% instr [31:0] $end
 $var reg 1 G" instr_valid $end
-$var reg 2 /& last [1:0] $end
-$var reg 32 0& mbus_araddr [31:0] $end
-$var reg 2 1& mbus_arburst [1:0] $end
-$var reg 4 2& mbus_arid [3:0] $end
-$var reg 8 3& mbus_arlen [7:0] $end
-$var reg 3 4& mbus_arsize [2:0] $end
+$var reg 32 ~% mbus_araddr [31:0] $end
+$var reg 2 !& mbus_arburst [1:0] $end
+$var reg 4 "& mbus_arid [3:0] $end
+$var reg 8 #& mbus_arlen [7:0] $end
+$var reg 3 $& mbus_arsize [2:0] $end
 $var reg 1 <# mbus_arvalid $end
 $var reg 1 8# mbus_rready $end
-$var reg 2 5& next [1:0] $end
-$var reg 2 6& rresp_save [1:0] $end
-$var reg 2 7& state [1:0] $end
+$var reg 2 %& next [1:0] $end
+$var reg 2 && state [1:0] $end
 $upscope $end
 $upscope $end
 $upscope $end
 $scope module top $end
 $scope module dut $end
 $scope module u_xbar $end
-$var wire 32 8& clint_m_araddr [31:0] $end
-$var wire 2 9& clint_m_arburst [1:0] $end
-$var wire 4 :& clint_m_arid [3:0] $end
-$var wire 8 ;& clint_m_arlen [7:0] $end
+$var wire 32 '& clint_m_araddr [31:0] $end
+$var wire 2 (& clint_m_arburst [1:0] $end
+$var wire 4 )& clint_m_arid [3:0] $end
+$var wire 8 *& clint_m_arlen [7:0] $end
 $var wire 1 K# clint_m_arready $end
-$var wire 3 <& clint_m_arsize [2:0] $end
+$var wire 3 +& clint_m_arsize [2:0] $end
 $var wire 1 I# clint_m_arvalid $end
-$var wire 32 =& clint_m_rdata [31:0] $end
-$var wire 4 >& clint_m_rid [3:0] $end
+$var wire 32 ,& clint_m_rdata [31:0] $end
+$var wire 4 -& clint_m_rid [3:0] $end
 $var wire 1 F# clint_m_rlast $end
 $var wire 1 E# clint_m_rready $end
-$var wire 2 ?& clint_m_rresp [1:0] $end
+$var wire 2 .& clint_m_rresp [1:0] $end
 $var wire 1 C# clint_m_rvalid $end
 $var wire 1 & clock $end
-$var wire 32 @& ifu_s_araddr [31:0] $end
-$var wire 2 A& ifu_s_arburst [1:0] $end
-$var wire 4 B& ifu_s_arid [3:0] $end
-$var wire 8 C& ifu_s_arlen [7:0] $end
+$var wire 32 /& ifu_s_araddr [31:0] $end
+$var wire 2 0& ifu_s_arburst [1:0] $end
+$var wire 4 1& ifu_s_arid [3:0] $end
+$var wire 8 2& ifu_s_arlen [7:0] $end
 $var wire 1 ># ifu_s_arready $end
-$var wire 3 D& ifu_s_arsize [2:0] $end
+$var wire 3 3& ifu_s_arsize [2:0] $end
 $var wire 1 <# ifu_s_arvalid $end
-$var wire 32 E& ifu_s_rdata [31:0] $end
-$var wire 4 F& ifu_s_rid [3:0] $end
+$var wire 32 4& ifu_s_rdata [31:0] $end
+$var wire 4 5& ifu_s_rid [3:0] $end
 $var wire 1 9# ifu_s_rlast $end
 $var wire 1 8# ifu_s_rready $end
-$var wire 2 G& ifu_s_rresp [1:0] $end
+$var wire 2 6& ifu_s_rresp [1:0] $end
 $var wire 1 6# ifu_s_rvalid $end
-$var wire 32 H& lsu_s_araddr [31:0] $end
-$var wire 2 I& lsu_s_arburst [1:0] $end
-$var wire 4 J& lsu_s_arid [3:0] $end
-$var wire 8 K& lsu_s_arlen [7:0] $end
+$var wire 32 7& lsu_s_araddr [31:0] $end
+$var wire 2 8& lsu_s_arburst [1:0] $end
+$var wire 4 9& lsu_s_arid [3:0] $end
+$var wire 8 :& lsu_s_arlen [7:0] $end
 $var wire 1 1# lsu_s_arready $end
-$var wire 3 L& lsu_s_arsize [2:0] $end
+$var wire 3 ;& lsu_s_arsize [2:0] $end
 $var wire 1 /# lsu_s_arvalid $end
-$var wire 32 M& lsu_s_awaddr [31:0] $end
-$var wire 2 N& lsu_s_awburst [1:0] $end
-$var wire 4 O& lsu_s_awid [3:0] $end
-$var wire 8 P& lsu_s_awlen [7:0] $end
+$var wire 32 <& lsu_s_awaddr [31:0] $end
+$var wire 2 =& lsu_s_awburst [1:0] $end
+$var wire 4 >& lsu_s_awid [3:0] $end
+$var wire 8 ?& lsu_s_awlen [7:0] $end
 $var wire 1 *# lsu_s_awready $end
-$var wire 3 Q& lsu_s_awsize [2:0] $end
+$var wire 3 @& lsu_s_awsize [2:0] $end
 $var wire 1 (# lsu_s_awvalid $end
-$var wire 4 R& lsu_s_bid [3:0] $end
+$var wire 4 A& lsu_s_bid [3:0] $end
 $var wire 1 &# lsu_s_bready $end
-$var wire 2 S& lsu_s_bresp [1:0] $end
+$var wire 2 B& lsu_s_bresp [1:0] $end
 $var wire 1 $# lsu_s_bvalid $end
 $var wire 1 ~" lsu_s_rready $end
-$var wire 32 T& lsu_s_wdata [31:0] $end
+$var wire 32 C& lsu_s_wdata [31:0] $end
 $var wire 1 z" lsu_s_wlast $end
 $var wire 1 y" lsu_s_wready $end
-$var wire 4 U& lsu_s_wstrb [3:0] $end
+$var wire 4 D& lsu_s_wstrb [3:0] $end
 $var wire 1 w" lsu_s_wvalid $end
 $var wire 1 r" m_m_arready $end
 $var wire 1 p" m_m_arvalid $end
-$var wire 32 V& m_m_awaddr [31:0] $end
-$var wire 2 W& m_m_awburst [1:0] $end
-$var wire 4 X& m_m_awid [3:0] $end
-$var wire 8 Y& m_m_awlen [7:0] $end
+$var wire 32 E& m_m_awaddr [31:0] $end
+$var wire 2 F& m_m_awburst [1:0] $end
+$var wire 4 G& m_m_awid [3:0] $end
+$var wire 8 H& m_m_awlen [7:0] $end
 $var wire 1 k" m_m_awready $end
-$var wire 3 Z& m_m_awsize [2:0] $end
+$var wire 3 I& m_m_awsize [2:0] $end
 $var wire 1 i" m_m_awvalid $end
-$var wire 4 [& m_m_bid [3:0] $end
+$var wire 4 J& m_m_bid [3:0] $end
 $var wire 1 g" m_m_bready $end
-$var wire 2 \& m_m_bresp [1:0] $end
+$var wire 2 K& m_m_bresp [1:0] $end
 $var wire 1 f" m_m_bvalid $end
-$var wire 32 ]& m_m_rdata [31:0] $end
-$var wire 4 ^& m_m_rid [3:0] $end
+$var wire 32 L& m_m_rdata [31:0] $end
+$var wire 4 M& m_m_rid [3:0] $end
 $var wire 1 c" m_m_rlast $end
-$var wire 2 _& m_m_rresp [1:0] $end
+$var wire 2 N& m_m_rresp [1:0] $end
 $var wire 1 a" m_m_rvalid $end
-$var wire 32 `& m_m_wdata [31:0] $end
+$var wire 32 O& m_m_wdata [31:0] $end
 $var wire 1 _" m_m_wlast $end
 $var wire 1 ^" m_m_wready $end
-$var wire 4 a& m_m_wstrb [3:0] $end
+$var wire 4 P& m_m_wstrb [3:0] $end
 $var wire 1 \" m_m_wvalid $end
 $var wire 1 ) reset $end
-$var wire 1 b& sel_lsu $end
-$var wire 1 c& sel_ifu $end
+$var wire 1 Q& sel_lsu $end
+$var wire 1 R& sel_ifu $end
 $var wire 1 b" m_m_rready $end
-$var wire 3 d& m_m_arsize [2:0] $end
-$var wire 8 e& m_m_arlen [7:0] $end
-$var wire 4 f& m_m_arid [3:0] $end
-$var wire 2 g& m_m_arburst [1:0] $end
-$var wire 32 h& m_m_araddr [31:0] $end
+$var wire 3 S& m_m_arsize [2:0] $end
+$var wire 8 T& m_m_arlen [7:0] $end
+$var wire 4 U& m_m_arid [3:0] $end
+$var wire 2 V& m_m_arburst [1:0] $end
+$var wire 32 W& m_m_araddr [31:0] $end
 $var wire 1 |" lsu_s_rvalid $end
-$var wire 2 i& lsu_s_rresp [1:0] $end
+$var wire 2 X& lsu_s_rresp [1:0] $end
 $var wire 1 !# lsu_s_rlast $end
-$var wire 4 j& lsu_s_rid [3:0] $end
-$var wire 32 k& lsu_s_rdata [31:0] $end
-$var reg 2 l& next [1:0] $end
-$var reg 1 m& sel_clint $end
-$var reg 2 n& state [1:0] $end
+$var wire 4 Y& lsu_s_rid [3:0] $end
+$var wire 32 Z& lsu_s_rdata [31:0] $end
+$var reg 2 [& next [1:0] $end
+$var reg 1 \& sel_clint $end
+$var reg 2 ]& state [1:0] $end
 $upscope $end
 $upscope $end
 $upscope $end
@@ -814,23 +797,23 @@ $var wire 1 & clock $end
 $var wire 1 ) reset $end
 $var wire 1 E# bus_rready $end
 $var wire 1 I# bus_arvalid $end
-$var wire 3 o& bus_arsize [2:0] $end
-$var wire 8 p& bus_arlen [7:0] $end
-$var wire 4 q& bus_arid [3:0] $end
-$var wire 2 r& bus_arburst [1:0] $end
-$var wire 32 s& bus_araddr [31:0] $end
-$var parameter 32 t& MTIMEH_ADDR $end
-$var parameter 32 u& MTIME_ADDR $end
-$var reg 32 v& araddr_save [31:0] $end
+$var wire 3 ^& bus_arsize [2:0] $end
+$var wire 8 _& bus_arlen [7:0] $end
+$var wire 4 `& bus_arid [3:0] $end
+$var wire 2 a& bus_arburst [1:0] $end
+$var wire 32 b& bus_araddr [31:0] $end
+$var parameter 32 c& MTIMEH_ADDR $end
+$var parameter 32 d& MTIME_ADDR $end
+$var reg 32 e& araddr_save [31:0] $end
 $var reg 1 K# bus_arready $end
-$var reg 32 w& bus_rdata [31:0] $end
-$var reg 4 x& bus_rid [3:0] $end
+$var reg 32 f& bus_rdata [31:0] $end
+$var reg 4 g& bus_rid [3:0] $end
 $var reg 1 F# bus_rlast $end
-$var reg 2 y& bus_rresp [1:0] $end
+$var reg 2 h& bus_rresp [1:0] $end
 $var reg 1 C# bus_rvalid $end
-$var reg 64 z& mtime [63:0] $end
-$var reg 2 {& next [1:0] $end
-$var reg 2 |& state [1:0] $end
+$var reg 64 i& mtime [63:0] $end
+$var reg 2 j& next [1:0] $end
+$var reg 2 k& state [1:0] $end
 $upscope $end
 $upscope $end
 $upscope $end
@@ -838,32 +821,32 @@ $scope module top $end
 $scope module dut $end
 $scope module GPR $end
 $var wire 1 & clock $end
-$var wire 1 }& wen_r $end
+$var wire 1 l& wen_r $end
 $var wire 1 k wen $end
-$var wire 32 ~& wdata [31:0] $end
-$var wire 4 !' waddr_idx [3:0] $end
-$var wire 5 "' waddr [4:0] $end
+$var wire 32 m& wdata [31:0] $end
+$var wire 4 n& waddr_idx [3:0] $end
+$var wire 5 o& waddr [4:0] $end
 $var wire 1 (" ren $end
-$var wire 4 #' raddr2_idx [3:0] $end
-$var wire 5 $' raddr2 [4:0] $end
-$var wire 4 %' raddr1_idx [3:0] $end
-$var wire 5 &' raddr1 [4:0] $end
-$var reg 32 '' rdata1 [31:0] $end
-$var reg 32 (' rdata2 [31:0] $end
+$var wire 4 p& raddr2_idx [3:0] $end
+$var wire 5 q& raddr2 [4:0] $end
+$var wire 4 r& raddr1_idx [3:0] $end
+$var wire 5 s& raddr1 [4:0] $end
+$var reg 32 t& rdata1 [31:0] $end
+$var reg 32 u& rdata2 [31:0] $end
 $upscope $end
 $upscope $end
 $upscope $end
 $scope module top $end
 $scope module dut $end
 $scope module ram $end
-$var reg 1 )' rstate $end
+$var reg 1 v& rstate $end
 $upscope $end
 $upscope $end
 $upscope $end
 $scope module top $end
 $scope module dut $end
 $scope module ram $end
-$var reg 2 *' wstate [1:0] $end
+$var reg 2 w& wstate [1:0] $end
 $upscope $end
 $upscope $end
 $upscope $end
@@ -912,17 +895,8 @@ $upscope $end
 $enddefinitions $end
 $comment Show the parameter values. $end
 $dumpall
-b10000000000000000000000000 u&
-b10000000000000000000000100 t&
-b11001 *&
-b100 )&
-b100 (&
-b11 '&
-b10000 &&
-b1000 %&
-b10000000 $&
-b10 #&
-b11 "&
+b10000000000000000000000000 d&
+b10000000000000000000000100 c&
 1s%
 0r%
 b0 L$
@@ -937,102 +911,94 @@ b1 !
 $end
 #101
 $dumpvars
-b0 *'
-0)'
-bx ('
-bx ''
-bx &'
-bx %'
-bx $'
-bx #'
-bx "'
-bx !'
-bx ~&
-0}&
-b0 |&
-b0 {&
-b1 z&
-b0 y&
-b0 x&
 b0 w&
-bx v&
+0v&
+bx u&
+bx t&
 bx s&
-b0 r&
-b0 q&
-b0 p&
+bx r&
+bx q&
+bx p&
 bx o&
-b0 n&
-0m&
-b0 l&
+bx n&
+bx m&
+0l&
 b0 k&
 b0 j&
-b0 i&
-b10000000000000000000000000000000 h&
-b1 g&
+b1 i&
+b0 h&
+b0 g&
 b0 f&
-b11 e&
-b10 d&
-0c&
-0b&
-bx a&
-bx `&
+bx e&
+bx b&
+b0 a&
+b0 `&
 b0 _&
-b0 ^&
+bx ^&
 b0 ]&
-b0 \&
+0\&
 b0 [&
-bx Z&
+b0 Z&
 b0 Y&
 b0 X&
-b0 W&
-bx V&
-bx U&
-bx T&
-b0 S&
-b0 R&
-bx Q&
-b0 P&
-b0 O&
+b10000000000000000000000000000000 W&
+b1 V&
+b0 U&
+b0 T&
+b10 S&
+0R&
+0Q&
+bx P&
+bx O&
 b0 N&
-bx M&
-bx L&
+b0 M&
+b0 L&
 b0 K&
 b0 J&
-b0 I&
-bx H&
+bx I&
+b0 H&
 b0 G&
 b0 F&
-b0 E&
-b10 D&
-b11 C&
+bx E&
+bx D&
+bx C&
 b0 B&
-b1 A&
-b10000000000000000000000000000000 @&
+b0 A&
+bx @&
 b0 ?&
 b0 >&
 b0 =&
 bx <&
-b0 ;&
+bx ;&
 b0 :&
 b0 9&
-bx 8&
-b0 7&
+b0 8&
+bx 7&
 b0 6&
-b1 5&
-b10 4&
-b11 3&
+b0 5&
+b0 4&
+b10 3&
 b0 2&
-b1 1&
-b10000000000000000000000000000000 0&
-b0 /&
+b0 1&
+b1 0&
+b10000000000000000000000000000000 /&
 b0 .&
-bx -&
+b0 -&
 b0 ,&
 bx +&
-b0 !&
-b1000000000000000000000000 ~%
+b0 *&
+b0 )&
+b0 (&
+bx '&
+b0 &&
+b1 %&
+b10 $&
+b0 #&
+b0 "&
+b1 !&
+b10000000000000000000000000000000 ~%
 b0 }%
-b10000000000000000000000000000000 |%
+b0 |%
 b0 {%
 b0 z%
 b0 y%
@@ -1124,479 +1090,4 @@ b1111001011100110111100101111000 "%
 bx !%
 b1100000000000 ~$
 x}$
-bx |$
-b0 {$
-b1 z$
-bx y$
-b1100011010110011010000111 x$
-xw$
-xv$
-bx u$
-bx t$
-xs$
-xr$
-xq$
-xp$
-xo$
-xn$
-b11 m$
-bx l$
-bx k$
-xj$
-xi$
-xh$
-xg$
-xf$
-xe$
-b0 d$
-xc$
-xb$
-xa$
-bx `$
-b0 _$
-bx ^$
-x]$
-x\$
-x[$
-xZ$
-xY$
-xX$
-xW$
-xV$
-xU$
-b0 T$
-b0 S$
-xR$
-xQ$
-xP$
-xO$
-xN$
-bx M$
-bx H$
-bx G$
-bx F$
-xE$
-b0 D$
-bx C$
-b0 B$
-bx A$
-b0 @$
-b0 ?$
-bx >$
-bx =$
-bx <$
-bx ;$
-b0x :$
-b0x 9$
-b0x 8$
-b0x 7$
-bx 6$
-bx 5$
-bx 4$
-bx 3$
-bx 2$
-bx 1$
-bx 0$
-x/$
-x.$
-x-$
-x,$
-x+$
-bx *$
-bx )$
-x($
-bx '$
-bx &$
-x%$
-x$$
-x#$
-x"$
-x!$
-bx ~#
-bx }#
-b0 |#
-b0 {#
-b0 z#
-bx y#
-b0 x#
-b0 w#
-b0 v#
-b0 u#
-b0 t#
-b0 s#
-b0 r#
-b0 q#
-b0 p#
-b0 o#
-b0 n#
-bx m#
-b0 l#
-b0 k#
-b1 j#
-bx i#
-b10000000000000000000000000000000 h#
-bx g#
-b0 f#
-b1 e#
-0d#
-b10000000000000000000000000000000 c#
-b0 b#
-b0 a#
-bx `#
-b0 _#
-b0 ^#
-0]#
-0\#
-0[#
-0Z#
-0Y#
-b0 X#
-b0 W#
-0V#
-0U#
-0T#
-0S#
-0R#
-0Q#
-0P#
-bx O#
-b0 N#
-b0 M#
-b0 L#
-0K#
-bx J#
-0I#
-b0 H#
-b0 G#
-0F#
-0E#
-b0 D#
-0C#
-b10000000000000000000000000000000 B#
-b1 A#
-b0 @#
-b11 ?#
-0>#
-b10 =#
-0<#
-b0 ;#
-b0 :#
-09#
-08#
-b0 7#
-06#
-bx 5#
-b0 4#
-b0 3#
-b0 2#
-01#
-bx 0#
-0/#
-bx .#
-b0 -#
-b0 ,#
-b0 +#
-1*#
-bx )#
-0(#
-b0 '#
-0&#
-b0 %#
-0$#
-b0 ##
-b0 "#
-0!#
-0~"
-b0 }"
-0|"
-bx {"
-1z"
-0y"
-bx x"
-0w"
-b10000000000000000000000000000000 v"
-b1 u"
-b0 t"
-b11 s"
-1r"
-b10 q"
-0p"
-bx o"
-b0 n"
-b0 m"
-b0 l"
-1k"
-bx j"
-0i"
-b0 h"
-0g"
-0f"
-b0 e"
-b0 d"
-0c"
-0b"
-0a"
-bx `"
-1_"
-0^"
-bx ]"
-0\"
-0["
-0Z"
-0Y"
-0X"
-0W"
-0V"
-0U"
-1T"
-0S"
-b10000000000000000000000000000000 R"
-b0 Q"
-1P"
-0O"
-bx N"
-0M"
-xL"
-xK"
-b0 J"
-b0 I"
-b0 H"
-0G"
-xF"
-b11 E"
-xD"
-0C"
-0B"
-0A"
-0@"
-0?"
-0>"
-bx ="
-bx <"
-0;"
-0:"
-09"
-08"
-07"
-bx 6"
-bx 5"
-bx 4"
-b0 3"
-bx 2"
-bx 1"
-bx 0"
-bx /"
-bx ."
-x-"
-1,"
-1+"
-1*"
-1)"
-0("
-b0 '"
-bx &"
-b0 %"
-bx $"
-0#"
-0""
-0!"
-0~
-0}
-0|
-0{
-0z
-0y
-0x
-0w
-0v
-0u
-0t
-xs
-xr
-0q
-0p
-0o
-0n
-bx m
-bx l
-0k
-0j
-0i
-zh
-bz g
-0f
-ze
-bz d
-0c
-b0 b
-za
-0`
-b0 _
-b0 ^
-0]
-b0 \
-z[
-b0 Z
-zY
-bz X
-0W
-bz V
-bz U
-bz T
-bz S
-zR
-bz Q
-0P
-bz O
-bz N
-bz M
-bz L
-0K
-b0 J
-zI
-0H
-b0 G
-zF
-bz E
-0D
-zC
-bz B
-bz A
-z@
-bz ?
-0>
-bz =
-0<
-b0 ;
-z:
-b0 9
-b0 8
-b0 7
-b0 6
-05
-b0 4
-z3
-b0 2
-b0 1
-b0 0
-b0 /
-0.
-b0 -
-b0 ,
-b0 +
-b1 *
-0)
-b0 (
-0'
-1&
-$end
-#102
-0&
-#103
-b1 l&
-1<#
-b10 *
-b1 7&
-b10 z&
-b10 z$
-1&
-#104
-0&
-#105
-1p"
-b10 5&
-1>#
-1<#
-b11 *
-b11 z$
-1c&
-b1 n&
-b11 z&
-b0 +&
-b1 /&
-1&
-#106
-0&
-#107
-0p"
-1b"
-b10000010011 ##
-b10000010011 S%
-b10000010011 k&
-1|"
-0>#
-18#
-0<#
-b10000010011 ;#
-b10000010011 {%
-b10000010011 E&
-b10000010011 e"
-b10000010011 ]&
-16#
-1a"
-0r"
-b100 *
-b10 7&
-1)'
-b100 z&
-b100 z$
-1&
-#108
-0&
-#109
-b10000000100010111 ##
-b10000000100010111 S%
-b10000000100010111 k&
-b10000000100010111 ;#
-b10000000100010111 {%
-b10000000100010111 E&
-b10000000100010111 e"
-b10000000100010111 ]&
-18#
-b101 *
-b101 z$
-b101 z&
-b1 +&
-b10 /&
-1&
-#110
-0&
-#111
-b11111111110000010000000100010011 ##
-b11111111110000010000000100010011 S%
-b11111111110000010000000100010011 k&
-18#
-b11111111110000010000000100010011 ;#
-b11111111110000010000000100010011 {%
-b11111111110000010000000100010011 E&
-b11111111110000010000000100010011 e"
-b11111111110000010000000100010011 ]&
-b110 *
-b10 +&
-b110 z&
-b110 z$
-1&
-#112
-0&
-#113
-b0 5&
-1!#
-b1011100100000000101000011101111 ##
-b1011100100000000101000011101111 S%
-b1011100100000000101000011101111 k&
-b0 l&
-19#
-1c"
-b1011100100000000101000011101111 ;#
-b1011100100000000101000011101111 {%
-b1011100100000000101000011101111 E&
-b1011100100000000101000011101111 e"
-b1011100100000000101000011101111 ]&
-18#
-b111 *
-b111 z$
-b111 z&
-b11 +&
-1&
-#114
-0&
+bx 

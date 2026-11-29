@@ -3,8 +3,6 @@
 [*] Sun Nov 29 10:44:08 2026
 [*]
 [dumpfile] "/home/wang/InternalDependent_ysyx-workbench/yosys-sta1/_iverilog_veri/wave.vcd"
-[dumpfile_mtime] "Sun Nov 29 10:38:32 2026"
-[dumpfile_size] 476580
 [savefile] "/home/wang/InternalDependent_ysyx-workbench/yosys-sta1/_iverilog_veri/wave.gtkw"
 [timestart] 94
 [size] 2072 1135

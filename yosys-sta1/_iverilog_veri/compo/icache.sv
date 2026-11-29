@@ -46,10 +46,7 @@ module ysyx_26040135_AXI_ICACHE (
 
 
 
-    localparam CACHE_WORDS     = ICACHE_LINE_AMT * LINE_WORDS;
-
-    logic [31:0] icache [0:CACHE_WORDS-1];
-
+    logic [CACHE_LINE_BITS-1:0] icache [0:ICACHE_LINE_AMT-1];     // icache
 
     logic [TAG_LEN-1:0]         tag    [0:ICACHE_LINE_AMT-1];
     logic                       valid  [0:ICACHE_LINE_AMT-1];
@@ -78,9 +75,9 @@ module ysyx_26040135_AXI_ICACHE (
     typedef enum logic [1:0]{ 
         IDLE, MISS_AR, MISS_R
     } state_t;
-    state_t state, next;
+    state_t state, next, last;
 
-
+    reg [31:0] hit_data_q;
 
 
     always @( posedge clock or posedge reset ) begin
@@ -94,6 +91,7 @@ module ysyx_26040135_AXI_ICACHE (
 
         end else begin
             state <= next;
+            last <= state;
 
             if(state == IDLE && fetch_valid) begin
                 rresp_save <= 2'b00;  
@@ -113,11 +111,17 @@ module ysyx_26040135_AXI_ICACHE (
             // burst每一拍
             if(state == MISS_R && mbus_rvalid) begin
                 if(mbus_rresp == 2'b00) begin
-                    icache[current_index * LINE_WORDS + beat] <= mbus_rdata;     // ⭐
+                    icache[current_index][beat*32 +: 32] <= mbus_rdata;     // ⭐
 
                     if(mbus_rlast) begin
                         valid[current_index] <= 1'b1;   // 整行收齐了才算有效
                         tag[current_index]   <= current_tag;
+                        
+                        if(beat == current_word) begin
+                            hit_data_q <= mbus_rdata;
+                        end else begin
+                            hit_data_q <= icache[current_index][current_word*32 +: 32]; // ⭐ 为了兼容iverilog而加
+                        end
                     end
                 end else begin
                     rresp_save <= mbus_rresp;
@@ -156,9 +160,13 @@ module ysyx_26040135_AXI_ICACHE (
                         instr = '0;
                         fetch_error = 2'b10;
                     end
-                    else if(current_tag == tag[current_index] && valid[current_index] == 1'b1) begin    // cache hit
+                    else if(last == IDLE && current_tag == tag[current_index] && valid[current_index] == 1'b1) begin    // cache hit
                         instr_valid = 1'b1;
-                        instr = icache[current_index * LINE_WORDS + current_word[BEAT_LEN-1:0]]; 
+                        instr = icache[current_index][current_word*32 +: 32]; 
+                    end 
+                    else if(last == MISS_AR) begin
+                        instr_valid = 1'b1;
+                        instr = hit_data_q;
                     end else begin
                         next = MISS_AR;     // cache miss
                     end

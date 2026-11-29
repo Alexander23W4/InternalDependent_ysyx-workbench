@@ -1,11 +1,11 @@
 
-SOURCES=
+SOURCES=$(shell find ./ -type f \( -name "*.v" -o -name "*.sv" \) | sort)
 
 FLAGS=-g2012 -Wall -o
 
 RESULT= ./result/npc.vvp
 
-TOP=
+TOP=top
 
 WAVE_FILE=wave.vcd
 
@@ -30,7 +30,7 @@ clean:
 
 
 run: hex
-	iverilog $(FLAGS) $(RESULT) --top $(TOP) $(SOURCES)
+	iverilog $(FLAGS) $(RESULT) -s $(TOP) $(SOURCES)
 	vvp $(RESULT)
 
 trace:

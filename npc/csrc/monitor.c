@@ -50,7 +50,7 @@ uint32_t optimisible_branch_amt = 0;
 uint32_t btb_hit_amt = 0;
 uint32_t raw_block_amt = 0;
 
-
+static int boot_cycle;
 
 void _init(int argc, char** argv){
     parse_args(argc, argv);  
@@ -78,12 +78,33 @@ void main_loop(){   // 如果碰到 NPC_END或者NPC_CRASH都要自觉return出�
 
         if(new_instr){
             // printf("PC: [0x%08x]\n", cpu.pc); 
+            // printf("CYCLES: %08x\n", cpu.mcycle);
             // prt_gprs();    // 截取exu, 能够输出每一个instr对应的instr, pc, 但是gpr不一定是该instr对应的
             instr_amt++;   // 截取exu的意义, 统计instr数.  
         }
         if(endprog){
             Status = NPC_END;
             printf("%s", ANSI_FMT("Hit ebreak instr, program end.\n", ANSI_FG_YELLOW));
+        }
+
+        // if(cpu.pc == 0 || (cpu.pc >= 0x30000000 && cpu.pc <= 0x30000034) || (cpu.pc >= 0xa0000000 && cpu.pc <= 0xa00000d8)){
+
+        // } else {
+        //     printf("[OUT OF BOOTLOADER]: %08x\n", cpu.pc);
+        // }
+
+        // if(cpu.pc == 0xa00000b8){
+        //     boot_cycle++;
+        //     printf("BOOT CYCLE: %d\n", boot_cycle);
+        // }
+
+        // 想要知晓掌控大TB进程
+        if(cpu.mcycle % 1000000 == 0){
+            printf("CYCLES: %d\n", cpu.mcycle);
+        }
+
+        if(cpu.mcause == 0x2 && cpu.pc == 0xa0056f10){
+            printf("EXCEPTION CYCLES: %d\n", cpu.mcycle);
         }
 
     #if DIFFTEST

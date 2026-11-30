@@ -1498,10 +1498,10 @@ VL_ATTR_COLD void Vtop___024root___ctor_var_reset(Vtop___024root* vlSelf) {
     vlSelf->__VdfgTmp_h2168da81__0 = 0;
     vlSelf->__VdfgTmp_h8a1b6d6b__0 = 0;
     vlSelf->__Vtask_difftest_top__DOT__soc__DOT__asic__DOT__lmrom__DOT__mrom__DOT__mrom_read__8__rdata = 0;
+    vlSelf->__Vfunc_difftest_top__DOT__u_ref__DOT__mem_read__13__Vfuncout = 0;
+    vlSelf->__Vfunc_difftest_top__DOT__u_ref__DOT__check_addr__20__Vfuncout = VL_RAND_RESET_I(1);
+    vlSelf->__Vfunc_difftest_top__DOT__u_ref__DOT__check_addr__20__addr = VL_RAND_RESET_I(32);
     vlSelf->__Vfunc_difftest_top__DOT__u_ref__DOT__mem_read__21__Vfuncout = 0;
-    vlSelf->__Vfunc_difftest_top__DOT__u_ref__DOT__check_addr__28__Vfuncout = VL_RAND_RESET_I(1);
-    vlSelf->__Vfunc_difftest_top__DOT__u_ref__DOT__check_addr__28__addr = VL_RAND_RESET_I(32);
-    vlSelf->__Vfunc_difftest_top__DOT__u_ref__DOT__mem_read__29__Vfuncout = 0;
     vlSelf->__Vtableidx1 = 0;
     vlSelf->__Vtableidx2 = 0;
     vlSelf->__Vtableidx5 = 0;

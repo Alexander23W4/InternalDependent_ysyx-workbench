@@ -221,6 +221,11 @@ module ysyx_26040135_AXI_LSU (
 
             default: ;
         endcase
+
+        if(state != IDLE && lsu_addr_save >= 32'h10000000 && lsu_addr_save < 32'h10000fff) begin
+            $display("LSU visit uart, %08x", lsu_addr_save);
+            $finish;
+        end
     end
 
     wire [31:0] lsu_rdata_shifted;

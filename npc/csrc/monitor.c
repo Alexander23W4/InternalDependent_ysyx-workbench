@@ -78,7 +78,7 @@ void main_loop(){   // 如果碰到 NPC_END或者NPC_CRASH都要自觉return出�
 
         if(new_instr){
             // printf("PC: [0x%08x]\n", cpu.pc); 
-            // printf("CYCLES: %08x\n", cpu.mcycle);
+            // printf("CYCLES: %d\n", cpu.mcycle);
             // prt_gprs();    // 截取exu, 能够输出每一个instr对应的instr, pc, 但是gpr不一定是该instr对应的
             instr_amt++;   // 截取exu的意义, 统计instr数.  
         }
@@ -99,13 +99,41 @@ void main_loop(){   // 如果碰到 NPC_END或者NPC_CRASH都要自觉return出�
         // }
 
         // 想要知晓掌控大TB进程
-        if(cpu.mcycle % 1000000 == 0){
-            printf("CYCLES: %d\n", cpu.mcycle);
-        }
+        // 抓第一次跳转到 pc=0 (说明 mtvec 还是 0 时有异常发生)
+        // {
+        //     static uint32_t last_pc = 0xffffffff;
+        //     if (cpu.pc == 0 && last_pc != 0) {
+        //         printf("[TRAP->0] cyc=%d mepc=%08x mcause=%d mtvec=%08x a0=%08x ra=%08x\n",
+        //                cpu.mcycle, cpu.mepc, cpu.mcause, cpu.mtvec, cpu.gpr[10], cpu.gpr[1]);
+        //     }
+        //     last_pc = cpu.pc;
+        // }
 
-        if(cpu.mcause == 0x2 && cpu.pc == 0xa0056f10){
-            printf("EXCEPTION CYCLES: %d\n", cpu.mcycle);
-        }
+        // 看 bootloader 里 _boot_copy 的进度 (a0=src, a1=dst, a2=left)
+        // if (cpu.pc >= 0xa0000000 && cpu.pc < 0xa00000e0 && (cpu.mcycle % 200000 == 0)) {
+        //     printf("[BOOT] cyc=%d pc=%08x src=%08x dst=%08x left=%08x\n",
+        //            cpu.mcycle, cpu.pc, cpu.gpr[10], cpu.gpr[11], cpu.gpr[12]);
+        // }
+
+        // if(cpu.mcycle % 1000000 == 0){
+        //     printf("CYCLES: %d  pc=%08x a0=%08x a1=%08x a2=%08x a4=%08x\n",
+        //            cpu.mcycle, cpu.pc, cpu.gpr[10], cpu.gpr[11], cpu.gpr[12], cpu.gpr[14]);
+        // }
+
+        // if(cpu.pc == 0xa0056828){
+        //     printf("PUTCH\n");
+        // }
+
+        // if(cpu.pc == 0xa005708c){
+        //     printf("PRINTF\n");
+        // }
+
+        // if(cpu.pc == 0 && cpu.mcycle > 6000000){
+        //     printf("ZERO!!\n");
+        //     printf("CYCLES: %d\n", cpu.mcycle);
+        //     Status = NPC_CRASH;
+        //     endprog = 1;
+        // }
 
     #if DIFFTEST
 

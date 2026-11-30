@@ -146,7 +146,8 @@ module ysyx_26040135_AXI_RAM #(
             end
             if (aw_done && w_done) begin
                 if (waddr_q[31:16] == 16'h1000) begin
-                    $write("%c", wdata_q[7:0]);          // 仿真专用串口输出
+                    $write("%c", wdata_q[7:0]);
+                    $fflush;
                 end else begin
                     if (wstrb_q[0]) mem[ waddr_q[ADDR_WIDTH-1:0]                    ] <= wdata_q[7:0];
                     if (wstrb_q[1]) mem[(waddr_q[ADDR_WIDTH-1:0] + 1) & MASK        ] <= wdata_q[15:8];

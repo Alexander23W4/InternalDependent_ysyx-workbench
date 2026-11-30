@@ -388,6 +388,12 @@ module ysyx_26040135_IDU(
     end
 
 
+`ifdef NPC_PIPE_DEBUG
+    always @(*) begin
+        if (in_valid && (in_pc == 32'ha0017ff0))
+            $display("[IDU] in_pc=%08x in_instr=%08x exception_2=%b", in_pc, in_instr, exception_2);
+    end
+`endif
 endmodule
 /* verilator lint_on UNUSEDSIGNAL */
 

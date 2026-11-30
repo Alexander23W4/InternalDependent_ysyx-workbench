@@ -121,7 +121,6 @@ module ysyx_26040135_AXI_ICACHE (
 
 
 
-
     always_ff @( posedge clock or posedge reset ) begin
         if(reset) begin
             state <= IDLE;

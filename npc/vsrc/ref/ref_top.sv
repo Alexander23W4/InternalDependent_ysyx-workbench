@@ -215,8 +215,8 @@ import "DPI-C" function void mem_write(input int addr, input int data, input int
     end 
 
 
-    assign wdata = ({32{lui}} & immU) | 
-                   ({32{add | addi | auipc}} & add_rst) | 
+    assign wdata = ({32{lui}} & immU) |
+                   ({32{add | addi | auipc}} & add_rst) |
                    ({32{jalr | jal}} & pc_next_dft) |
                    ({32{lw}} & lw_rst) |
                    ({32{lbu}} & lbu_rst) |
@@ -258,6 +258,10 @@ import "DPI-C" function void mem_write(input int addr, input int data, input int
         lh_rst  = 0;
 
         if (lw | lb | lbu | lh | lhu) begin
+            if(check_addr(add_rst)) begin
+                $display("invalid addr! addr=%08x", add_rst);
+                $finish;
+            end
             read_rst  = mem_read(add_rst);
             case (1'b1)
                 lw:  lw_rst  = read_rst;
@@ -330,12 +334,24 @@ import "DPI-C" function void mem_write(input int addr, input int data, input int
             // write mem
             if (sw) begin
                 mem_write(add_rst, rdata2, 4);
+                if(check_addr(add_rst)) begin
+                    $display("invalid addr! addr=%08x", add_rst);
+                    $finish;
+                end
             end
             else if (sb) begin
                 mem_write(add_rst, rdata2, 1);
+                if(check_addr(add_rst)) begin
+                    $display("invalid addr! addr=%08x", add_rst);
+                    $finish;
+                end
             end
             else if (sh) begin
                 mem_write(add_rst, rdata2, 2);
+                if(check_addr(add_rst)) begin
+                    $display("invalid addr! addr=%08x", add_rst);
+                    $finish;
+                end
             end
             else if(csrrw) begin
                 case(immCSR)  // case CSR addr
@@ -370,6 +386,15 @@ import "DPI-C" function void mem_write(input int addr, input int data, input int
         end
     end
     
+
+    function automatic check_addr(input [31:0] addr);
+        begin
+            if      (addr >= 32'h0F00_0000 && addr <= 32'h0FFF_FFFF) check_addr = 1'b0;   // SRAM
+            else if (addr >= 32'h3000_0000 && addr <= 32'h3FFF_FFFF) check_addr = 1'b0;   // Flash
+            else if (addr >= 32'hA000_0000 && addr <= 32'hBFFF_FFFF) check_addr = 1'b0;   // SDRAM
+            else                                                    check_addr = 1'b1;   // 非法
+        end
+    endfunction
 
 
 

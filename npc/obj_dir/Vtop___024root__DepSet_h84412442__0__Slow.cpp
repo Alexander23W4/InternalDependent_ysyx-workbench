@@ -3027,9 +3027,20 @@ VL_ATTR_COLD void Vtop___024root___stl_sequent__TOP__0(Vtop___024root* vlSelf) {
                    & (IData)(vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__lmrom__DOT__state)) 
                   | ((IData)(vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__axi4ram__DOT__r_full) 
                      & (IData)(vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__axi4xbar_1__DOT__state_3_2)))));
-    Vtop___024root____Vdpiimwrap_difftest_top__DOT__u_ref__DOT__mem_read_TOP(vlSelf->difftest_top__DOT__u_ref__DOT__add_rst, vlSelf->__Vfunc_difftest_top__DOT__u_ref__DOT__mem_read__25__Vfuncout);
+    Vtop___024root____Vdpiimwrap_difftest_top__DOT__u_ref__DOT__mem_read_TOP(vlSelf->difftest_top__DOT__u_ref__DOT__add_rst, vlSelf->__Vfunc_difftest_top__DOT__u_ref__DOT__mem_read__29__Vfuncout);
     vlSelf->difftest_top__DOT__u_ref__DOT____VdfgExtracted_h8125cb41__0 
-        = vlSelf->__Vfunc_difftest_top__DOT__u_ref__DOT__mem_read__25__Vfuncout;
+        = vlSelf->__Vfunc_difftest_top__DOT__u_ref__DOT__mem_read__29__Vfuncout;
+    vlSelf->__Vfunc_difftest_top__DOT__u_ref__DOT__check_addr__28__addr 
+        = vlSelf->difftest_top__DOT__u_ref__DOT__add_rst;
+    vlSelf->__Vfunc_difftest_top__DOT__u_ref__DOT__check_addr__28__Vfuncout 
+        = (1U & ((~ ((0xf000000U <= vlSelf->__Vfunc_difftest_top__DOT__u_ref__DOT__check_addr__28__addr) 
+                     & (0xfffffffU >= vlSelf->__Vfunc_difftest_top__DOT__u_ref__DOT__check_addr__28__addr))) 
+                 & ((~ ((0x30000000U <= vlSelf->__Vfunc_difftest_top__DOT__u_ref__DOT__check_addr__28__addr) 
+                        & (0x3fffffffU >= vlSelf->__Vfunc_difftest_top__DOT__u_ref__DOT__check_addr__28__addr))) 
+                    & (~ ((0xa0000000U <= vlSelf->__Vfunc_difftest_top__DOT__u_ref__DOT__check_addr__28__addr) 
+                          & (0xbfffffffU >= vlSelf->__Vfunc_difftest_top__DOT__u_ref__DOT__check_addr__28__addr))))));
+    vlSelf->difftest_top__DOT__u_ref__DOT____VdfgExtracted_he846f194__0 
+        = vlSelf->__Vfunc_difftest_top__DOT__u_ref__DOT__check_addr__28__Vfuncout;
     vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__axi4xbar_1__DOT___awIn_0_io_deq_bits 
         = ((IData)(vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__axi4xbar_1__DOT__awIn_0__DOT__empty)
             ? (IData)(vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__axi4xbar_1__DOT____Vcellinp__awIn_0__io_enq_bits)
@@ -3086,6 +3097,12 @@ VL_ATTR_COLD void Vtop___024root___stl_sequent__TOP__0(Vtop___024root* vlSelf) {
               << 3U));
     vlSelf->difftest_top__DOT__soc__DOT__asic__DOT___apbdelay_delayer_out_psel 
         = vlSelf->difftest_top__DOT__soc__DOT__asic__DOT___axi42apb_auto_out_psel;
+    vlSelf->difftest_top__DOT__u_ref__DOT__read_rst = 0U;
+    vlSelf->difftest_top__DOT__u_ref__DOT__lw_rst = 0U;
+    vlSelf->difftest_top__DOT__u_ref__DOT__lbu_rst = 0U;
+    vlSelf->difftest_top__DOT__u_ref__DOT__lhu_rst = 0U;
+    vlSelf->difftest_top__DOT__u_ref__DOT__lb_rst = 0U;
+    vlSelf->difftest_top__DOT__u_ref__DOT__lh_rst = 0U;
     if (vlSelf->difftest_top__DOT__soc__DOT__asic__DOT___axi42apb_auto_out_pwrite) {
         if (vlSelf->difftest_top__DOT__soc__DOT__asic__DOT___axi42apb_auto_in_awready) {
             vlSelf->difftest_top__DOT__soc__DOT__asic__DOT___axi42apb_auto_out_pstrb 
@@ -3106,12 +3123,24 @@ VL_ATTR_COLD void Vtop___024root___stl_sequent__TOP__0(Vtop___024root* vlSelf) {
                 ? (IData)((vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__axi4buf__DOT__nodeOut_ardeq_q__DOT___ram_ext_R0_data 
                            >> 0xbU)) : vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__axi42apb__DOT__araddr_reg_r);
     }
-    vlSelf->difftest_top__DOT__u_ref__DOT__read_rst = 0U;
-    vlSelf->difftest_top__DOT__u_ref__DOT__lw_rst = 0U;
-    vlSelf->difftest_top__DOT__u_ref__DOT__lbu_rst = 0U;
-    vlSelf->difftest_top__DOT__u_ref__DOT__lhu_rst = 0U;
-    vlSelf->difftest_top__DOT__u_ref__DOT__lb_rst = 0U;
-    vlSelf->difftest_top__DOT__u_ref__DOT__lh_rst = 0U;
+    if ((0U != (IData)(vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__lspi__DOT__mspi__DOT__state))) {
+        vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__lspi__DOT__mspi__DOT__spi_dat_i 
+            = vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__lspi__DOT__mspi__DOT__xip_dat;
+        vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__lspi__DOT__mspi__DOT__spi_we 
+            = vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__lspi__DOT__mspi__DOT__xip_we;
+    } else {
+        vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__lspi__DOT__mspi__DOT__spi_dat_i 
+            = vlSelf->difftest_top__DOT__soc__DOT__asic__DOT___axi42apb_auto_out_pwdata;
+        vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__lspi__DOT__mspi__DOT__spi_we 
+            = vlSelf->difftest_top__DOT__soc__DOT__asic__DOT___axi42apb_auto_out_pwrite;
+    }
+    if ((0U != (IData)(vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__apbdelay_delayer__DOT__state))) {
+        if ((1U != (IData)(vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__apbdelay_delayer__DOT__state))) {
+            if ((2U == (IData)(vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__apbdelay_delayer__DOT__state))) {
+                vlSelf->difftest_top__DOT__soc__DOT__asic__DOT___apbdelay_delayer_out_psel = 0U;
+            }
+        }
+    }
     if ((((((IData)(vlSelf->difftest_top__DOT__u_ref__DOT__lw) 
             | (IData)(vlSelf->difftest_top__DOT__u_ref__DOT__lb)) 
            | (IData)(vlSelf->difftest_top__DOT__u_ref__DOT__lbu)) 
@@ -3119,6 +3148,12 @@ VL_ATTR_COLD void Vtop___024root___stl_sequent__TOP__0(Vtop___024root* vlSelf) {
          | (IData)(vlSelf->difftest_top__DOT__u_ref__DOT__lhu))) {
         vlSelf->difftest_top__DOT__u_ref__DOT__read_rst 
             = vlSelf->difftest_top__DOT__u_ref__DOT____VdfgExtracted_h8125cb41__0;
+        if (VL_UNLIKELY(vlSelf->difftest_top__DOT__u_ref__DOT____VdfgExtracted_he846f194__0)) {
+            VL_WRITEF("invalid addr! addr=%08x\n",32,
+                      vlSelf->difftest_top__DOT__u_ref__DOT__add_rst);
+            Verilated::runFlushCallbacks();
+            VL_FINISH_MT("vsrc/ref/ref_top.sv", 263, "");
+        }
         if (vlSelf->difftest_top__DOT__u_ref__DOT__lw) {
             vlSelf->difftest_top__DOT__u_ref__DOT__lw_rst 
                 = vlSelf->difftest_top__DOT__u_ref__DOT__read_rst;
@@ -3244,13 +3279,6 @@ VL_ATTR_COLD void Vtop___024root___stl_sequent__TOP__0(Vtop___024root* vlSelf) {
                                                 ? (IData)(vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__luart__DOT__muart__DOT__Uregs__DOT__dl)
                                                 : vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__luart__DOT__muart__DOT__Uregs__DOT__receiver__DOT__fifo_rx__DOT__rfifo__DOT__ram
                                                [vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__luart__DOT__muart__DOT__Uregs__DOT__receiver__DOT__fifo_rx__DOT__bottom])))));
-    if ((0U != (IData)(vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__apbdelay_delayer__DOT__state))) {
-        if ((1U != (IData)(vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__apbdelay_delayer__DOT__state))) {
-            if ((2U == (IData)(vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__apbdelay_delayer__DOT__state))) {
-                vlSelf->difftest_top__DOT__soc__DOT__asic__DOT___apbdelay_delayer_out_psel = 0U;
-            }
-        }
-    }
     vlSelf->difftest_top__DOT__soc__DOT__asic__DOT___apbxbar_auto_anon_out_5_psel 
         = (IData)(((0x20000000U == (0x30000000U & vlSelf->difftest_top__DOT__soc__DOT__asic__DOT___axi42apb_auto_out_paddr)) 
                    & (IData)(vlSelf->difftest_top__DOT__soc__DOT__asic__DOT___apbdelay_delayer_out_psel)));
@@ -3519,18 +3547,10 @@ VL_ATTR_COLD void Vtop___024root___stl_sequent__TOP__0(Vtop___024root* vlSelf) {
                        ? 8U : 0xeU) + ((IData)(vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__lpsram__DOT__mpsram__DOT__u0__DOT__size) 
                                        << 1U)) - (IData)(1U)));
     if ((0U != (IData)(vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__lspi__DOT__mspi__DOT__state))) {
-        vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__lspi__DOT__mspi__DOT__spi_dat_i 
-            = vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__lspi__DOT__mspi__DOT__xip_dat;
-        vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__lspi__DOT__mspi__DOT__spi_we 
-            = vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__lspi__DOT__mspi__DOT__xip_we;
         vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__lspi__DOT__mspi__DOT__spi_sel = 0xfU;
         vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__lspi__DOT__mspi__DOT__spi_adr 
             = (0x1fU & (IData)(vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__lspi__DOT__mspi__DOT__xip_adr));
     } else {
-        vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__lspi__DOT__mspi__DOT__spi_dat_i 
-            = vlSelf->difftest_top__DOT__soc__DOT__asic__DOT___axi42apb_auto_out_pwdata;
-        vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__lspi__DOT__mspi__DOT__spi_we 
-            = vlSelf->difftest_top__DOT__soc__DOT__asic__DOT___axi42apb_auto_out_pwrite;
         vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__lspi__DOT__mspi__DOT__spi_sel 
             = vlSelf->difftest_top__DOT__soc__DOT__asic__DOT___axi42apb_auto_out_pstrb;
         vlSelf->difftest_top__DOT__soc__DOT__asic__DOT__lspi__DOT__mspi__DOT__spi_adr 

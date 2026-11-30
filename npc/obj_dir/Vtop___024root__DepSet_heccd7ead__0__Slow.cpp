@@ -1487,6 +1487,7 @@ VL_ATTR_COLD void Vtop___024root___ctor_var_reset(Vtop___024root* vlSelf) {
     vlSelf->difftest_top__DOT__u_ref__DOT__lhu_rst = VL_RAND_RESET_I(32);
     vlSelf->difftest_top__DOT__u_ref__DOT__lb_rst = VL_RAND_RESET_I(32);
     vlSelf->difftest_top__DOT__u_ref__DOT__lh_rst = VL_RAND_RESET_I(32);
+    vlSelf->difftest_top__DOT__u_ref__DOT____VdfgExtracted_he846f194__0 = VL_RAND_RESET_I(1);
     vlSelf->difftest_top__DOT__u_ref__DOT____VdfgExtracted_h8125cb41__0 = 0;
     vlSelf->difftest_top__DOT__u_ref__DOT____VdfgTmp_h71776512__0 = 0;
     vlSelf->difftest_top__DOT__u_ref__DOT____VdfgTmp_haf3ac130__0 = 0;
@@ -1498,7 +1499,9 @@ VL_ATTR_COLD void Vtop___024root___ctor_var_reset(Vtop___024root* vlSelf) {
     vlSelf->__VdfgTmp_h8a1b6d6b__0 = 0;
     vlSelf->__Vtask_difftest_top__DOT__soc__DOT__asic__DOT__lmrom__DOT__mrom__DOT__mrom_read__8__rdata = 0;
     vlSelf->__Vfunc_difftest_top__DOT__u_ref__DOT__mem_read__21__Vfuncout = 0;
-    vlSelf->__Vfunc_difftest_top__DOT__u_ref__DOT__mem_read__25__Vfuncout = 0;
+    vlSelf->__Vfunc_difftest_top__DOT__u_ref__DOT__check_addr__28__Vfuncout = VL_RAND_RESET_I(1);
+    vlSelf->__Vfunc_difftest_top__DOT__u_ref__DOT__check_addr__28__addr = VL_RAND_RESET_I(32);
+    vlSelf->__Vfunc_difftest_top__DOT__u_ref__DOT__mem_read__29__Vfuncout = 0;
     vlSelf->__Vtableidx1 = 0;
     vlSelf->__Vtableidx2 = 0;
     vlSelf->__Vtableidx5 = 0;

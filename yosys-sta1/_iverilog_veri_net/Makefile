@@ -72,6 +72,8 @@ clean:
 
 
 run: hex
+	cp ../result/ysyx_26040135-500MHz/ysyx_26040135.netlist.v ./rtl/ysyx_26040135.netlist.v && \
+		echo "[netlist] netlist copy complete"
 	$(IVERILOG) $(FLAGS) $(RESULT) -s $(TOP) $(WAVE_FLAGS) $(DEBUG_FLAG) $(SOURCES)
 	$(VVP) $(RESULT)
 

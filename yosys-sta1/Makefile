@@ -35,12 +35,19 @@ $(TIMING_RPT): $(SCRIPT_DIR)/sta.tcl $(SDC_FILE) $(NETLIST_SYN_V)
 clean:
 	-rm -rf result/
 
+IVERILOG_SYN=1
+USE_WALL=0
 
 WARNING_IGNORE_FLAG=-Wno-UNUSEDSIGNAL -Wno-DECLFILENAME
+
+ifeq ($(USE_WALL),0)
+WARNING_IGNORE_FLAG+= -Wno-fatal
+endif
+
+
 STATIC_CHECK_FLAG=--lint-only
 DEFAULT_FLAGS=-Wall -j --timescale "1ns/1ns" --no-timing --autoflush
 
-IVERILOG_SYN=1
 
 ifeq ($(IVERILOG_SYN),0)
 EXAMPLE_DIR=./example

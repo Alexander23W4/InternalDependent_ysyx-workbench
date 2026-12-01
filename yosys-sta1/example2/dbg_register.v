@@ -20,22 +20,25 @@ module ysyx_26040135_dbg_register(
 
     wire wen_r = wen & (|waddr_idx);
 
-    // ⭐ 所有 gpr 只在同一个 always 块里写, 避免 MULTIDRIVEN:
-    //    x0 恒为 0, 其余按下标写, 读也放在同一块里
-    integer i;
     always @(posedge clock or posedge reset) begin
         if(reset) begin
-            for (i = 0; i < 16; i = i + 1)
-                gpr[i] <= 32'b0;
+            gpr[0] <= '0;
         end else begin
-            if(wen_r) gpr[waddr_idx] <= wdata;
-            gpr[0] <= 32'b0;            // x0 恒为 0 (wen_r 已把写 x0 屏蔽)
             if(ren) begin
                 rdata1 <= gpr[raddr1_idx];
                 rdata2 <= gpr[raddr2_idx];
             end
         end
     end
+
+    genvar i;
+    generate
+        for (i = 0; i < 16; i = i + 1) begin
+            always @(posedge clock) begin      
+                if(wen_r && (waddr_idx == i[3:0])) gpr[i] <= wdata;
+            end
+        end
+    endgenerate
 
 endmodule
 

@@ -18,6 +18,8 @@ module top;
     parameter MAX_CYC    = 20000000;    // 总看门狗
     parameter STUCK_CYC  = 20000;       // 取指地址连续不变这么多拍 -> 认为跑完/卡死
     parameter DEBUG_CYC  = 0;           // >0 时打印前这么多拍的 pc
+    parameter TRACE_FROM = 0;           // 打印 cyc 落在 [TRACE_FROM, TRACE_TO] 内的取指地址
+    parameter TRACE_TO   = 0;           // 0 = 关闭
 
     // ------------------------- 时钟 / 复位 -------------------------
     reg clock        = 1'b0;
@@ -243,6 +245,13 @@ module top;
         .mbus_rready (ic_rready)
     );
 
+    // ------------------------- X 检查 -------------------------
+    parameter CHECK_X = 1;
+    reg x_done = 1'b0;
+    // 只在对应 valid 有效时检查: 写通道在第一次写之前是 X 属正常
+    // 只盯"取指地址"变 X: 访存地址偶发 X 可能是流水线里被丢弃的推测访问(RTL 仿真里也有), 不是致命问题
+    wire any_x = ((ic_fetch_valid === 1'b1) && (^{ic_fetch_addr} === 1'bx));
+
     // ------------------------- 运行控制 -------------------------
     integer    cyc       = 0;
     integer    stuck     = 0;
@@ -264,9 +273,24 @@ module top;
                 $finish;
             end
 
+            // ---- X 检查 ----
+            if (CHECK_X && !x_done && any_x) begin
+                x_done <= 1'b1;
+                $display("[X] cyc=%0d", cyc);
+                $display("[X]   ic_fetch_addr = %b", ic_fetch_addr);
+                $display("[X]   ic_instr      = %b", ic_instr);
+                $display("[X]   m_araddr      = %b", m_araddr);
+                $display("[X]   m_awaddr      = %b", m_awaddr);
+                $display("[X]   m_wdata       = %b", m_wdata);
+                $display("[X]   ic_araddr     = %b", ic_araddr);
+                $finish;
+            end
+
             // ---- 取指轨迹 ----
             if (DEBUG_CYC != 0 && cyc < DEBUG_CYC && ic_fetch_valid)
                 $display("[TB] cyc=%0d fetch pc=%08x", cyc, ic_fetch_addr);
+            if (TRACE_TO != 0 && cyc >= TRACE_FROM && cyc <= TRACE_TO)
+                $display("[TB] cyc=%0d pc=%08x valid=%b", cyc, ic_fetch_addr, ic_fetch_valid);
 
             // ---- 结束判断: 取指地址长期不变(ebreak/halt 后的死循环) ----
             if (ic_fetch_valid && ic_fetch_addr == last_addr) stuck <= stuck + 1;

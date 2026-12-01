@@ -2,13 +2,22 @@
 PROJ_PATH = $(shell pwd)
 SHELL := /bin/bash
 
+IVERILOG_SYN=1
+
+ifeq ($(IVERILOG_SYN),0)
+EXAMPLE_DIR=$(PROJ_PATH)/example
+else
+EXAMPLE_DIR=$(PROJ_PATH)/example2
+endif
+
+
 # 必须用 oss-cad-suite 的 yosys(>=0.48); 系统自带 0.9 不支持 dfflibmap -dont_use / clockgate
 YOSYS ?= $(shell if [ -x /home/wang/oss-cad-suite/bin/yosys ]; then echo /home/wang/oss-cad-suite/bin/yosys; else command -v yosys; fi)
 
 O ?= $(PROJ_PATH)/result
 DESIGN ?= ysyx_26040135
 SDC_FILE ?= $(PROJ_PATH)/scripts/default.sdc
-RTL_FILES ?= $(shell find $(PROJ_PATH)/example -type f \( -name "*.v" -o -name "*.sv" \) | sort)
+RTL_FILES ?= $(shell find $(EXAMPLE_DIR) -type f \( -name "*.v" -o -name "*.sv" \) | sort)
 export CLK_FREQ_MHZ ?= 500
 export CLK_PORT_NAME ?= clock
 PDK ?= nangate45
@@ -35,7 +44,8 @@ $(TIMING_RPT): $(SCRIPT_DIR)/sta.tcl $(SDC_FILE) $(NETLIST_SYN_V)
 clean:
 	-rm -rf result/
 
-IVERILOG_SYN=1
+
+
 USE_WALL=0
 
 WARNING_IGNORE_FLAG=-Wno-UNUSEDSIGNAL -Wno-DECLFILENAME
@@ -49,11 +59,6 @@ STATIC_CHECK_FLAG=--lint-only
 DEFAULT_FLAGS=-Wall -j --timescale "1ns/1ns" --no-timing --autoflush
 
 
-ifeq ($(IVERILOG_SYN),0)
-EXAMPLE_DIR=./example
-else
-EXAMPLE_DIR=./example2
-endif
 
 SOURCES=$(shell find $(EXAMPLE_DIR) -type f \( -name "*.v" -o -name "*.sv" \) | sort)
 

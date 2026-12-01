@@ -98,7 +98,26 @@ module ysyx_26040135(
     output [3:0]  io_icache_rid,
     output [1:0]  io_icache_rresp,
     output        io_icache_rlast,
-    output        io_icache_rvalid
+    output        io_icache_rvalid,
+
+    // ---- ICache 写通道 (ICache 只读, 这些口恒为空闲, 但保留完整接口) ----
+    input  [31:0] io_icache_awaddr,
+    input  [3:0]  io_icache_awid,
+    input  [7:0]  io_icache_awlen,
+    input  [2:0]  io_icache_awsize,
+    input  [1:0]  io_icache_awburst,
+    input         io_icache_awvalid,
+    input  [31:0] io_icache_wdata,
+    input  [3:0]  io_icache_wstrb,
+    input         io_icache_wlast,
+    input         io_icache_wvalid,
+    input         io_icache_bready,
+
+    output        io_icache_awready,
+    output        io_icache_wready,
+    output        io_icache_bvalid,
+    output [3:0]  io_icache_bid,
+    output [1:0]  io_icache_bresp
 
 );
 
@@ -450,6 +469,26 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
     assign io_icache_rresp   = bus_icache_rresp;
     assign io_icache_rlast   = bus_icache_rlast;
     assign io_icache_rvalid  = bus_icache_rvalid;
+
+    // 写请求: icache 只读, 这些信号进来后没有负载(xbar 的 ifu 从端口只有读通道)
+    assign bus_icache_awaddr  = io_icache_awaddr;
+    assign bus_icache_awid    = io_icache_awid;
+    assign bus_icache_awlen   = io_icache_awlen;
+    assign bus_icache_awsize  = io_icache_awsize;
+    assign bus_icache_awburst = io_icache_awburst;
+    assign bus_icache_awvalid = io_icache_awvalid;
+    assign bus_icache_wdata   = io_icache_wdata;
+    assign bus_icache_wstrb   = io_icache_wstrb;
+    assign bus_icache_wlast   = io_icache_wlast;
+    assign bus_icache_wvalid  = io_icache_wvalid;
+    assign bus_icache_bready  = io_icache_bready;
+
+    // 写响应: 恒无效(icache 不会写)
+    assign io_icache_awready = 1'b1;
+    assign io_icache_wready  = 1'b1;
+    assign io_icache_bvalid  = 1'b0;
+    assign io_icache_bid     = 4'b0;
+    assign io_icache_bresp   = 2'b0;
 
 
     assign io_slave_awready = 1'b0;

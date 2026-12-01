@@ -93,29 +93,12 @@ module ysyx_26040135(
     input  [1:0]  io_icache_arburst,
     input         io_icache_arvalid,
     input         io_icache_rready,
-    input  [31:0] io_icache_awaddr,
-    input  [3:0]  io_icache_awid,
-    input  [7:0]  io_icache_awlen,
-    input  [2:0]  io_icache_awsize,
-    input  [1:0]  io_icache_awburst,
-    input         io_icache_awvalid,
-    input  [31:0] io_icache_wdata,
-    input  [3:0]  io_icache_wstrb,
-    input         io_icache_wlast,
-    input         io_icache_wvalid,
-    input         io_icache_bready,
-
     output        io_icache_arready,
     output [31:0] io_icache_rdata,
     output [3:0]  io_icache_rid,
     output [1:0]  io_icache_rresp,
     output        io_icache_rlast,
-    output        io_icache_rvalid,
-    output        io_icache_awready,
-    output        io_icache_wready,
-    output        io_icache_bvalid,
-    output [3:0]  io_icache_bid,
-    output [1:0]  io_icache_bresp
+    output        io_icache_rvalid
 
 );
 
@@ -461,30 +444,12 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
     assign bus_icache_arburst = io_icache_arburst;
     assign bus_icache_arvalid = io_icache_arvalid;
     assign bus_icache_rready  = io_icache_rready;
-    assign bus_icache_awaddr  = io_icache_awaddr;
-    assign bus_icache_awid    = io_icache_awid;
-    assign bus_icache_awlen   = io_icache_awlen;
-    assign bus_icache_awsize  = io_icache_awsize;
-    assign bus_icache_awburst = io_icache_awburst;
-    assign bus_icache_awvalid = io_icache_awvalid;
-    assign bus_icache_wdata   = io_icache_wdata;
-    assign bus_icache_wstrb   = io_icache_wstrb;
-    assign bus_icache_wlast   = io_icache_wlast;
-    assign bus_icache_wvalid  = io_icache_wvalid;
-    assign bus_icache_bready  = io_icache_bready;
-
     assign io_icache_arready = bus_icache_arready;
     assign io_icache_rdata   = bus_icache_rdata;
     assign io_icache_rid     = bus_icache_rid;
     assign io_icache_rresp   = bus_icache_rresp;
     assign io_icache_rlast   = bus_icache_rlast;
     assign io_icache_rvalid  = bus_icache_rvalid;
-    // ICache 只会读, xbar 的 ifu 从端口没有写通道 -> 写响应恒无效
-    assign io_icache_awready = 1'b1;
-    assign io_icache_wready  = 1'b1;
-    assign io_icache_bvalid  = 1'b0;
-    assign io_icache_bid     = 4'b0;
-    assign io_icache_bresp   = 2'b0;
 
 
     assign io_slave_awready = 1'b0;

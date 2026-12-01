@@ -76,7 +76,46 @@ module ysyx_26040135(
     output [3:0]  io_slave_rid,
     output [31:0] io_slave_rdata,
     output [1:0]  io_slave_rresp,
-    output        io_slave_rlast
+    output        io_slave_rlast,
+
+    // ===================== 片外 ICache 接口 =====================
+    output        io_icache_fetch_valid,
+    output [31:0] io_icache_fetch_addr,
+    output        io_icache_flush,
+    input         io_icache_instr_valid,
+    input  [31:0] io_icache_instr,
+    input  [1:0]  io_icache_fetch_error,
+
+    input  [31:0] io_icache_araddr,
+    input  [3:0]  io_icache_arid,
+    input  [7:0]  io_icache_arlen,
+    input  [2:0]  io_icache_arsize,
+    input  [1:0]  io_icache_arburst,
+    input         io_icache_arvalid,
+    input         io_icache_rready,
+    input  [31:0] io_icache_awaddr,
+    input  [3:0]  io_icache_awid,
+    input  [7:0]  io_icache_awlen,
+    input  [2:0]  io_icache_awsize,
+    input  [1:0]  io_icache_awburst,
+    input         io_icache_awvalid,
+    input  [31:0] io_icache_wdata,
+    input  [3:0]  io_icache_wstrb,
+    input         io_icache_wlast,
+    input         io_icache_wvalid,
+    input         io_icache_bready,
+
+    output        io_icache_arready,
+    output [31:0] io_icache_rdata,
+    output [3:0]  io_icache_rid,
+    output [1:0]  io_icache_rresp,
+    output        io_icache_rlast,
+    output        io_icache_rvalid,
+    output        io_icache_awready,
+    output        io_icache_wready,
+    output        io_icache_bvalid,
+    output [3:0]  io_icache_bid,
+    output [1:0]  io_icache_bresp
 
 );
 
@@ -182,33 +221,6 @@ module ysyx_26040135(
 
 // 流水线级间连接
 
-    ysyx_26040135_AXI_ICACHE u_icache (
-        
-        .fetch_valid(fetch_valid),
-        .instr_valid(instr_valid),
-        .instr(instr_icache),
-        .fetch_error(fetch_error),
-        .fetch_addr(fetch_addr),
-
-        .mbus_araddr (bus_icache_araddr),
-        .mbus_arid (bus_icache_arid),
-        .mbus_arlen (bus_icache_arlen),
-        .mbus_arsize (bus_icache_arsize),
-        .mbus_arburst (bus_icache_arburst),
-        .mbus_arvalid (bus_icache_arvalid),
-        .mbus_arready (bus_icache_arready),
-        .mbus_rdata (bus_icache_rdata),
-        .mbus_rid (bus_icache_rid),
-        .mbus_rresp (bus_icache_rresp),
-        .mbus_rlast (bus_icache_rlast),
-        .mbus_rvalid (bus_icache_rvalid),
-        .mbus_rready (bus_icache_rready),
-
-        .clock        (clock),
-        .reset        (reset),
-
-        .icache_flush (icache_flush)
-    );
 
     ysyx_26040135_AXI_IFU ifu (
         .clock(clock),
@@ -402,28 +414,77 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 // ⭐: BUS 总线相关
 
 
-    assign io_master_awvalid = 1'b0;
-    assign io_master_awid    = 4'h0;
-    assign io_master_awaddr  = 32'h0;
-    assign io_master_awlen   = 8'h0;
-    assign io_master_awsize  = 3'h0;
-    assign io_master_awburst = 2'h0;
+    // ===================== AXI Master -> 片外 RAM =====================
+    assign io_master_awvalid = bus_master_awvalid;
+    assign io_master_awid    = bus_master_awid;
+    assign io_master_awaddr  = bus_master_awaddr;
+    assign io_master_awlen   = bus_master_awlen;
+    assign io_master_awsize  = bus_master_awsize;
+    assign io_master_awburst = bus_master_awburst;
+    assign io_master_wvalid  = bus_master_wvalid;
+    assign io_master_wdata   = bus_master_wdata;
+    assign io_master_wstrb   = bus_master_wstrb;
+    assign io_master_wlast   = bus_master_wlast;
+    assign io_master_bready  = bus_master_bready;
+    assign io_master_arvalid = bus_master_arvalid;
+    assign io_master_arid    = bus_master_arid;
+    assign io_master_araddr  = bus_master_araddr;
+    assign io_master_arlen   = bus_master_arlen;
+    assign io_master_arsize  = bus_master_arsize;
+    assign io_master_arburst = bus_master_arburst;
+    assign io_master_rready  = bus_master_rready;
 
-    assign io_master_wvalid  = 1'b0;
-    assign io_master_wdata   = 32'h0;
-    assign io_master_wstrb   = 4'h0;
-    assign io_master_wlast   = 1'b0;
+    assign bus_master_awready = io_master_awready;
+    assign bus_master_wready  = io_master_wready;
+    assign bus_master_bvalid  = io_master_bvalid;
+    assign bus_master_bid     = io_master_bid;
+    assign bus_master_bresp   = io_master_bresp;
+    assign bus_master_arready = io_master_arready;
+    assign bus_master_rvalid  = io_master_rvalid;
+    assign bus_master_rid     = io_master_rid;
+    assign bus_master_rdata   = io_master_rdata;
+    assign bus_master_rresp   = io_master_rresp;
+    assign bus_master_rlast   = io_master_rlast;
 
-    assign io_master_bready  = 1'b0;
+    // ===================== 片外 ICache 接口 =====================
+    assign io_icache_fetch_valid = fetch_valid;
+    assign io_icache_fetch_addr  = fetch_addr;
+    assign io_icache_flush       = icache_flush;
+    assign instr_valid  = io_icache_instr_valid;
+    assign instr_icache = io_icache_instr;
+    assign fetch_error  = io_icache_fetch_error;
 
-    assign io_master_arvalid = 1'b0;
-    assign io_master_arid    = 4'h0;
-    assign io_master_araddr  = 32'h0;
-    assign io_master_arlen   = 8'h0;
-    assign io_master_arsize  = 3'h0;
-    assign io_master_arburst = 2'h0;
+    assign bus_icache_araddr  = io_icache_araddr;
+    assign bus_icache_arid    = io_icache_arid;
+    assign bus_icache_arlen   = io_icache_arlen;
+    assign bus_icache_arsize  = io_icache_arsize;
+    assign bus_icache_arburst = io_icache_arburst;
+    assign bus_icache_arvalid = io_icache_arvalid;
+    assign bus_icache_rready  = io_icache_rready;
+    assign bus_icache_awaddr  = io_icache_awaddr;
+    assign bus_icache_awid    = io_icache_awid;
+    assign bus_icache_awlen   = io_icache_awlen;
+    assign bus_icache_awsize  = io_icache_awsize;
+    assign bus_icache_awburst = io_icache_awburst;
+    assign bus_icache_awvalid = io_icache_awvalid;
+    assign bus_icache_wdata   = io_icache_wdata;
+    assign bus_icache_wstrb   = io_icache_wstrb;
+    assign bus_icache_wlast   = io_icache_wlast;
+    assign bus_icache_wvalid  = io_icache_wvalid;
+    assign bus_icache_bready  = io_icache_bready;
 
-    assign io_master_rready  = 1'b0;
+    assign io_icache_arready = bus_icache_arready;
+    assign io_icache_rdata   = bus_icache_rdata;
+    assign io_icache_rid     = bus_icache_rid;
+    assign io_icache_rresp   = bus_icache_rresp;
+    assign io_icache_rlast   = bus_icache_rlast;
+    assign io_icache_rvalid  = bus_icache_rvalid;
+    // ICache 只会读, xbar 的 ifu 从端口没有写通道 -> 写响应恒无效
+    assign io_icache_awready = 1'b1;
+    assign io_icache_wready  = 1'b1;
+    assign io_icache_bvalid  = 1'b0;
+    assign io_icache_bid     = 4'b0;
+    assign io_icache_bresp   = 2'b0;
 
 
     assign io_slave_awready = 1'b0;
@@ -548,46 +609,6 @@ ysyx_26040135_AXI_CLINT u_clint (
 );
 
 
-ysyx_26040135_AXI_RAM #(
-    .ADDR_WIDTH (20)                 // 1MB
-) ram (
-    .clock              (clock),
-    .reset              (reset),
-
-    .bus_araddr         (bus_master_araddr),
-    .bus_arid           (bus_master_arid),
-    .bus_arlen          (bus_master_arlen),
-    .bus_arsize         (bus_master_arsize),
-    .bus_arburst        (bus_master_arburst),
-    .bus_arvalid        (bus_master_arvalid),
-    .bus_arready        (bus_master_arready),
-
-    .bus_rdata          (bus_master_rdata),
-    .bus_rid            (bus_master_rid),
-    .bus_rresp          (bus_master_rresp),
-    .bus_rlast          (bus_master_rlast),
-    .bus_rvalid         (bus_master_rvalid),
-    .bus_rready         (bus_master_rready),
-
-    .bus_awaddr         (bus_master_awaddr),
-    .bus_awid           (bus_master_awid),
-    .bus_awlen          (bus_master_awlen),
-    .bus_awsize         (bus_master_awsize),
-    .bus_awburst        (bus_master_awburst),
-    .bus_awvalid        (bus_master_awvalid),
-    .bus_awready        (bus_master_awready),
-
-    .bus_wdata          (bus_master_wdata),
-    .bus_wstrb          (bus_master_wstrb),
-    .bus_wlast          (bus_master_wlast),
-    .bus_wvalid         (bus_master_wvalid),
-    .bus_wready         (bus_master_wready),
-
-    .bus_bid            (bus_master_bid),
-    .bus_bresp          (bus_master_bresp),
-    .bus_bvalid         (bus_master_bvalid),
-    .bus_bready         (bus_master_bready)
-);
 
 
 

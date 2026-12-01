@@ -40,7 +40,15 @@ WARNING_IGNORE_FLAG=-Wno-UNUSEDSIGNAL -Wno-DECLFILENAME
 STATIC_CHECK_FLAG=--lint-only
 DEFAULT_FLAGS=-Wall -j --timescale "1ns/1ns" --no-timing --autoflush
 
-SOURCES=$(shell find ./example -type f \( -name "*.v" -o -name "*.sv" \) | sort)
+IVERILOG_SYN=1
+
+ifeq ($(IVERILOG_SYN),0)
+EXAMPLE_DIR=./example
+else
+EXAMPLE_DIR=./example2
+endif
+
+SOURCES=$(shell find $(EXAMPLE_DIR) -type f \( -name "*.v" -o -name "*.sv" \) | sort)
 
 
 VERSION ?=

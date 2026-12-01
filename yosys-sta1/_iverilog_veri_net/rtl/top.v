@@ -15,11 +15,11 @@ module top;
     parameter WAVE_START = 0;
     parameter WAVE_END   = 0;
 
-    parameter MAX_CYC    = 20000000;    // 总看门狗
+    parameter MAX_CYC    = 14000;    // 总看门狗
     parameter STUCK_CYC  = 20000;       // 取指地址连续不变这么多拍 -> 认为跑完/卡死
     parameter DEBUG_CYC  = 0;           // >0 时打印前这么多拍的 pc
     parameter TRACE_FROM = 0;           // 打印 cyc 落在 [TRACE_FROM, TRACE_TO] 内的取指地址
-    parameter TRACE_TO   = 0;           // 0 = 关闭
+    parameter TRACE_TO   = 14000;           // 0 = 关闭
 
     // ------------------------- 时钟 / 复位 -------------------------
     reg clock        = 1'b0;
@@ -312,7 +312,7 @@ module top;
             end
 
             cyc <= cyc + 1;
-            $display("[TB] cyc=%0d  pc=%08x", cyc, ic_fetch_addr);
+            // $display("[TB] cyc=%0d  pc=%08x", cyc, ic_fetch_addr);
         end
     end
 

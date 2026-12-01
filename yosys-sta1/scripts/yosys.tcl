@@ -204,12 +204,7 @@ yosys rename -wire -suffix _reg_n t:*DFF*_N*
 autoname t:*DFF* %n
 
 # technology mapping for clockgate
-#   SYN_NO_CLKGATE != 0 时跳过, 网表里就不会有 CLKGATE_X1(便于门级功能仿真)
-if {[info exists ::env(SYN_NO_CLKGATE)] && $::env(SYN_NO_CLKGATE) != 0} {
-    log "\[INFO\]: SKIP clockgate (SYN_NO_CLKGATE=1)"
-} else {
-    clockgate {*}$LIBS {*}$EXCLUDE_CELLS
-}
+clockgate {*}$LIBS {*}$EXCLUDE_CELLS
 
 # technology mapping for flip-flops
 dfflibmap {*}$LIBS {*}$EXCLUDE_CELLS

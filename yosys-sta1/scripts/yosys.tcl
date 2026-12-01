@@ -243,7 +243,15 @@ autoname
 write_verilog -noattr -noexpr -nohex -nodec -defparam $NETLIST_SYN_V.sim
 
 # splitting nets resolves unwanted compound assign statements in netlist (assign {..} = {..}
-splitnets -format __v -ports
+# SYN_GEN_VECTOR_SIGNAL != 0 时不拆端口, 保持 [31:0] 向量形式, 方便 TB 连接
+if {[info exists ::env(SYN_GEN_VECTOR_SIGNAL)]} {
+    set GEN_VECTOR_SIGNAL [expr {$::env(SYN_GEN_VECTOR_SIGNAL) != 0}]
+} else {
+    set GEN_VECTOR_SIGNAL 0
+}
+if {!$GEN_VECTOR_SIGNAL} {
+    splitnets -format __v -ports
+}
 
 # remove unused cells and wires
 opt_clean -purge

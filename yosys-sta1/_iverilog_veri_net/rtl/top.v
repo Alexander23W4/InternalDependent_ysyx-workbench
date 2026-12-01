@@ -288,6 +288,7 @@ module top;
             end
 
             cyc <= cyc + 1;
+            $display("[TB] cyc=%0d  pc=%08x", cyc, ic_fetch_addr);
         end
     end
 

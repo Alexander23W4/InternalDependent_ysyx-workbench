@@ -23,11 +23,11 @@ WAVE_FLAGS = -Ptop.WAVE_EN=$(WAVE_EN) -Ptop.WAVE_START=$(WAVE_START) \
              -Ptop.WAVE_END=$(WAVE_END) -Ptop.CLK_HALF=$(CLK_HALF)
 
 
-# PROG       = microbench
-PROG=rtthread
+PROG       = microbench
+# PROG=rtthread
 ARCH= riscv32e-npc
-# ELF_SOURCE = /home/wang/InternalDependent_ysyx-workbench/am-kernels/benchmarks/microbench
-ELF_SOURCE=/home/wang/InternalDependent_ysyx-workbench/rt-thread-am/bsp/abstract-machine
+ELF_SOURCE = /home/wang/InternalDependent_ysyx-workbench/am-kernels/benchmarks/microbench
+# ELF_SOURCE=/home/wang/InternalDependent_ysyx-workbench/rt-thread-am/bsp/abstract-machine
 
 
 ELF = ./$(PROG)-$(ARCH).elf         
@@ -68,7 +68,7 @@ hex: elf
 	@python3 ./scripts/bin2hex.py $(ELF_SOURCE)/build/$(PROG)-$(ARCH).bin $(HEX)
 
 clean:
-	rm -f $(ELF) $(TXT) $(HEX) $(RESULT) ./wave.vcd
+	rm -f $(ELF) $(TXT) $(HEX) $(RESULT) ./wave.vcd ./$(TOP).vvp
 
 
 run: hex

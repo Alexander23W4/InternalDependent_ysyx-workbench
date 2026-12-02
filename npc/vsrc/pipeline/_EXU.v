@@ -13,7 +13,7 @@ module ysyx_26040135_EXU (
     input reset,
 
     input  [31:0] pc,   //
-`ifdef
+`ifdef SIM
     input  [31:0] instr,
 `endif
     input  [31:0] rdata1, 

@@ -25,17 +25,17 @@ WAVE_FLAGS = -Ptop.WAVE_EN=$(WAVE_EN) -Ptop.WAVE_START=$(WAVE_START) \
              -Ptop.WAVE_END=$(WAVE_END) -Ptop.CLK_HALF=$(CLK_HALF)
 
 
-PROG       = microbench
-# PROG=rtthread
+# PROG       = microbench
+PROG=rtthread
 ARCH= riscv32e-npc
-ELF_SOURCE = /home/wang/InternalDependent_ysyx-workbench/am-kernels/benchmarks/microbench
-# ELF_SOURCE=/home/wang/InternalDependent_ysyx-workbench/rt-thread-am/bsp/abstract-machine
+# ELF_SOURCE = /home/wang/InternalDependent_ysyx-workbench/am-kernels/benchmarks/microbench
+ELF_SOURCE=/home/wang/InternalDependent_ysyx-workbench/rt-thread-am/bsp/abstract-machine
 
 
 ELF = ./$(PROG)-$(ARCH).elf         
 HEX = ram_init.hex
 BASE = 0x80000000
-MAINARGS = test         # 和 make ARCH=riscv32e-npc run mainargs=... 对齐(test/ref/huge)                 
+MAINARGS =         # 和 make ARCH=riscv32e-npc run mainargs=... 对齐(test/ref/huge)                 
 
 DEBUG=0
 DEBUG_FLAG=$(if $(filter 0,$(DEBUG)),,-Ptop.DEBUG_CYC=40)

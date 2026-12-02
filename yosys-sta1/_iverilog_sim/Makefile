@@ -9,7 +9,7 @@ VVP=/home/wang/oss-cad-suite/bin/vvp
 
 SOURCES=$(shell find ./ -type f \( -name "*.v" -o -name "*.sv" \) | sort)
 
-FLAGS=-g2012 -Wall -o
+FLAGS=-g2012 -Wall -DNPC_SIM -o
 
 RESULT= ./result/npc.vvp
 

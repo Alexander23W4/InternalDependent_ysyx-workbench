@@ -8,14 +8,18 @@ module ysyx_26040135_WBU(
 
     input [4:0] rd,
     input [31:0] wdata,
+`ifdef SIM
     input [31:0] pc_in,
+`endif
 
 
     output reg wen,    // 这个信号同时也承担 wb_bypass_data_valid 的作用
     output reg [31:0] wdata_wb,
-    output reg [4:0] rd_wb,
-
+    output reg [4:0] rd_wb
+`ifdef SIM
+    ,
     output reg [31:0] pc_out
+`endif
 
 );
 
@@ -36,7 +40,9 @@ module ysyx_26040135_WBU(
                 in_ready <= 1'b0;
                 rd_wb <= rd;
                 wdata_wb <= wdata;
+`ifdef SIM
                 pc_out <= pc_in;
+`endif
             end
 
             

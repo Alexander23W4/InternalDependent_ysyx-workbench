@@ -144,7 +144,7 @@ module ysyx_26040135(
     // ⭐: 现在cpu的引脚已经完全符合要求
     input clock,
     input reset,
-    input io_interrupt,   //
+    input io_interrupt,  //
 
     // 这种 普通的port 不能直接连到 interface modport, 应该先练到通用的interface port, 再连到 modport
     output        io_master_awvalid,   
@@ -219,6 +219,7 @@ module ysyx_26040135(
 
 
 // 引出到verilator顶层的信号写在这里
+`ifdef SIM
     wire [32*16-1:0] dbg_reg;   
     wire [31:0] _mstatus, _mepc, _mcause, _mtvec, _mcycle, _mcycleh, _mvendorid, _marchid; 
     wire [31:0] _pc;
@@ -246,51 +247,37 @@ module ysyx_26040135(
     assign _lsu_in_ready = ready_el;
     assign _lsu_out_valid = valid_lw;
     assign _wbu_in_ready = ready_lw;
-
+`endif
 /*------------------------------------------------------------------------------------------------------------
 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 -------------------------------------------------------------------------------------------------------------*/
 
 // 流水线级间连接
 
-    ysyx_26040135_AXI_ICACHE icache (
-        .mbus_araddr(bus_icache_araddr),
-        .mbus_arvalid(bus_icache_arvalid),
-        .mbus_arready(bus_icache_arready),
-        .mbus_arid(bus_icache_arid),
-        .mbus_arlen(bus_icache_arlen),
-        .mbus_arburst(bus_icache_arburst),
-        .mbus_arsize(bus_icache_arsize),
-        .mbus_rdata(bus_icache_rdata),
-        .mbus_rresp(bus_icache_rresp),
-        .mbus_rvalid(bus_icache_rvalid),
-        .mbus_rready(bus_icache_rready),
-        .mbus_rid(bus_icache_rid),
-        .mbus_rlast(bus_icache_rlast),
-        .mbus_awaddr(bus_icache_awaddr),
-        .mbus_awvalid(bus_icache_awvalid),
-        .mbus_awready(bus_icache_awready),
-        .mbus_awsize(bus_icache_awsize),
-        .mbus_awid(bus_icache_awid),
-        .mbus_awlen(bus_icache_awlen),
-        .mbus_awburst(bus_icache_awburst),
-        .mbus_wdata(bus_icache_wdata),
-        .mbus_wstrb(bus_icache_wstrb),
-        .mbus_wvalid(bus_icache_wvalid),
-        .mbus_wready(bus_icache_wready),
-        .mbus_wlast(bus_icache_wlast),
-        .mbus_bresp(bus_icache_bresp),
-        .mbus_bvalid(bus_icache_bvalid),
-        .mbus_bready(bus_icache_bready),
-        .mbus_bid(bus_icache_bid),
-        .clock(clock),
-        .reset(reset),
+    ysyx_26040135_AXI_ICACHE u_icache (
 
         .fetch_valid(fetch_valid),
         .instr_valid(instr_valid),
         .instr(instr_icache),
         .fetch_error(fetch_error),
         .fetch_addr(fetch_addr),
+
+        .mbus_araddr(bus_icache_araddr),
+        .mbus_arid(bus_icache_arid),
+        .mbus_arlen(bus_icache_arlen),
+        .mbus_arsize(bus_icache_arsize),
+        .mbus_arburst(bus_icache_arburst),
+        .mbus_arvalid(bus_icache_arvalid),
+        .mbus_arready(bus_icache_arready),
+        .mbus_rdata(bus_icache_rdata),
+        .mbus_rid(bus_icache_rid),
+        .mbus_rresp(bus_icache_rresp),
+        .mbus_rlast(bus_icache_rlast),
+        .mbus_rvalid(bus_icache_rvalid),
+        .mbus_rready(bus_icache_rready),
+
+        .clock(clock),
+        .reset(reset),
 
         .icache_flush(icache_flush)
     );
@@ -319,11 +306,13 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 
         .flush(flush),
         .pc_flush(pc_flush),
+
         .cbi(compulsory_branch_instrs),
 
         .bt_valid(bt_valid),
         .b_pc(b_pc),
         .b_target(b_target),
+
         .taken(taken),
 
         .exception_0(ifu_exception_0),
@@ -359,10 +348,9 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
         .ebreak(ebreak), .ecall(ecall),
         .csrrw(csrrw), .csrrs(csrrs), .csrrc(csrrc), .mret(mret),
         .fence_i(fence_i),
-        
+
         .rd(rd), .rs1(rs1), .rs2(rs2), .imm(imm),
 
-        .out_instr(instr_de),
         .taken(taken),
         .taken_out(taken_de),
 
@@ -371,7 +359,10 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 
         .exception_0(exception_0),
         .exception_1(exception_1),
-        .exception_2(exception_2)
+        .exception_2(exception_2),
+`ifdef SIM
+        .out_instr(instr_de)
+`endif
     );
 
     wire valid_de, ready_de;
@@ -387,12 +378,15 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 
     wire [4:0] rd, rs1, rs2;
     wire [31:0] imm;
-    wire [31:0] instr_de;
     wire taken_de;
+
+`ifdef SIM
+    wire [31:0] instr_de;
+`endif
 
 
 ysyx_26040135_EXU exu (
-    .clock(clock), .reset(reset), .pc(pc_d), .instr(instr_de),
+    .clock(clock), .reset(reset), .pc(pc_d),
     .rdata1(rdata1), .rdata2(rdata2), .imm(imm),
 
     .add(add), .addi(addi), .sub(sub), .lui(lui), .auipc(auipc),
@@ -413,33 +407,38 @@ ysyx_26040135_EXU exu (
 
     .wen(wen), .rd_wb(rd_wbu),
 
-    ._mstatus(_mstatus), ._mtvec(_mtvec), ._mepc(_mepc), ._mcause(_mcause),
-    ._mcycle(_mcycle), ._mcycleh(_mcycleh),
-    ._mvendorid(_mvendorid), ._marchid(_marchid),
-    ._pc(_pc), ._instr(_instr), ._new_instr(_new_instr),
-
     .in_valid(valid_de), .in_ready(ready_de),
     .out_valid(valid_el),
     .out_ready(ready_el),
 
     .is_ls(is_ls),
     .io(io), .io_type(io_type), .read_is_u(read_is_u),
-    .rd_out(rd_out), .lsu_wdata(lsu_wdata), .lsu_addr(lsu_addr), .ic_wb_wdata(ic_wb_wdata), 
+    .rd_out(rd_out), .lsu_wdata(lsu_wdata), .lsu_addr(lsu_addr), .ic_wb_wdata(ic_wb_wdata),
 
     .rs1_out(rs1_out), .rs2_out(rs2_out),
 
     .flush(flush), .pc_flush(pc_flush),
 
-    .ebreak_end(__ebreak_end),
-
     .ren(ren),
 
+    .taken(taken_de),
     .bt_valid(bt_valid),
     .b_pc(b_pc),
     .b_target(b_target),
-    .taken(taken_de),
 
-    .icache_flush(icache_flush)
+    .icache_flush(icache_flush),
+
+`ifdef SIM
+    ._pc(_pc),
+    .instr(instr_de),
+
+    ._mstatus(_mstatus), ._mtvec(_mtvec), ._mepc(_mepc), ._mcause(_mcause),
+    ._mcycle(_mcycle), ._mcycleh(_mcycleh),
+    ._mvendorid(_mvendorid), ._marchid(_marchid),
+    ._instr(_instr), ._new_instr(_new_instr),
+
+    .ebreak_end(__ebreak_end)
+`endif
 );
     wire is_ls;
     wire ren;
@@ -448,16 +447,19 @@ ysyx_26040135_EXU exu (
     ysyx_26040135_dbg_register GPR(
         .clock(clock),
         .reset(reset),
-        .wen(wen), // WB
+        .wen(wen)  ,  // WB,
         .ren(ren),
-        .raddr1(rs1_out),  // EX
-        .raddr2(rs2_out), // EX
-        .waddr(rd_wbu), // WB
-        .wdata(wdata_wbu), // WB
+        .raddr1(rs1_out)  ,  // EX,
+        .raddr2(rs2_out)  ,  // EX,
+        .waddr(rd_wbu)  ,  // WB,
+        .wdata(wdata_wbu)  ,  // WB,
 
-        .rdata1(rdata1),  // EX
-        .rdata2(rdata2),  // EX
+        .rdata1(rdata1)  ,  // EX,
+        .rdata2(rdata2)  ,  // EX,
+
+`ifdef SIM
         .dbg_regs(dbg_reg)
+`endif
     );
 
     wire valid_el;
@@ -472,34 +474,35 @@ ysyx_26040135_EXU exu (
 
     ysyx_26040135_AXI_LSU lsu (
         .bus_araddr(bus_lsu_araddr),
-        .bus_arvalid(bus_lsu_arvalid),
-        .bus_arready(bus_lsu_arready),
         .bus_arid(bus_lsu_arid),
         .bus_arlen(bus_lsu_arlen),
-        .bus_arburst(bus_lsu_arburst),
         .bus_arsize(bus_lsu_arsize),
+        .bus_arburst(bus_lsu_arburst),
+        .bus_arvalid(bus_lsu_arvalid),
+        .bus_arready(bus_lsu_arready),
         .bus_rdata(bus_lsu_rdata),
+        .bus_rid(bus_lsu_rid),
         .bus_rresp(bus_lsu_rresp),
+        .bus_rlast(bus_lsu_rlast),
         .bus_rvalid(bus_lsu_rvalid),
         .bus_rready(bus_lsu_rready),
-        .bus_rid(bus_lsu_rid),
-        .bus_rlast(bus_lsu_rlast),
         .bus_awaddr(bus_lsu_awaddr),
-        .bus_awvalid(bus_lsu_awvalid),
-        .bus_awready(bus_lsu_awready),
-        .bus_awsize(bus_lsu_awsize),
         .bus_awid(bus_lsu_awid),
         .bus_awlen(bus_lsu_awlen),
+        .bus_awsize(bus_lsu_awsize),
         .bus_awburst(bus_lsu_awburst),
+        .bus_awvalid(bus_lsu_awvalid),
+        .bus_awready(bus_lsu_awready),
         .bus_wdata(bus_lsu_wdata),
         .bus_wstrb(bus_lsu_wstrb),
+        .bus_wlast(bus_lsu_wlast),
         .bus_wvalid(bus_lsu_wvalid),
         .bus_wready(bus_lsu_wready),
-        .bus_wlast(bus_lsu_wlast),
+        .bus_bid(bus_lsu_bid),
         .bus_bresp(bus_lsu_bresp),
         .bus_bvalid(bus_lsu_bvalid),
         .bus_bready(bus_lsu_bready),
-        .bus_bid(bus_lsu_bid),
+
         .clock(clock),
         .reset(reset),
 
@@ -511,7 +514,6 @@ ysyx_26040135_EXU exu (
         .lsu_wdata(lsu_wdata),
         .lsu_addr(lsu_addr),
         .ic_wb_wdata(ic_wb_wdata),
-        .pc_in(_pc),
 
         .in_valid(valid_el),
         .in_ready(ready_el),
@@ -520,13 +522,19 @@ ysyx_26040135_EXU exu (
 
         .wdata(wdata_lw),
         .rd_out(rd_lsu),
+
+`ifdef SIM
+        .pc_in(_pc),
         .pc_out(lsu_pc_out)
+`endif
     );
 
     wire valid_lw, ready_lw;
     wire [31:0] wdata_lw;
     wire [4:0] rd_lsu;
+`ifdef SIM
     wire [31:0] lsu_pc_out;
+`endif
 
 
     ysyx_26040135_WBU wbu (
@@ -538,18 +546,23 @@ ysyx_26040135_EXU exu (
 
         .rd(rd_lsu),
         .wdata(wdata_lw),
-        .pc_in(lsu_pc_out),
 
         .wen(wen),
         .rd_wb(rd_wbu),
         .wdata_wb(wdata_wbu),
+        
+`ifdef SIM
+        .pc_in(lsu_pc_out),
         .pc_out(wbu_pc_out)
+`endif
     );
 
     wire wen;
     wire [4:0] rd_wbu;
     wire [31:0] wdata_wbu;
+`ifdef SIM
     wire [31:0] wbu_pc_out;
+`endif
 
 
 /*------------------------------------------------------------------------------------------------------------
@@ -557,122 +570,34 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 -------------------------------------------------------------------------------------------------------------*/
 
 // ⭐: BUS 总线相关
-    wire [31:0] bus_lsu_araddr;
-    wire bus_lsu_arvalid;
-    wire bus_lsu_arready;
-    wire [3:0] bus_lsu_arid;
-    wire [7:0] bus_lsu_arlen;
-    wire [1:0] bus_lsu_arburst;
-    wire [2:0] bus_lsu_arsize;
-    wire [31:0] bus_lsu_rdata;
-    wire [1:0] bus_lsu_rresp;
-    wire bus_lsu_rvalid;
-    wire bus_lsu_rready;
-    wire [3:0] bus_lsu_rid;
-    wire bus_lsu_rlast;
-    wire [31:0] bus_lsu_awaddr;
-    wire bus_lsu_awvalid;
-    wire bus_lsu_awready;
-    wire [2:0] bus_lsu_awsize;
-    wire [3:0] bus_lsu_awid;
-    wire [7:0] bus_lsu_awlen;
-    wire [1:0] bus_lsu_awburst;
-    wire [31:0] bus_lsu_wdata;
-    wire [3:0] bus_lsu_wstrb;
-    wire bus_lsu_wvalid;
-    wire bus_lsu_wready;
-    wire bus_lsu_wlast;
-    wire [1:0] bus_lsu_bresp;
-    wire bus_lsu_bvalid;
-    wire bus_lsu_bready;
-    wire [3:0] bus_lsu_bid;
-    wire [31:0] bus_master_araddr;
-    wire bus_master_arvalid;
-    wire bus_master_arready;
-    wire [3:0] bus_master_arid;
-    wire [7:0] bus_master_arlen;
-    wire [1:0] bus_master_arburst;
-    wire [2:0] bus_master_arsize;
-    wire [31:0] bus_master_rdata;
-    wire [1:0] bus_master_rresp;
-    wire bus_master_rvalid;
-    wire bus_master_rready;
-    wire [3:0] bus_master_rid;
-    wire bus_master_rlast;
-    wire [31:0] bus_master_awaddr;
-    wire bus_master_awvalid;
-    wire bus_master_awready;
-    wire [2:0] bus_master_awsize;
-    wire [3:0] bus_master_awid;
-    wire [7:0] bus_master_awlen;
-    wire [1:0] bus_master_awburst;
-    wire [31:0] bus_master_wdata;
-    wire [3:0] bus_master_wstrb;
-    wire bus_master_wvalid;
-    wire bus_master_wready;
-    wire bus_master_wlast;
-    wire [1:0] bus_master_bresp;
-    wire bus_master_bvalid;
-    wire bus_master_bready;
-    wire [3:0] bus_master_bid;
-    wire [31:0] bus_clint_araddr;
-    wire bus_clint_arvalid;
-    wire bus_clint_arready;
-    wire [3:0] bus_clint_arid;
-    wire [7:0] bus_clint_arlen;
-    wire [1:0] bus_clint_arburst;
-    wire [2:0] bus_clint_arsize;
-    wire [31:0] bus_clint_rdata;
-    wire [1:0] bus_clint_rresp;
-    wire bus_clint_rvalid;
-    wire bus_clint_rready;
-    wire [3:0] bus_clint_rid;
-    wire bus_clint_rlast;
-    wire [31:0] bus_clint_awaddr;
-    wire bus_clint_awvalid;
-    wire bus_clint_awready;
-    wire [2:0] bus_clint_awsize;
-    wire [3:0] bus_clint_awid;
-    wire [7:0] bus_clint_awlen;
-    wire [1:0] bus_clint_awburst;
-    wire [31:0] bus_clint_wdata;
-    wire [3:0] bus_clint_wstrb;
-    wire bus_clint_wvalid;
-    wire bus_clint_wready;
-    wire bus_clint_wlast;
-    wire [1:0] bus_clint_bresp;
-    wire bus_clint_bvalid;
-    wire bus_clint_bready;
-    wire [3:0] bus_clint_bid;
-    wire [31:0] bus_icache_araddr;
-    wire bus_icache_arvalid;
-    wire bus_icache_arready;
-    wire [3:0] bus_icache_arid;
-    wire [7:0] bus_icache_arlen;
-    wire [1:0] bus_icache_arburst;
-    wire [2:0] bus_icache_arsize;
-    wire [31:0] bus_icache_rdata;
-    wire [1:0] bus_icache_rresp;
-    wire bus_icache_rvalid;
-    wire bus_icache_rready;
-    wire [3:0] bus_icache_rid;
-    wire bus_icache_rlast;
-    wire [31:0] bus_icache_awaddr;
-    wire bus_icache_awvalid;
-    wire bus_icache_awready;
-    wire [2:0] bus_icache_awsize;
-    wire [3:0] bus_icache_awid;
-    wire [7:0] bus_icache_awlen;
-    wire [1:0] bus_icache_awburst;
-    wire [31:0] bus_icache_wdata;
-    wire [3:0] bus_icache_wstrb;
-    wire bus_icache_wvalid;
-    wire bus_icache_wready;
-    wire bus_icache_wlast;
-    wire [1:0] bus_icache_bresp;
-    wire bus_icache_bvalid;
-    wire bus_icache_bready;
-    wire [3:0] bus_icache_bid;
+    wire [31:0] bus_lsu_araddr, bus_lsu_awaddr, bus_lsu_wdata, bus_lsu_rdata;
+    wire        bus_lsu_arvalid, bus_lsu_arready, bus_lsu_rvalid, bus_lsu_rready, bus_lsu_rlast;
+    wire        bus_lsu_awvalid, bus_lsu_awready, bus_lsu_wvalid, bus_lsu_wready, bus_lsu_wlast, bus_lsu_bvalid, bus_lsu_bready;
+    wire [3:0]  bus_lsu_arid, bus_lsu_rid, bus_lsu_awid, bus_lsu_wstrb, bus_lsu_bid;
+    wire [7:0]  bus_lsu_arlen, bus_lsu_awlen;
+    wire [2:0]  bus_lsu_arsize, bus_lsu_awsize;
+    wire [1:0]  bus_lsu_arburst, bus_lsu_awburst, bus_lsu_rresp, bus_lsu_bresp;
+    wire [31:0] bus_master_araddr, bus_master_awaddr, bus_master_wdata, bus_master_rdata;
+    wire        bus_master_arvalid, bus_master_arready, bus_master_rvalid, bus_master_rready, bus_master_rlast;
+    wire        bus_master_awvalid, bus_master_awready, bus_master_wvalid, bus_master_wready, bus_master_wlast, bus_master_bvalid, bus_master_bready;
+    wire [3:0]  bus_master_arid, bus_master_rid, bus_master_awid, bus_master_wstrb, bus_master_bid;
+    wire [7:0]  bus_master_arlen, bus_master_awlen;
+    wire [2:0]  bus_master_arsize, bus_master_awsize;
+    wire [1:0]  bus_master_arburst, bus_master_awburst, bus_master_rresp, bus_master_bresp;
+
+    wire [31:0] bus_clint_araddr, bus_clint_rdata;
+    wire        bus_clint_arvalid, bus_clint_arready, bus_clint_rvalid, bus_clint_rready, bus_clint_rlast;
+    wire [3:0]  bus_clint_arid, bus_clint_rid;
+    wire [7:0]  bus_clint_arlen;
+    wire [2:0]  bus_clint_arsize;
+    wire [1:0]  bus_clint_arburst, bus_clint_rresp;
+
+    wire [31:0] bus_icache_araddr, bus_icache_rdata;
+    wire        bus_icache_arvalid, bus_icache_arready, bus_icache_rvalid, bus_icache_rready, bus_icache_rlast;
+    wire [3:0]  bus_icache_arid, bus_icache_rid;
+    wire [7:0]  bus_icache_arlen;
+    wire [2:0]  bus_icache_arsize;
+    wire [1:0]  bus_icache_arburst, bus_icache_rresp;
 
     assign io_master_awvalid = bus_master_awvalid;
     assign io_master_awid    = bus_master_awid;
@@ -716,157 +641,109 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
         .clock   (clock),
         .reset   (reset),
         .ifu_s_araddr(bus_icache_araddr),
-        .ifu_s_arvalid(bus_icache_arvalid),
-        .ifu_s_arready(bus_icache_arready),
         .ifu_s_arid(bus_icache_arid),
         .ifu_s_arlen(bus_icache_arlen),
-        .ifu_s_arburst(bus_icache_arburst),
         .ifu_s_arsize(bus_icache_arsize),
+        .ifu_s_arburst(bus_icache_arburst),
+        .ifu_s_arvalid(bus_icache_arvalid),
+        .ifu_s_arready(bus_icache_arready),
         .ifu_s_rdata(bus_icache_rdata),
+        .ifu_s_rid(bus_icache_rid),
         .ifu_s_rresp(bus_icache_rresp),
+        .ifu_s_rlast(bus_icache_rlast),
         .ifu_s_rvalid(bus_icache_rvalid),
         .ifu_s_rready(bus_icache_rready),
-        .ifu_s_rid(bus_icache_rid),
-        .ifu_s_rlast(bus_icache_rlast),
-        .ifu_s_awaddr(bus_icache_awaddr),
-        .ifu_s_awvalid(bus_icache_awvalid),
-        .ifu_s_awready(bus_icache_awready),
-        .ifu_s_awsize(bus_icache_awsize),
-        .ifu_s_awid(bus_icache_awid),
-        .ifu_s_awlen(bus_icache_awlen),
-        .ifu_s_awburst(bus_icache_awburst),
-        .ifu_s_wdata(bus_icache_wdata),
-        .ifu_s_wstrb(bus_icache_wstrb),
-        .ifu_s_wvalid(bus_icache_wvalid),
-        .ifu_s_wready(bus_icache_wready),
-        .ifu_s_wlast(bus_icache_wlast),
-        .ifu_s_bresp(bus_icache_bresp),
-        .ifu_s_bvalid(bus_icache_bvalid),
-        .ifu_s_bready(bus_icache_bready),
-        .ifu_s_bid(bus_icache_bid),
         .lsu_s_araddr(bus_lsu_araddr),
-        .lsu_s_arvalid(bus_lsu_arvalid),
-        .lsu_s_arready(bus_lsu_arready),
         .lsu_s_arid(bus_lsu_arid),
         .lsu_s_arlen(bus_lsu_arlen),
-        .lsu_s_arburst(bus_lsu_arburst),
         .lsu_s_arsize(bus_lsu_arsize),
+        .lsu_s_arburst(bus_lsu_arburst),
+        .lsu_s_arvalid(bus_lsu_arvalid),
+        .lsu_s_arready(bus_lsu_arready),
         .lsu_s_rdata(bus_lsu_rdata),
+        .lsu_s_rid(bus_lsu_rid),
         .lsu_s_rresp(bus_lsu_rresp),
+        .lsu_s_rlast(bus_lsu_rlast),
         .lsu_s_rvalid(bus_lsu_rvalid),
         .lsu_s_rready(bus_lsu_rready),
-        .lsu_s_rid(bus_lsu_rid),
-        .lsu_s_rlast(bus_lsu_rlast),
-        .lsu_s_awaddr(bus_lsu_awaddr),
-        .lsu_s_awvalid(bus_lsu_awvalid),
-        .lsu_s_awready(bus_lsu_awready),
-        .lsu_s_awsize(bus_lsu_awsize),
-        .lsu_s_awid(bus_lsu_awid),
-        .lsu_s_awlen(bus_lsu_awlen),
-        .lsu_s_awburst(bus_lsu_awburst),
-        .lsu_s_wdata(bus_lsu_wdata),
-        .lsu_s_wstrb(bus_lsu_wstrb),
-        .lsu_s_wvalid(bus_lsu_wvalid),
-        .lsu_s_wready(bus_lsu_wready),
-        .lsu_s_wlast(bus_lsu_wlast),
-        .lsu_s_bresp(bus_lsu_bresp),
-        .lsu_s_bvalid(bus_lsu_bvalid),
-        .lsu_s_bready(bus_lsu_bready),
-        .lsu_s_bid(bus_lsu_bid),
         .m_m_araddr(bus_master_araddr),
-        .m_m_arvalid(bus_master_arvalid),
-        .m_m_arready(bus_master_arready),
         .m_m_arid(bus_master_arid),
         .m_m_arlen(bus_master_arlen),
-        .m_m_arburst(bus_master_arburst),
         .m_m_arsize(bus_master_arsize),
+        .m_m_arburst(bus_master_arburst),
+        .m_m_arvalid(bus_master_arvalid),
+        .m_m_arready(bus_master_arready),
         .m_m_rdata(bus_master_rdata),
+        .m_m_rid(bus_master_rid),
         .m_m_rresp(bus_master_rresp),
+        .m_m_rlast(bus_master_rlast),
         .m_m_rvalid(bus_master_rvalid),
         .m_m_rready(bus_master_rready),
-        .m_m_rid(bus_master_rid),
-        .m_m_rlast(bus_master_rlast),
-        .m_m_awaddr(bus_master_awaddr),
-        .m_m_awvalid(bus_master_awvalid),
-        .m_m_awready(bus_master_awready),
-        .m_m_awsize(bus_master_awsize),
-        .m_m_awid(bus_master_awid),
-        .m_m_awlen(bus_master_awlen),
-        .m_m_awburst(bus_master_awburst),
-        .m_m_wdata(bus_master_wdata),
-        .m_m_wstrb(bus_master_wstrb),
-        .m_m_wvalid(bus_master_wvalid),
-        .m_m_wready(bus_master_wready),
-        .m_m_wlast(bus_master_wlast),
-        .m_m_bresp(bus_master_bresp),
-        .m_m_bvalid(bus_master_bvalid),
-        .m_m_bready(bus_master_bready),
-        .m_m_bid(bus_master_bid),
         .clint_m_araddr(bus_clint_araddr),
-        .clint_m_arvalid(bus_clint_arvalid),
-        .clint_m_arready(bus_clint_arready),
         .clint_m_arid(bus_clint_arid),
         .clint_m_arlen(bus_clint_arlen),
-        .clint_m_arburst(bus_clint_arburst),
         .clint_m_arsize(bus_clint_arsize),
+        .clint_m_arburst(bus_clint_arburst),
+        .clint_m_arvalid(bus_clint_arvalid),
+        .clint_m_arready(bus_clint_arready),
         .clint_m_rdata(bus_clint_rdata),
+        .clint_m_rid(bus_clint_rid),
         .clint_m_rresp(bus_clint_rresp),
+        .clint_m_rlast(bus_clint_rlast),
         .clint_m_rvalid(bus_clint_rvalid),
         .clint_m_rready(bus_clint_rready),
-        .clint_m_rid(bus_clint_rid),
-        .clint_m_rlast(bus_clint_rlast),
-        .clint_m_awaddr(bus_clint_awaddr),
-        .clint_m_awvalid(bus_clint_awvalid),
-        .clint_m_awready(bus_clint_awready),
-        .clint_m_awsize(bus_clint_awsize),
-        .clint_m_awid(bus_clint_awid),
-        .clint_m_awlen(bus_clint_awlen),
-        .clint_m_awburst(bus_clint_awburst),
-        .clint_m_wdata(bus_clint_wdata),
-        .clint_m_wstrb(bus_clint_wstrb),
-        .clint_m_wvalid(bus_clint_wvalid),
-        .clint_m_wready(bus_clint_wready),
-        .clint_m_wlast(bus_clint_wlast),
-        .clint_m_bresp(bus_clint_bresp),
-        .clint_m_bvalid(bus_clint_bvalid),
-        .clint_m_bready(bus_clint_bready),
-        .clint_m_bid(bus_clint_bid)
+        .lsu_s_awaddr (bus_lsu_awaddr),
+        .lsu_s_awid (bus_lsu_awid),
+        .lsu_s_awlen (bus_lsu_awlen),
+        .lsu_s_awsize (bus_lsu_awsize),
+        .lsu_s_awburst (bus_lsu_awburst),
+        .lsu_s_awvalid (bus_lsu_awvalid),
+        .lsu_s_awready (bus_lsu_awready),
+        .lsu_s_wdata (bus_lsu_wdata),
+        .lsu_s_wstrb (bus_lsu_wstrb),
+        .lsu_s_wlast (bus_lsu_wlast),
+        .lsu_s_wvalid (bus_lsu_wvalid),
+        .lsu_s_wready (bus_lsu_wready),
+        .lsu_s_bid (bus_lsu_bid),
+        .lsu_s_bresp (bus_lsu_bresp),
+        .lsu_s_bvalid (bus_lsu_bvalid),
+        .lsu_s_bready (bus_lsu_bready),
+        .m_m_awaddr (bus_master_awaddr),
+        .m_m_awid (bus_master_awid),
+        .m_m_awlen (bus_master_awlen),
+        .m_m_awsize (bus_master_awsize),
+        .m_m_awburst (bus_master_awburst),
+        .m_m_awvalid (bus_master_awvalid),
+        .m_m_awready (bus_master_awready),
+        .m_m_wdata (bus_master_wdata),
+        .m_m_wstrb (bus_master_wstrb),
+        .m_m_wlast (bus_master_wlast),
+        .m_m_wvalid (bus_master_wvalid),
+        .m_m_wready (bus_master_wready),
+        .m_m_bid (bus_master_bid),
+        .m_m_bresp (bus_master_bresp),
+        .m_m_bvalid (bus_master_bvalid),
+        .m_m_bready (bus_master_bready)
     );
 
 
-ysyx_26040135_AXI_CLINT u_clint (
-        .bus_araddr(bus_clint_araddr),
-        .bus_arvalid(bus_clint_arvalid),
-        .bus_arready(bus_clint_arready),
-        .bus_arid(bus_clint_arid),
-        .bus_arlen(bus_clint_arlen),
-        .bus_arburst(bus_clint_arburst),
-        .bus_arsize(bus_clint_arsize),
-        .bus_rdata(bus_clint_rdata),
-        .bus_rresp(bus_clint_rresp),
-        .bus_rvalid(bus_clint_rvalid),
-        .bus_rready(bus_clint_rready),
-        .bus_rid(bus_clint_rid),
-        .bus_rlast(bus_clint_rlast),
-        .bus_awaddr(bus_clint_awaddr),
-        .bus_awvalid(bus_clint_awvalid),
-        .bus_awready(bus_clint_awready),
-        .bus_awsize(bus_clint_awsize),
-        .bus_awid(bus_clint_awid),
-        .bus_awlen(bus_clint_awlen),
-        .bus_awburst(bus_clint_awburst),
-        .bus_wdata(bus_clint_wdata),
-        .bus_wstrb(bus_clint_wstrb),
-        .bus_wvalid(bus_clint_wvalid),
-        .bus_wready(bus_clint_wready),
-        .bus_wlast(bus_clint_wlast),
-        .bus_bresp(bus_clint_bresp),
-        .bus_bvalid(bus_clint_bvalid),
-        .bus_bready(bus_clint_bready),
-        .bus_bid(bus_clint_bid),
-        .clock (clock),
-        .reset (reset)
-);
+    ysyx_26040135_AXI_CLINT u_clint (
+            .bus_araddr(bus_clint_araddr),
+            .bus_arid(bus_clint_arid),
+            .bus_arlen(bus_clint_arlen),
+            .bus_arsize(bus_clint_arsize),
+            .bus_arburst(bus_clint_arburst),
+            .bus_arvalid(bus_clint_arvalid),
+            .bus_arready(bus_clint_arready),
+            .bus_rdata(bus_clint_rdata),
+            .bus_rid(bus_clint_rid),
+            .bus_rresp(bus_clint_rresp),
+            .bus_rlast(bus_clint_rlast),
+            .bus_rvalid(bus_clint_rvalid),
+            .bus_rready(bus_clint_rready),
+            .clock (clock),
+            .reset (reset)
+    );
 
     assign io_slave_awready = 1'b0;
     assign io_slave_wready  = 1'b0;
@@ -881,7 +758,9 @@ ysyx_26040135_AXI_CLINT u_clint (
     assign io_slave_rlast   = 1'b0;
 
 
+`ifdef SIM
     `include "vsrc/dpi-f.sv"
+`endif
 
 endmodule
 
@@ -957,15 +836,8 @@ module ysyx_26040135_AXI_IFU (
     // BTB +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
     // 外部控制信号与返回外部的信号:
+`ifdef SIM
     reg _btb_hit;
-
-
-    // 内部寄存器
-    reg [31:0] pc;       
-    assign fetch_addr = pc;
-
-    reg flush_save;
-    reg [31:0] pc_flush_save;
 
     wire _flush;
     reg  _fetch_done;    // 代表IFU 完成了一次fetch
@@ -973,7 +845,14 @@ module ysyx_26040135_AXI_IFU (
     reg  _flush_ifu_blk_flg;
 
     assign _flush = flush;
+`endif
 
+    // 内部寄存器
+    reg [31:0] pc;       
+    assign fetch_addr = pc;
+
+    reg flush_save;
+    reg [31:0] pc_flush_save;
 
 
     // 状态
@@ -1073,11 +952,13 @@ module ysyx_26040135_AXI_IFU (
 
         next = state;
         fetch_valid = 1'b0;
+
+`ifdef SIM
         _fetch_done = 1'b0;
         _flush_ifu_blk = 1'b0;
         _flush_ifu_blk_flg = 1'b0;
         _btb_hit = 1'b0;
-            
+`endif      
         case(state)
             IDLE: begin  // IFU 的 IDLE的作用就是等ready握手
                 if((out_ready && !cbi) || (flush && cbi)) begin     // 这里因为cbi必然会被flush, 所以先把cbi卡在这里, 直到收到flush
@@ -1088,7 +969,9 @@ module ysyx_26040135_AXI_IFU (
             FETCH: begin
                 fetch_valid = 1'b1;
                 if(instr_valid) begin
+`ifdef SIM
                     _fetch_done = 1'b1;
+`endif
                     next = IDLE;
                 end
             end
@@ -1097,7 +980,7 @@ module ysyx_26040135_AXI_IFU (
         endcase
 
 
-
+`ifdef SIM
         // Veri
         if(flush && (state == FETCH && !instr_valid)) begin  // flush_save 是给正在访存, 不能及时冲刷准备的
             _flush_ifu_blk = 1'b1;
@@ -1108,14 +991,6 @@ module ysyx_26040135_AXI_IFU (
          if(instr_valid && !flush && !flush_save && pc == btb_pc[pc[2]] && valid[pc[2]]) begin
             _btb_hit = 1'b1;
          end
-    end
-
-
-
-`ifdef NPC_PIPE_DEBUG
-    always @(posedge clock) begin
-        if (out_valid && (out_pc == 32'ha0017ff0))
-            $display("[IFU] out_pc=%08x out_instr=%08x", out_pc, out_instr);
     end
 `endif
 endmodule
@@ -1220,15 +1095,19 @@ module ysyx_26040135_IDU(
     output reg[4:0] rs2,
 
 // ⭐ 一条指令只用一个立即数, 在这里就按指令类型选好
-    output reg[31:0] imm,
-
+    output reg[31:0] imm
+`ifdef SIM
+    ,
     output [31:0] out_instr
+`endif
 );
 
     assign in_ready  = out_ready;
     assign out_valid = in_valid;
 
+`ifdef SIM
     assign out_instr = in_instr;
+`endif
     assign taken_out = taken;
 
 
@@ -1512,13 +1391,6 @@ module ysyx_26040135_IDU(
         endcase
     end
 
-
-`ifdef NPC_PIPE_DEBUG
-    always @(*) begin
-        if (in_valid && (in_pc == 32'ha0017ff0))
-            $display("[IDU] in_pc=%08x in_instr=%08x exception_2=%b", in_pc, in_instr, exception_2);
-    end
-`endif
 endmodule
 /* verilator lint_on UNUSEDSIGNAL */
 
@@ -1568,11 +1440,13 @@ module ysyx_26040135_EXU (
     input [4:0] rd_wb,
 
 
+`ifdef SIM
     output reg [31:0] _mstatus, _mtvec, _mepc, _mcause,
     output reg [31:0] _mcycle, _mcycleh, _mvendorid, _marchid,
     output reg [31:0] _pc,
     output reg [31:0] _instr,
     output reg _new_instr,
+`endif
 
     input in_valid,
     output reg in_ready,
@@ -1595,7 +1469,9 @@ module ysyx_26040135_EXU (
     output reg flush,   //
     output reg [31:0] pc_flush,  //
 
+`ifdef SIM
     output reg ebreak_end,
+`endif
 
     // 
     output reg ren,   // 使能读
@@ -1609,12 +1485,13 @@ module ysyx_26040135_EXU (
     // fence_i
     output reg icache_flush
 );
-
+`ifdef SIM
     reg  _possible_branch_instr;
     reg  _compulsory_branch;
     reg  _optimisible_branch;
 
     reg _raw_block;
+`endif 
 
     // RAW
     reg [31:0] rd_list;
@@ -1628,7 +1505,9 @@ module ysyx_26040135_EXU (
 
     reg [31:0] pc_save;
     reg [31:0] imm_save;
+`ifdef SIM
     reg [31:0] instr_save;
+`endif
 
     reg add_save, addi_save, sub_save, lui_save, auipc_save;
     reg and_inst_save, or_inst_save, xor_inst_save, andi_save, ori_save, xori_save;
@@ -1697,7 +1576,9 @@ module ysyx_26040135_EXU (
 
                 in_ready <= 1'b0;
                 pc_save    <= pc;
+`ifdef SIM
                 instr_save <= instr;
+`endif
                 imm_save   <= imm;
 
                 rd_save    <= rd;
@@ -1841,26 +1722,30 @@ module ysyx_26040135_EXU (
     always @(*) begin
         next = state;
 
-        ebreak_end = 1'b0;
         flush = 1'b0;
-        _new_instr = 1'b0;
         ren = 1'b0;
-
-        _possible_branch_instr = 1'b0;
-        _optimisible_branch = 1'b0;
-        _compulsory_branch = 1'b0;
-        _raw_block = 1'b0;
 
         bt_valid = 1'b0;
         b_pc = 32'b0;
         b_target = 32'b0;
 
         icache_flush = 1'b0;
+
+`ifdef SIM
+        ebreak_end = 1'b0;
+        _new_instr = 1'b0;
+        _possible_branch_instr = 1'b0;
+        _optimisible_branch = 1'b0;
+        _compulsory_branch = 1'b0;
+        _raw_block = 1'b0;
+`endif
         
         case (state)
             IDLE: begin
                 if(in_valid && in_ready) begin
+`ifdef SIM
                     _new_instr = 1'b1;
+`endif
                     next = BLOCK;
                 end
             end
@@ -1873,9 +1758,11 @@ module ysyx_26040135_EXU (
 
             EX: begin   
                 next = BRANCH;
+`ifdef SIM
                 if(ebreak_save) begin
                     ebreak_end = 1'b1;
                 end
+`endif
             end
 
             BRANCH: begin
@@ -1896,10 +1783,12 @@ module ysyx_26040135_EXU (
             ren = 1'b1;
         end
 
+`ifdef SIM
         if(state == EX) begin
             if(jal_save | jalr_save | ecall_save | mret_save | b_type) begin
                 _possible_branch_instr = 1'b1;
             end
+            
             if(jal_save | jalr_save | ecall_save | mret_save) begin
                 _compulsory_branch = 1'b1;
             end
@@ -1913,6 +1802,7 @@ module ysyx_26040135_EXU (
                 _raw_block = 1'b1;
             end
         end
+`endif
     end 
 
     // ------------------------ 控制RAW阻塞的相关信号  
@@ -1991,6 +1881,7 @@ module ysyx_26040135_EXU (
         lsu_wdata = rdata2;
         lsu_addr = add_rst_w_save;
 
+`ifdef SIM
         _mstatus = mstatus;
         _mtvec = mtvec;
         _mepc = mepc;
@@ -2001,6 +1892,7 @@ module ysyx_26040135_EXU (
         _marchid = marchid;
         _pc = pc_save;
         _instr = instr_save;
+`endif
 
 
 
@@ -2094,34 +1986,34 @@ endmodule
 
 module ysyx_26040135_AXI_LSU (
     output logic [31:0] bus_araddr,
-    output logic bus_arvalid,
-    input  logic bus_arready,
-    output logic [3:0] bus_arid,
-    output logic [7:0] bus_arlen,
-    output logic [1:0] bus_arburst,
-    output logic [2:0] bus_arsize,
+    output logic [3:0]  bus_arid,
+    output logic [7:0]  bus_arlen,
+    output logic [2:0]  bus_arsize,
+    output logic [1:0]  bus_arburst,
+    output logic        bus_arvalid,
+    input  logic        bus_arready,
     input  logic [31:0] bus_rdata,
-    input  logic [1:0] bus_rresp,
-    input  logic bus_rvalid,
-    output logic bus_rready,
-    input  logic [3:0] bus_rid,
-    input  logic bus_rlast,
+    input  logic [3:0]  bus_rid,
+    input  logic [1:0]  bus_rresp,
+    input  logic        bus_rlast,
+    input  logic        bus_rvalid,
+    output logic        bus_rready,
     output logic [31:0] bus_awaddr,
-    output logic bus_awvalid,
-    input  logic bus_awready,
-    output logic [2:0] bus_awsize,
-    output logic [3:0] bus_awid,
-    output logic [7:0] bus_awlen,
-    output logic [1:0] bus_awburst,
+    output logic [3:0]  bus_awid,
+    output logic [7:0]  bus_awlen,
+    output logic [2:0]  bus_awsize,
+    output logic [1:0]  bus_awburst,
+    output logic        bus_awvalid,
+    input  logic        bus_awready,
     output logic [31:0] bus_wdata,
-    output logic [3:0] bus_wstrb,
-    output logic bus_wvalid,
-    input  logic bus_wready,
-    output logic bus_wlast,
-    input  logic [1:0] bus_bresp,
-    input  logic bus_bvalid,
-    output logic bus_bready,
-    input  logic [3:0] bus_bid,
+    output logic [3:0]  bus_wstrb,
+    output logic        bus_wlast,
+    output logic        bus_wvalid,
+    input  logic        bus_wready,
+    input  logic [3:0]  bus_bid,
+    input  logic [1:0]  bus_bresp,
+    input  logic        bus_bvalid,
+    output logic        bus_bready,
     
     input clock,
     input reset,
@@ -2134,8 +2026,7 @@ module ysyx_26040135_AXI_LSU (
     input [31:0] lsu_wdata,   // rdata2
     input [31:0] lsu_addr,    // add_rst
     input [31:0] ic_wb_wdata,
-    input [31:0] pc_in,
-
+    
     input in_valid,
     output reg in_ready,
 
@@ -2144,9 +2035,12 @@ module ysyx_26040135_AXI_LSU (
 
 
     output [31:0] wdata,  // 
-    output [4:0] rd_out,  //
-
+    output [4:0] rd_out
+`ifdef SIM
+    ,
+    input [31:0] pc_in,
     output reg [31:0] pc_out
+`endif
 );
 
     reg io_save;
@@ -2199,8 +2093,9 @@ module ysyx_26040135_AXI_LSU (
                 lsu_data_save    <= lsu_wdata;
                 lsu_addr_save    <= lsu_addr;
                 ic_wb_wdata_save <= ic_wb_wdata;
+`ifdef SIM
                 pc_out           <= pc_in;
-
+`endif
                 in_ready <= 1'b0;
                 
                 if(!is_ls) begin
@@ -2330,10 +2225,6 @@ module ysyx_26040135_AXI_LSU (
             default: ;
         endcase
 
-        // if(state != IDLE && lsu_addr_save >= 32'h10000000 && lsu_addr_save < 32'h10000fff) begin
-        //     $display("LSU visit uart, %08x", lsu_addr_save);
-        //     $finish;
-        // end
     end
 
     wire [31:0] lsu_rdata_shifted;
@@ -2369,14 +2260,18 @@ module ysyx_26040135_WBU(
 
     input [4:0] rd,
     input [31:0] wdata,
+`ifdef SIM
     input [31:0] pc_in,
+`endif
 
 
     output reg wen,    // 这个信号同时也承担 wb_bypass_data_valid 的作用
     output reg [31:0] wdata_wb,
-    output reg [4:0] rd_wb,
-
+    output reg [4:0] rd_wb
+`ifdef SIM
+    ,
     output reg [31:0] pc_out
+`endif
 
 );
 
@@ -2397,7 +2292,9 @@ module ysyx_26040135_WBU(
                 in_ready <= 1'b0;
                 rd_wb <= rd;
                 wdata_wb <= wdata;
+`ifdef SIM
                 pc_out <= pc_in;
+`endif
             end
 
             
@@ -2445,8 +2342,9 @@ module ysyx_26040135_dbg_register(
     input [31:0] wdata, 
     output reg [31:0] rdata1,  
     output reg [31:0] rdata2,
-
+`ifdef SIM
     output [32*16-1 : 0] dbg_regs
+`endif
 );
 
     reg [31:0] gpr [15:0];
@@ -2545,53 +2443,34 @@ module ysyx_26040135_AXI_ICACHE (
     input reset,
 
     input fetch_valid,
-    output logic instr_valid,   // icache固定给一个周期
+    output logic instr_valid,   
     output logic [31:0] instr,
     output logic [1:0] fetch_error,
     input [31:0] fetch_addr,
-    output logic [31:0] mbus_araddr,
-    output logic mbus_arvalid,
-    input  logic mbus_arready,
-    output logic [3:0] mbus_arid,
-    output logic [7:0] mbus_arlen,
-    output logic [1:0] mbus_arburst,
-    output logic [2:0] mbus_arsize,
-    input  logic [31:0] mbus_rdata,
-    input  logic [1:0] mbus_rresp,
-    input  logic mbus_rvalid,
-    output logic mbus_rready,
-    input  logic [3:0] mbus_rid,
-    input  logic mbus_rlast,
-    output logic [31:0] mbus_awaddr,
-    output logic mbus_awvalid,
-    input  logic mbus_awready,
-    output logic [2:0] mbus_awsize,
-    output logic [3:0] mbus_awid,
-    output logic [7:0] mbus_awlen,
-    output logic [1:0] mbus_awburst,
-    output logic [31:0] mbus_wdata,
-    output logic [3:0] mbus_wstrb,
-    output logic mbus_wvalid,
-    input  logic mbus_wready,
-    output logic mbus_wlast,
-    input  logic [1:0] mbus_bresp,
-    input  logic mbus_bvalid,
-    output logic mbus_bready,
-    input  logic [3:0] mbus_bid,
+
+    output  logic [31:0] mbus_araddr,
+    output  logic [3:0]  mbus_arid,
+    output  logic [7:0]  mbus_arlen,
+    output  logic [2:0]  mbus_arsize,
+    output  logic [1:0]  mbus_arburst,
+    output  logic        mbus_arvalid,
+    input   logic        mbus_arready,
+    input   logic [31:0] mbus_rdata,
+    input   logic [3:0]  mbus_rid,
+    input   logic [1:0]  mbus_rresp,
+    input   logic        mbus_rlast,
+    input   logic        mbus_rvalid,
+    output  logic        mbus_rready,
 
     input icache_flush
+
 );
 
-    `ifndef ICACHE_LINE_BYTES   // 这个cache_line 是要整体传输的, 所以最好设置成总线带宽的倍数, 这样方便burst传输
-        `define ICACHE_LINE_BYTES 16    // 对应 OFFSET
-    `endif
+    `define ysyx_26040135_ICACHE_LINE_BYTES 16    // 对应 OFFSET
+    `define ysyx_26040135_ICACHE_LINE_AMT 8    // 对应 INDEX
 
-    `ifndef ICACHE_LINE_AMT
-        `define ICACHE_LINE_AMT 8    // 对应 INDEX
-    `endif
-
-    parameter ICACHE_LINE_BYTES = `ICACHE_LINE_BYTES;
-    parameter ICACHE_LINE_AMT   = `ICACHE_LINE_AMT;
+    parameter ICACHE_LINE_BYTES = `ysyx_26040135_ICACHE_LINE_BYTES;
+    parameter ICACHE_LINE_AMT   = `ysyx_26040135_ICACHE_LINE_AMT;
 
     localparam OFFSET_LEN      = $clog2(ICACHE_LINE_BYTES);     // 块内偏移位数
     localparam INDEX_LEN       = $clog2(ICACHE_LINE_AMT);       // 块索引位数
@@ -2639,7 +2518,7 @@ module ysyx_26040135_AXI_ICACHE (
 
 
 
-    always_ff @( posedge clock or posedge reset ) begin
+    always @( posedge clock or posedge reset ) begin
         if(reset) begin
             state <= IDLE;
             rresp_save <= 2'b00;
@@ -2684,7 +2563,7 @@ module ysyx_26040135_AXI_ICACHE (
         end
     end
 
-    always_comb begin
+    always @(*) begin
         next = state;
 
         mbus_arvalid = 1'b0;
@@ -2695,16 +2574,6 @@ module ysyx_26040135_AXI_ICACHE (
         mbus_arburst = 2'b01;   // INCR: 地址递增突发  
         mbus_rready = 1'b0;
 
-        mbus_awvalid = 1'b0;
-        mbus_awaddr = '0;
-        mbus_wdata = '0;
-        mbus_wstrb = '0;
-        mbus_awid = 4'b0000;
-        mbus_awsize = 3'b010;
-        mbus_awlen = 8'h00;
-        mbus_awburst = 2'b00;
-        mbus_wvalid = 1'b0;
-        mbus_bready = 1'b0;
 
         instr_valid = 1'b0;
         fetch_error = 2'b00;
@@ -2715,12 +2584,10 @@ module ysyx_26040135_AXI_ICACHE (
                 if(fetch_valid) begin      // 首先tag要和当下同一个index的cache_line存储的tag要一样, 其次要valid (是干净数据)
                     if(fetch_addr[1:0] != 2'b00) begin
                         instr_valid = 1'b1;
-                        instr = '0;
                         fetch_error = 2'b01;
                     end
                     else if(rresp_save != 2'b00) begin
                         instr_valid = 1'b1;
-                        instr = '0;
                         fetch_error = 2'b10;
                     end
                     else if(current_tag == tag[current_index] && valid[current_index] == 1'b1) begin    // cache hit
@@ -2760,37 +2627,22 @@ endmodule
 
 module ysyx_26040135_AXI_CLINT (
     input  logic [31:0] bus_araddr,
-    input  logic bus_arvalid,
-    output logic bus_arready,
-    input  logic [3:0] bus_arid,
-    input  logic [7:0] bus_arlen,
-    input  logic [1:0] bus_arburst,
-    input  logic [2:0] bus_arsize,
+    input  logic [3:0]  bus_arid,
+    input  logic [7:0]  bus_arlen,
+    input  logic [2:0]  bus_arsize,
+    input  logic [1:0]  bus_arburst,
+    input  logic        bus_arvalid,
+    output logic        bus_arready,
     output logic [31:0] bus_rdata,
-    output logic [1:0] bus_rresp,
-    output logic bus_rvalid,
-    input  logic bus_rready,
-    output logic [3:0] bus_rid,
-    output logic bus_rlast,
-    input  logic [31:0] bus_awaddr,
-    input  logic bus_awvalid,
-    output logic bus_awready,
-    input  logic [2:0] bus_awsize,
-    input  logic [3:0] bus_awid,
-    input  logic [7:0] bus_awlen,
-    input  logic [1:0] bus_awburst,
-    input  logic [31:0] bus_wdata,
-    input  logic [3:0] bus_wstrb,
-    input  logic bus_wvalid,
-    output logic bus_wready,
-    input  logic bus_wlast,
-    output logic [1:0] bus_bresp,
-    output logic bus_bvalid,
-    input  logic bus_bready,
-    output logic [3:0] bus_bid,
+    output logic [3:0]  bus_rid,
+    output logic [1:0]  bus_rresp,
+    output logic        bus_rlast,
+    output logic        bus_rvalid,
+    input  logic        bus_rready,
 
     input clock, 
     input reset
+
 );
 
     parameter [31:0] MTIME_ADDR  = 32'h0200_0000;  
@@ -2800,7 +2652,7 @@ module ysyx_26040135_AXI_CLINT (
     reg [63:0] mtime;
     reg [31:0] araddr_save;
 
-    always_ff @(posedge clock or posedge reset) begin
+    always @(posedge clock or posedge reset) begin
         if(reset) begin
             mtime <= 64'b0;
         end else begin
@@ -2815,7 +2667,7 @@ module ysyx_26040135_AXI_CLINT (
     state_t state, next;
 
 
-    always_ff @(posedge clock or posedge reset) begin
+    always @(posedge clock or posedge reset) begin
         if(reset) begin
             state <= IDLE;
         end
@@ -2830,7 +2682,7 @@ module ysyx_26040135_AXI_CLINT (
     end
 
 
-    always_comb begin
+    always @(*) begin
         bus_arready = 1'b0;
 
         bus_rvalid  = 1'b0;
@@ -2838,12 +2690,6 @@ module ysyx_26040135_AXI_CLINT (
         bus_rresp   = 2'b00;
         bus_rlast   = 1'b0;     
         bus_rid     = 4'b0;
-
-        bus_awready = 1'b0;
-        bus_wready  = 1'b0;
-        bus_bvalid  = 1'b0;
-        bus_bid     = 4'b0;
-        bus_bresp   = 2'b00;
 
         next = state;
 
@@ -2888,135 +2734,96 @@ endmodule
 module ysyx_26040135_AXI4_Xbar (
     input  logic clock,
     input  logic reset,
-    input  logic [31:0] ifu_s_araddr,
-    input  logic ifu_s_arvalid,
-    output logic ifu_s_arready,
-    input  logic [3:0] ifu_s_arid,
-    input  logic [7:0] ifu_s_arlen,
-    input  logic [1:0] ifu_s_arburst,
-    input  logic [2:0] ifu_s_arsize,
-    output logic [31:0] ifu_s_rdata,
-    output logic [1:0] ifu_s_rresp,
-    output logic ifu_s_rvalid,
-    input  logic ifu_s_rready,
-    output logic [3:0] ifu_s_rid,
-    output logic ifu_s_rlast,
-    input  logic [31:0] ifu_s_awaddr,
-    input  logic ifu_s_awvalid,
-    output logic ifu_s_awready,
-    input  logic [2:0] ifu_s_awsize,
-    input  logic [3:0] ifu_s_awid,
-    input  logic [7:0] ifu_s_awlen,
-    input  logic [1:0] ifu_s_awburst,
-    input  logic [31:0] ifu_s_wdata,
-    input  logic [3:0] ifu_s_wstrb,
-    input  logic ifu_s_wvalid,
-    output logic ifu_s_wready,
-    input  logic ifu_s_wlast,
-    output logic [1:0] ifu_s_bresp,
-    output logic ifu_s_bvalid,
-    input  logic ifu_s_bready,
-    output logic [3:0] ifu_s_bid,
-    input  logic [31:0] lsu_s_araddr,
-    input  logic lsu_s_arvalid,
-    output logic lsu_s_arready,
-    input  logic [3:0] lsu_s_arid,
-    input  logic [7:0] lsu_s_arlen,
-    input  logic [1:0] lsu_s_arburst,
-    input  logic [2:0] lsu_s_arsize,
-    output logic [31:0] lsu_s_rdata,
-    output logic [1:0] lsu_s_rresp,
-    output logic lsu_s_rvalid,
-    input  logic lsu_s_rready,
-    output logic [3:0] lsu_s_rid,
-    output logic lsu_s_rlast,
-    input  logic [31:0] lsu_s_awaddr,
-    input  logic lsu_s_awvalid,
-    output logic lsu_s_awready,
-    input  logic [2:0] lsu_s_awsize,
-    input  logic [3:0] lsu_s_awid,
-    input  logic [7:0] lsu_s_awlen,
-    input  logic [1:0] lsu_s_awburst,
-    input  logic [31:0] lsu_s_wdata,
-    input  logic [3:0] lsu_s_wstrb,
-    input  logic lsu_s_wvalid,
-    output logic lsu_s_wready,
-    input  logic lsu_s_wlast,
-    output logic [1:0] lsu_s_bresp,
-    output logic lsu_s_bvalid,
-    input  logic lsu_s_bready,
-    output logic [3:0] lsu_s_bid,
-    output logic [31:0] m_m_araddr,
-    output logic m_m_arvalid,
-    input  logic m_m_arready,
-    output logic [3:0] m_m_arid,
-    output logic [7:0] m_m_arlen,
-    output logic [1:0] m_m_arburst,
-    output logic [2:0] m_m_arsize,
-    input  logic [31:0] m_m_rdata,
-    input  logic [1:0] m_m_rresp,
-    input  logic m_m_rvalid,
-    output logic m_m_rready,
-    input  logic [3:0] m_m_rid,
-    input  logic m_m_rlast,
-    output logic [31:0] m_m_awaddr,
-    output logic m_m_awvalid,
-    input  logic m_m_awready,
-    output logic [2:0] m_m_awsize,
-    output logic [3:0] m_m_awid,
-    output logic [7:0] m_m_awlen,
-    output logic [1:0] m_m_awburst,
-    output logic [31:0] m_m_wdata,
-    output logic [3:0] m_m_wstrb,
-    output logic m_m_wvalid,
-    input  logic m_m_wready,
-    output logic m_m_wlast,
-    input  logic [1:0] m_m_bresp,
-    input  logic m_m_bvalid,
-    output logic m_m_bready,
-    input  logic [3:0] m_m_bid,
-    output logic [31:0] clint_m_araddr,
-    output logic clint_m_arvalid,
-    input  logic clint_m_arready,
-    output logic [3:0] clint_m_arid,
-    output logic [7:0] clint_m_arlen,
-    output logic [1:0] clint_m_arburst,
-    output logic [2:0] clint_m_arsize,
-    input  logic [31:0] clint_m_rdata,
-    input  logic [1:0] clint_m_rresp,
-    input  logic clint_m_rvalid,
-    output logic clint_m_rready,
-    input  logic [3:0] clint_m_rid,
-    input  logic clint_m_rlast,
-    output logic [31:0] clint_m_awaddr,
-    output logic clint_m_awvalid,
-    input  logic clint_m_awready,
-    output logic [2:0] clint_m_awsize,
-    output logic [3:0] clint_m_awid,
-    output logic [7:0] clint_m_awlen,
-    output logic [1:0] clint_m_awburst,
-    output logic [31:0] clint_m_wdata,
-    output logic [3:0] clint_m_wstrb,
-    output logic clint_m_wvalid,
-    input  logic clint_m_wready,
-    output logic clint_m_wlast,
-    input  logic [1:0] clint_m_bresp,
-    input  logic clint_m_bvalid,
-    output logic clint_m_bready,
-    input  logic [3:0] clint_m_bid
+
+    input   logic [31:0] ifu_s_araddr,
+    input   logic [3:0] ifu_s_arid,
+    input   logic [7:0] ifu_s_arlen,
+    input   logic [2:0] ifu_s_arsize,
+    input   logic [1:0] ifu_s_arburst,
+    input   logic        ifu_s_arvalid,
+    output  logic        ifu_s_arready,
+    output  logic [31:0] ifu_s_rdata,
+    output  logic [3:0] ifu_s_rid,
+    output  logic [1:0] ifu_s_rresp,
+    output  logic        ifu_s_rlast,
+    output  logic        ifu_s_rvalid,
+    input   logic        ifu_s_rready,
+
+    input   logic [31:0] lsu_s_araddr,
+    input   logic [3:0] lsu_s_arid,
+    input   logic [7:0] lsu_s_arlen,
+    input   logic [2:0] lsu_s_arsize,
+    input   logic [1:0] lsu_s_arburst,
+    input   logic        lsu_s_arvalid,
+    output  logic        lsu_s_arready,
+    output  logic [31:0] lsu_s_rdata,
+    output  logic [3:0] lsu_s_rid,
+    output  logic [1:0] lsu_s_rresp,
+    output  logic        lsu_s_rlast,
+    output  logic        lsu_s_rvalid,
+    input   logic        lsu_s_rready,
+    input   logic [31:0] lsu_s_awaddr,
+    input   logic [3:0] lsu_s_awid,
+    input   logic [7:0] lsu_s_awlen,
+    input   logic [2:0] lsu_s_awsize,
+    input   logic [1:0] lsu_s_awburst,
+    input   logic        lsu_s_awvalid,
+    output  logic        lsu_s_awready,
+    input   logic [31:0] lsu_s_wdata,
+    input   logic [3:0] lsu_s_wstrb,
+    input   logic        lsu_s_wlast,
+    input   logic        lsu_s_wvalid,
+    output  logic        lsu_s_wready,
+    output  logic [3:0] lsu_s_bid,
+    output  logic [1:0] lsu_s_bresp,
+    output  logic        lsu_s_bvalid,
+    input   logic        lsu_s_bready,
+
+    output  logic [31:0] m_m_araddr,
+    output  logic [3:0] m_m_arid,
+    output  logic [7:0] m_m_arlen,
+    output  logic [2:0] m_m_arsize,
+    output  logic [1:0] m_m_arburst,
+    output  logic        m_m_arvalid,
+    input   logic        m_m_arready,
+    input   logic [31:0] m_m_rdata,
+    input   logic [3:0] m_m_rid,
+    input   logic [1:0] m_m_rresp,
+    input   logic        m_m_rlast,
+    input   logic        m_m_rvalid,
+    output  logic        m_m_rready,
+    output  logic [31:0] m_m_awaddr,
+    output  logic [3:0] m_m_awid,
+    output  logic [7:0] m_m_awlen,
+    output  logic [2:0] m_m_awsize,
+    output  logic [1:0] m_m_awburst,
+    output  logic        m_m_awvalid,
+    input   logic        m_m_awready,
+    output  logic [31:0] m_m_wdata,
+    output  logic [3:0] m_m_wstrb,
+    output  logic        m_m_wlast,
+    output  logic        m_m_wvalid,
+    input   logic        m_m_wready,
+    input   logic [3:0] m_m_bid,
+    input   logic [1:0] m_m_bresp,
+    input   logic        m_m_bvalid,
+    output  logic        m_m_bready,
+
+    output  logic [31:0] clint_m_araddr,
+    output  logic [3:0] clint_m_arid,
+    output  logic [7:0] clint_m_arlen,
+    output  logic [2:0] clint_m_arsize,
+    output  logic [1:0] clint_m_arburst,
+    output  logic        clint_m_arvalid,
+    input   logic        clint_m_arready,
+    input   logic [31:0] clint_m_rdata,
+    input   logic [3:0] clint_m_rid,
+    input   logic [1:0] clint_m_rresp,
+    input   logic        clint_m_rlast,
+    input   logic        clint_m_rvalid,
+    output  logic        clint_m_rready
 );
 
-    assign clint_m_awaddr = 32'b0;
-    assign clint_m_awid = 4'h0;
-    assign clint_m_awlen = 8'h00;
-    assign clint_m_awsize = 3'b000;
-    assign clint_m_awburst = 2'b00;
-    assign clint_m_awvalid = 1'b0;
-    assign clint_m_wdata = 32'b0;
-    assign clint_m_wstrb = 4'b0;
-    assign clint_m_wlast = 1'b0;
-    assign clint_m_wvalid = 1'b0;
-    assign clint_m_bready = 1'b0;
 
     assign m_m_awaddr = lsu_s_awaddr;
     assign m_m_awid = lsu_s_awid;
@@ -3050,7 +2857,7 @@ module ysyx_26040135_AXI4_Xbar (
     state_t state, next;
     logic sel_clint;      
 
-    always_ff @(posedge clock or posedge reset) begin
+    always @(posedge clock or posedge reset) begin
         if (reset) begin
             state <= IDLE;
             sel_clint <= 1'b0;
@@ -3075,7 +2882,7 @@ module ysyx_26040135_AXI4_Xbar (
 
 
     // 状态跳转逻辑
-    always_comb begin
+    always @(*) begin
         next = state;
 
         case (state)

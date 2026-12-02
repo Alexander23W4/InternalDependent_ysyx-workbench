@@ -10,8 +10,9 @@ module ysyx_26040135_dbg_register(
 
     input [31:0] wdata, 
     output reg [31:0] rdata1,  
-    output reg [31:0] rdata2,
+    output reg [31:0] rdata2
 `ifdef SIM
+        ,
     output [32*16-1 : 0] dbg_regs
 `endif
 );
@@ -43,13 +44,14 @@ module ysyx_26040135_dbg_register(
         end
     endgenerate
 
-
+`ifdef SIM
     genvar j;
     generate
         for (j = 0; j < 16; j = j + 1) begin
             assign dbg_regs[32*j +: 32] = gpr[j];
         end
     endgenerate
+`endif 
 
 endmodule
 

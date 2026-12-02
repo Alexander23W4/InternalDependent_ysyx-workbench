@@ -1,5 +1,5 @@
-STUID = ysyx_22040000
-STUNAME = Alexander Wang
+STUID = ysyx_26040135
+STUNAME = WANG_HAOXIN
 
 # DO NOT modify the following code!!!
 

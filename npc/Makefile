@@ -248,8 +248,13 @@ ssyn:
 	done
 	@cp _syn_rtl/ysyx_26040135.v $(SYN_DST)/ysyx_26040135.v
 
+# 把整合后的 RTL(_syn_rtl) 拷到 build/ 下, 便于查看/交付
+verilog:
+	@mkdir -p ./build
+	@cp _syn_rtl/ysyx_26040135.v ./build/ysyx_26040135.v
 
-.PHONY: all binary trace perf fast clean run top clean_obj
+
+.PHONY: all binary trace perf fast clean run top clean_obj ssyn verilog
 
 
 # ⭐: find ./vsrc -type f \( -name "*.v" -o -name "*.sv" \) -print

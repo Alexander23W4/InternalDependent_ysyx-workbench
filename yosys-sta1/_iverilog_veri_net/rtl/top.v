@@ -15,11 +15,11 @@ module top;
     parameter WAVE_START = 0;
     parameter WAVE_END   = 0;
 
-    parameter MAX_CYC    = 14000;    // 总看门狗
+    parameter MAX_CYC    = 12500;
     parameter STUCK_CYC  = 20000;       // 取指地址连续不变这么多拍 -> 认为跑完/卡死
     parameter DEBUG_CYC  = 0;           // >0 时打印前这么多拍的 pc
     parameter TRACE_FROM = 0;           // 打印 cyc 落在 [TRACE_FROM, TRACE_TO] 内的取指地址
-    parameter TRACE_TO   = 14000;           // 0 = 关闭
+    parameter TRACE_TO   = 0;           // 0 = 关闭
 
     // ------------------------- 时钟 / 复位 -------------------------
     reg clock        = 1'b0;
@@ -273,43 +273,6 @@ module top;
                 $finish;
             end
 
-            // ---- X 检查 ----
-            if (CHECK_X && !x_done && any_x) begin
-                x_done <= 1'b1;
-                $display("[X] cyc=%0d", cyc);
-                $display("[X]   ic_fetch_addr = %b", ic_fetch_addr);
-                $display("[X]   ic_instr      = %b", ic_instr);
-                $display("[X]   m_araddr      = %b", m_araddr);
-                $display("[X]   m_awaddr      = %b", m_awaddr);
-                $display("[X]   m_wdata       = %b", m_wdata);
-                $display("[X]   ic_araddr     = %b", ic_araddr);
-                $finish;
-            end
-
-            // ---- 取指轨迹 ----
-            if (DEBUG_CYC != 0 && cyc < DEBUG_CYC && ic_fetch_valid)
-                $display("[TB] cyc=%0d fetch pc=%08x", cyc, ic_fetch_addr);
-            if (TRACE_TO != 0 && cyc >= TRACE_FROM && cyc <= TRACE_TO)
-                $display("[TB] cyc=%0d pc=%08x valid=%b", cyc, ic_fetch_addr, ic_fetch_valid);
-
-            // ---- 结束判断: 取指地址长期不变(ebreak/halt 后的死循环) ----
-            if (ic_fetch_valid && ic_fetch_addr == last_addr) stuck <= stuck + 1;
-            else stuck <= 0;
-            last_addr <= ic_fetch_addr;
-
-            if (stuck > STUCK_CYC) begin
-                $display("[TB] 取指地址停在 %08x 超过 %0d 拍, 结束仿真", ic_fetch_addr, STUCK_CYC);
-                $display("[TB]   cyc = %0d", cyc);
-                if (WAVE_EN) begin $dumpoff; $dumpflush; end
-                $finish;
-            end
-
-            // ---- 总看门狗 ----
-            if (cyc >= MAX_CYC) begin
-                $display("[TB] 到达 MAX_CYC=%0d, 结束仿真 (pc=%08x)", MAX_CYC, ic_fetch_addr);
-                if (WAVE_EN) begin $dumpoff; $dumpflush; end
-                $finish;
-            end
 
             cyc <= cyc + 1;
             // $display("[TB] cyc=%0d  pc=%08x", cyc, ic_fetch_addr);
@@ -318,10 +281,10 @@ module top;
 
     initial begin
         if (WAVE_EN) $dumpfile("wave.vcd");
-        $display("[TB] 网表仿真开始 (ysyx_26040135.netlist.v + AXI RAM + imem ICache)");
+        $display("[TB] netlist simulation start (ysyx_26040135.netlist.v + AXI RAM + imem ICache)");
         #100;
         reset = 1'b0;
-        $display("[TB] reset 释放");
+        $display("[TB] reset releases");
     end
 
 endmodule

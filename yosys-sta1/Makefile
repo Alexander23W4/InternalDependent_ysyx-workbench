@@ -2,11 +2,13 @@
 PROJ_PATH = $(shell pwd)
 SHELL := /bin/bash
 
-IVERILOG_SYN=0
+IVERILOG_SYN=2
 SYN_GEN_VECTOR_SIGNAL=0
 
 ifeq ($(IVERILOG_SYN),0)
 EXAMPLE_DIR=$(PROJ_PATH)/example
+else ifeq ($(IVERILOG_SYN), 2)
+EXAMPLE_DIR=$(PROJ_PATH)/final_syn_rtl
 else
 EXAMPLE_DIR=$(PROJ_PATH)/example2
 endif
@@ -47,7 +49,7 @@ clean:
 
 
 
-USE_WALL=0
+USE_WALL=1
 
 WARNING_IGNORE_FLAG=-Wno-UNUSEDSIGNAL -Wno-DECLFILENAME
 

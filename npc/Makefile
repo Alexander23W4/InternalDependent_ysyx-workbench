@@ -193,6 +193,9 @@ perf: clean_obj
 		"$(PERF_DESC)"
 endif
 
+ssyn:
+	cat ysyx_26040135.v _IFU.v _IDU.v _EXU.v _LSU.v _WBU.v dbg_register.v icache.v clint.v xbar.v > top.v
+
 .PHONY: all binary trace perf fast clean run top clean_obj
 
 

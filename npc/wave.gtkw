@@ -1,13 +1,15 @@
 [*]
 [*] GTKWave Analyzer v3.3.104 (w)1999-2020 BSI
-[*] Mon Nov 30 03:25:03 2026
+[*] Wed Dec  2 08:02:15 2026
 [*]
 [dumpfile] "/home/wang/InternalDependent_ysyx-workbench/npc/wave.vcd"
+[dumpfile_mtime] "Wed Dec  2 07:59:51 2026"
+[dumpfile_size] 708539
 [savefile] "/home/wang/InternalDependent_ysyx-workbench/npc/wave.gtkw"
-[timestart] 110596435
-[size] 1834 1136
+[timestart] 6784
+[size] 2072 1135
 [pos] -1 -1
-*-3.000000 110596459 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+*-6.000000 7048 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
 [treeopen] TOP.
 [treeopen] TOP.difftest_top.
 [treeopen] TOP.difftest_top.soc.
@@ -15,7 +17,6 @@
 [treeopen] TOP.difftest_top.soc.asic.axi4ram.
 [treeopen] TOP.difftest_top.soc.asic.cpu.
 [treeopen] TOP.difftest_top.soc.asic.cpu.cpu.
-[treeopen] TOP.difftest_top.soc.asic.cpu.cpu.icache.
 [treeopen] TOP.difftest_top.soc.asic.cpu.cpu.ifu.
 [treeopen] TOP.difftest_top.soc.asic.cpu.cpu.u_xbar.
 [sst_width] 300
@@ -57,5 +58,8 @@ TOP.difftest_top.soc.asic.cpu.cpu.exu.flush
 TOP.difftest_top.soc.asic.cpu.cpu.idu.exception_2
 @22
 TOP.difftest_top.soc.asic.cpu.cpu.idu.in_instr[31:0]
+@28
+TOP.difftest_top.soc.asic.cpu.cpu.lsu.state[2:0]
+TOP.difftest_top.soc.asic.cpu.cpu.exu.state[2:0]
 [pattern_trace] 1
 [pattern_trace] 0

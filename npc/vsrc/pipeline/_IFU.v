@@ -218,8 +218,8 @@ module ysyx_26040135_AXI_IFU (
          if(instr_valid && !flush && !flush_save && pc == btb_pc[pc[2]] && valid[pc[2]]) begin
             _btb_hit = 1'b1;
          end
-    end
 `endif
+    end
 endmodule
 
 

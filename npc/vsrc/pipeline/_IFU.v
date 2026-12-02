@@ -63,15 +63,8 @@ module ysyx_26040135_AXI_IFU (
     // BTB +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 
     // 外部控制信号与返回外部的信号:
+`ifdef SIM
     reg _btb_hit;
-
-
-    // 内部寄存器
-    reg [31:0] pc;       
-    assign fetch_addr = pc;
-
-    reg flush_save;
-    reg [31:0] pc_flush_save;
 
     wire _flush;
     reg  _fetch_done;    // 代表IFU 完成了一次fetch
@@ -79,7 +72,14 @@ module ysyx_26040135_AXI_IFU (
     reg  _flush_ifu_blk_flg;
 
     assign _flush = flush;
+`endif
 
+    // 内部寄存器
+    reg [31:0] pc;       
+    assign fetch_addr = pc;
+
+    reg flush_save;
+    reg [31:0] pc_flush_save;
 
 
     // 状态
@@ -179,11 +179,13 @@ module ysyx_26040135_AXI_IFU (
 
         next = state;
         fetch_valid = 1'b0;
+
+`ifdef SIM
         _fetch_done = 1'b0;
         _flush_ifu_blk = 1'b0;
         _flush_ifu_blk_flg = 1'b0;
         _btb_hit = 1'b0;
-            
+`endif      
         case(state)
             IDLE: begin  // IFU 的 IDLE的作用就是等ready握手
                 if((out_ready && !cbi) || (flush && cbi)) begin     // 这里因为cbi必然会被flush, 所以先把cbi卡在这里, 直到收到flush
@@ -194,7 +196,9 @@ module ysyx_26040135_AXI_IFU (
             FETCH: begin
                 fetch_valid = 1'b1;
                 if(instr_valid) begin
+`ifdef SIM
                     _fetch_done = 1'b1;
+`endif
                     next = IDLE;
                 end
             end
@@ -203,7 +207,7 @@ module ysyx_26040135_AXI_IFU (
         endcase
 
 
-
+`ifdef SIM
         // Veri
         if(flush && (state == FETCH && !instr_valid)) begin  // flush_save 是给正在访存, 不能及时冲刷准备的
             _flush_ifu_blk = 1'b1;
@@ -215,7 +219,7 @@ module ysyx_26040135_AXI_IFU (
             _btb_hit = 1'b1;
          end
     end
-
+`endif
 endmodule
 
 

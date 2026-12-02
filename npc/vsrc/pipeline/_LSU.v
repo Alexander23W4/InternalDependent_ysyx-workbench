@@ -14,34 +14,34 @@
 
 module ysyx_26040135_AXI_LSU (
     output logic [31:0] bus_araddr,
-    output logic bus_arvalid,
-    input  logic bus_arready,
-    output logic [3:0] bus_arid,
-    output logic [7:0] bus_arlen,
-    output logic [1:0] bus_arburst,
-    output logic [2:0] bus_arsize,
+    output logic [3:0]  bus_arid,
+    output logic [7:0]  bus_arlen,
+    output logic [2:0]  bus_arsize,
+    output logic [1:0]  bus_arburst,
+    output logic        bus_arvalid,
+    input  logic        bus_arready,
     input  logic [31:0] bus_rdata,
-    input  logic [1:0] bus_rresp,
-    input  logic bus_rvalid,
-    output logic bus_rready,
-    input  logic [3:0] bus_rid,
-    input  logic bus_rlast,
+    input  logic [3:0]  bus_rid,
+    input  logic [1:0]  bus_rresp,
+    input  logic        bus_rlast,
+    input  logic        bus_rvalid,
+    output logic        bus_rready,
     output logic [31:0] bus_awaddr,
-    output logic bus_awvalid,
-    input  logic bus_awready,
-    output logic [2:0] bus_awsize,
-    output logic [3:0] bus_awid,
-    output logic [7:0] bus_awlen,
-    output logic [1:0] bus_awburst,
+    output logic [3:0]  bus_awid,
+    output logic [7:0]  bus_awlen,
+    output logic [2:0]  bus_awsize,
+    output logic [1:0]  bus_awburst,
+    output logic        bus_awvalid,
+    input  logic        bus_awready,
     output logic [31:0] bus_wdata,
-    output logic [3:0] bus_wstrb,
-    output logic bus_wvalid,
-    input  logic bus_wready,
-    output logic bus_wlast,
-    input  logic [1:0] bus_bresp,
-    input  logic bus_bvalid,
-    output logic bus_bready,
-    input  logic [3:0] bus_bid,
+    output logic [3:0]  bus_wstrb,
+    output logic        bus_wlast,
+    output logic        bus_wvalid,
+    input  logic        bus_wready,
+    input  logic [3:0]  bus_bid,
+    input  logic [1:0]  bus_bresp,
+    input  logic        bus_bvalid,
+    output logic        bus_bready,
     
     input clock,
     input reset,
@@ -54,8 +54,7 @@ module ysyx_26040135_AXI_LSU (
     input [31:0] lsu_wdata,   // rdata2
     input [31:0] lsu_addr,    // add_rst
     input [31:0] ic_wb_wdata,
-    input [31:0] pc_in,
-
+    
     input in_valid,
     output reg in_ready,
 
@@ -64,9 +63,12 @@ module ysyx_26040135_AXI_LSU (
 
 
     output [31:0] wdata,  // 
-    output [4:0] rd_out,  //
-
+    output [4:0] rd_out
+`ifdef SIM
+    ,
+    input [31:0] pc_in,
     output reg [31:0] pc_out
+`endif
 );
 
     reg io_save;
@@ -119,8 +121,9 @@ module ysyx_26040135_AXI_LSU (
                 lsu_data_save    <= lsu_wdata;
                 lsu_addr_save    <= lsu_addr;
                 ic_wb_wdata_save <= ic_wb_wdata;
+`ifdef SIM
                 pc_out           <= pc_in;
-
+`endif
                 in_ready <= 1'b0;
                 
                 if(!is_ls) begin
@@ -250,10 +253,6 @@ module ysyx_26040135_AXI_LSU (
             default: ;
         endcase
 
-        // if(state != IDLE && lsu_addr_save >= 32'h10000000 && lsu_addr_save < 32'h10000fff) begin
-        //     $display("LSU visit uart, %08x", lsu_addr_save);
-        //     $finish;
-        // end
     end
 
     wire [31:0] lsu_rdata_shifted;

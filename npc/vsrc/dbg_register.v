@@ -11,8 +11,9 @@ module ysyx_26040135_dbg_register(
     input [31:0] wdata, 
     output reg [31:0] rdata1,  
     output reg [31:0] rdata2,
-
+`ifdef SIM
     output [32*16-1 : 0] dbg_regs
+`endif
 );
 
     reg [31:0] gpr [15:0];

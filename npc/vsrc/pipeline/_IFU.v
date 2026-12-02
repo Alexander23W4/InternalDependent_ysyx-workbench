@@ -216,14 +216,6 @@ module ysyx_26040135_AXI_IFU (
          end
     end
 
-
-
-`ifdef NPC_PIPE_DEBUG
-    always @(posedge clock) begin
-        if (out_valid && (out_pc == 32'ha0017ff0))
-            $display("[IFU] out_pc=%08x out_instr=%08x", out_pc, out_instr);
-    end
-`endif
 endmodule
 
 

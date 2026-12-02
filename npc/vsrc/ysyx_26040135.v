@@ -143,7 +143,7 @@ module ysyx_26040135(
     // ⭐: 现在cpu的引脚已经完全符合要求
     input clock,
     input reset,
-    input io_interrupt  //
+    input io_interrupt,  //
 
     // 这种 普通的port 不能直接连到 interface modport, 应该先练到通用的interface port, 再连到 modport
     output        io_master_awvalid,   
@@ -360,7 +360,7 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
         .exception_1(exception_1),
         .exception_2(exception_2),
 `ifdef SIM
-        .out_instr(instr_de),
+        .out_instr(instr_de)
 `endif
     );
 
@@ -436,7 +436,7 @@ ysyx_26040135_EXU exu (
     ._mvendorid(_mvendorid), ._marchid(_marchid),
     ._instr(_instr), ._new_instr(_new_instr),
 
-    .ebreak_end(__ebreak_end),
+    .ebreak_end(__ebreak_end)
 `endif
 );
     wire is_ls;
@@ -457,7 +457,7 @@ ysyx_26040135_EXU exu (
         .rdata2(rdata2)  ,  // EX,
 
 `ifdef SIM
-        .dbg_regs(dbg_reg),
+        .dbg_regs(dbg_reg)
 `endif
     );
 
@@ -524,7 +524,7 @@ ysyx_26040135_EXU exu (
 
 `ifdef SIM
         .pc_in(_pc),
-        .pc_out(lsu_pc_out),
+        .pc_out(lsu_pc_out)
 `endif
     );
 
@@ -552,7 +552,7 @@ ysyx_26040135_EXU exu (
         
 `ifdef SIM
         .pc_in(lsu_pc_out),
-        .pc_out(wbu_pc_out),
+        .pc_out(wbu_pc_out)
 `endif
     );
 

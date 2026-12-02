@@ -138,8 +138,8 @@ module ysyx_26040135_EXU (
     wire read = lw_save | lh_save | lb_save | lbu_save | lhu_save;
     wire write = sw_save | sh_save | sb_save;
     assign is_ls = read | write;
-    wire is_nlwb = beq_save | bne_save | blt_save | bge_save | bltu_save | bgeu_save | ecall_save | ebreak_save | fence_i_save | mret_save | exception;
     wire exception = exception_0_save | exception_1_save | exception_2_save;
+    wire is_nlwb = beq_save | bne_save | blt_save | bge_save | bltu_save | bgeu_save | ecall_save | ebreak_save | fence_i_save | mret_save | exception;
 
     // rs 读寄存器相关
     wire nrs = jal_save | lui_save | auipc_save | fence_i_save | ecall_save | ebreak_save | exception;  // 这几个不需要读取, 没有gpr依赖问题
@@ -165,6 +165,10 @@ module ysyx_26040135_EXU (
     wire [31:0] and_rst  = rdata1 & rdata2;
     wire [31:0] andi_rst = rdata1 & imm_save;
 
+    reg cmp_lt;
+    reg cmp_eq;
+    reg cmp_ltu;
+    
     wire [31:0] slt_rst   = {31'b0, cmp_lt};
     wire [31:0] sltu_rst  = {31'b0, cmp_ltu};
     wire [31:0] slti_rst  = {31'b0, ($signed(rdata1) < $signed(imm_save))};
@@ -183,9 +187,13 @@ module ysyx_26040135_EXU (
 
     reg [31:0] pc_next_dft;
     reg [31:0] add_rst_w_save;
-    reg cmp_lt;
-    reg cmp_eq;
-    reg cmp_ltu;
+
+    wire br_taken = (blt_save  &  cmp_lt) |
+                    (beq_save  &  cmp_eq) |
+                    (bne_save  & ~cmp_eq) |
+                    (bge_save  & ~cmp_lt) |
+                    (bltu_save &  cmp_ltu)|
+                    (bgeu_save & ~cmp_ltu);
 
 
     always @(*) begin   // 这个在没in握手的时候就完成, 握手时用csr_rst_save锁存
@@ -550,12 +558,6 @@ module ysyx_26040135_EXU (
 
 
 
-    wire br_taken = (blt_save  &  cmp_lt) |
-                    (beq_save  &  cmp_eq) |
-                    (bne_save  & ~cmp_eq) |
-                    (bge_save  & ~cmp_lt) |
-                    (bltu_save &  cmp_ltu)|
-                    (bgeu_save & ~cmp_ltu);
 
     always @(*) begin
         pc_flush = ({32{jalr_save }} & {add_rst_w_save[31:1], 1'b0}) |

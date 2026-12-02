@@ -167,6 +167,7 @@ module ysyx_26040135_AXI_IFU (
                             exception_1 <= 1'b1;
                         end
                             
+                    default: ;
                     endcase
                 end
             end

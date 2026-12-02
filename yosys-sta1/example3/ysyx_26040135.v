@@ -939,6 +939,7 @@ module ysyx_26040135_AXI_IFU (
                             exception_1 <= 1'b1;
                         end
                             
+                    default: ;
                     endcase
                 end
             end
@@ -1691,6 +1692,7 @@ module ysyx_26040135_EXU (
                         12'h305: mtvec <= csrr_wb;
                         12'h341: mepc <= csrr_wb;
                         12'h342: mcause <= csrr_wb;
+                    default: ;
                     endcase
                 end
 
@@ -1777,6 +1779,7 @@ module ysyx_26040135_EXU (
                 icache_flush = fence_i_save;
                 next = IDLE;
             end
+        default: ;
         endcase
 
         if(next == EX) begin

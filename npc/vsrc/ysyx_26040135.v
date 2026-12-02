@@ -217,10 +217,14 @@ module ysyx_26040135(
 );
 
 
+// _pc 虽然在综合时是死链(只流向 debug 的 pc_out), 但 LSU/WBU 的 pc_in/pc_out
+// 端口连接需要它始终有定义, 所以放在 ifdef 外面
+    wire [31:0] _pc;
+
 // 引出到verilator顶层的信号写在这里
+`ifdef SIM
     wire [32*16-1:0] dbg_reg;   
     wire [31:0] _mstatus, _mepc, _mcause, _mtvec, _mcycle, _mcycleh, _mvendorid, _marchid; 
-    wire [31:0] _pc;
     wire [31:0] _instr;
     
     wire _new_instr;
@@ -245,7 +249,7 @@ module ysyx_26040135(
     assign _lsu_in_ready = ready_el;
     assign _lsu_out_valid = valid_lw;
     assign _wbu_in_ready = ready_lw;
-
+`endif
 /*------------------------------------------------------------------------------------------------------------
 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 -------------------------------------------------------------------------------------------------------------*/
@@ -253,7 +257,7 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 // 流水线级间连接
 
     ysyx_26040135_AXI_ICACHE icache (
-                .mbus_araddr(bus_icache_araddr),
+        .mbus_araddr(bus_icache_araddr),
         .mbus_arvalid(bus_icache_arvalid),
         .mbus_arready(bus_icache_arready),
         .mbus_arid(bus_icache_arid),
@@ -412,10 +416,13 @@ ysyx_26040135_EXU exu (
 
     .wen(wen), .rd_wb(rd_wbu),
 
+`ifdef SIM
     ._mstatus(_mstatus), ._mtvec(_mtvec), ._mepc(_mepc), ._mcause(_mcause),
     ._mcycle(_mcycle), ._mcycleh(_mcycleh),
     ._mvendorid(_mvendorid), ._marchid(_marchid),
-    ._pc(_pc), ._instr(_instr), ._new_instr(_new_instr),
+    ._instr(_instr), ._new_instr(_new_instr),
+`endif
+    ._pc(_pc),
 
     .in_valid(valid_de), .in_ready(ready_de),
     .out_valid(valid_el),
@@ -429,7 +436,9 @@ ysyx_26040135_EXU exu (
 
     .flush(flush), .pc_flush(pc_flush),
 
+`ifdef SIM
     .ebreak_end(__ebreak_end),
+`endif
 
     .ren(ren),
 
@@ -456,7 +465,9 @@ ysyx_26040135_EXU exu (
 
         .rdata1(rdata1),  // EX
         .rdata2(rdata2),  // EX
+`ifdef SIM
         .dbg_regs(dbg_reg)
+`endif
     );
 
     wire valid_el;
@@ -470,7 +481,7 @@ ysyx_26040135_EXU exu (
 
 
     ysyx_26040135_AXI_LSU lsu (
-                .bus_araddr(bus_lsu_araddr),
+        .bus_araddr(bus_lsu_araddr),
         .bus_arvalid(bus_lsu_arvalid),
         .bus_arready(bus_lsu_arready),
         .bus_arid(bus_lsu_arid),
@@ -711,10 +722,10 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 
 
 
-ysyx_26040135_AXI4_Xbar u_xbar (
-    .clock   (clock),
-    .reset   (reset),
-            .ifu_s_araddr(bus_icache_araddr),
+    ysyx_26040135_AXI4_Xbar u_xbar (
+        .clock   (clock),
+        .reset   (reset),
+        .ifu_s_araddr(bus_icache_araddr),
         .ifu_s_arvalid(bus_icache_arvalid),
         .ifu_s_arready(bus_icache_arready),
         .ifu_s_arid(bus_icache_arid),
@@ -743,7 +754,7 @@ ysyx_26040135_AXI4_Xbar u_xbar (
         .ifu_s_bvalid(bus_icache_bvalid),
         .ifu_s_bready(bus_icache_bready),
         .ifu_s_bid(bus_icache_bid),
-            .lsu_s_araddr(bus_lsu_araddr),
+        .lsu_s_araddr(bus_lsu_araddr),
         .lsu_s_arvalid(bus_lsu_arvalid),
         .lsu_s_arready(bus_lsu_arready),
         .lsu_s_arid(bus_lsu_arid),
@@ -772,7 +783,7 @@ ysyx_26040135_AXI4_Xbar u_xbar (
         .lsu_s_bvalid(bus_lsu_bvalid),
         .lsu_s_bready(bus_lsu_bready),
         .lsu_s_bid(bus_lsu_bid),
-            .m_m_araddr(bus_master_araddr),
+        .m_m_araddr(bus_master_araddr),
         .m_m_arvalid(bus_master_arvalid),
         .m_m_arready(bus_master_arready),
         .m_m_arid(bus_master_arid),
@@ -801,7 +812,7 @@ ysyx_26040135_AXI4_Xbar u_xbar (
         .m_m_bvalid(bus_master_bvalid),
         .m_m_bready(bus_master_bready),
         .m_m_bid(bus_master_bid),
-            .clint_m_araddr(bus_clint_araddr),
+        .clint_m_araddr(bus_clint_araddr),
         .clint_m_arvalid(bus_clint_arvalid),
         .clint_m_arready(bus_clint_arready),
         .clint_m_arid(bus_clint_arid),
@@ -830,11 +841,11 @@ ysyx_26040135_AXI4_Xbar u_xbar (
         .clint_m_bvalid(bus_clint_bvalid),
         .clint_m_bready(bus_clint_bready),
         .clint_m_bid(bus_clint_bid)
-);
+    );
 
 
 ysyx_26040135_AXI_CLINT u_clint (
-            .bus_araddr(bus_clint_araddr),
+        .bus_araddr(bus_clint_araddr),
         .bus_arvalid(bus_clint_arvalid),
         .bus_arready(bus_clint_arready),
         .bus_arid(bus_clint_arid),
@@ -863,8 +874,8 @@ ysyx_26040135_AXI_CLINT u_clint (
         .bus_bvalid(bus_clint_bvalid),
         .bus_bready(bus_clint_bready),
         .bus_bid(bus_clint_bid),
-    .clock (clock),
-    .reset (reset)
+        .clock (clock),
+        .reset (reset)
 );
 
     assign io_slave_awready = 1'b0;
@@ -880,7 +891,9 @@ ysyx_26040135_AXI_CLINT u_clint (
     assign io_slave_rlast   = 1'b0;
 
 
+`ifdef SIM
     `include "vsrc/dpi-f.sv"
+`endif
 
 endmodule
 

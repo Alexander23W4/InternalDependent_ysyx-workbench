@@ -21,10 +21,6 @@ Vtop::Vtop(VerilatedContext* _vcontextp__, const char* _vcname__)
     , ref_instr{vlSymsp->TOP.ref_instr}
     , ref_last_pc{vlSymsp->TOP.ref_last_pc}
     , __PVT____024unit{vlSymsp->TOP.__PVT____024unit}
-    , __PVT__difftest_top__DOT__soc__DOT__asic__DOT__cpu__DOT__cpu__DOT__bus_lsu{vlSymsp->TOP.__PVT__difftest_top__DOT__soc__DOT__asic__DOT__cpu__DOT__cpu__DOT__bus_lsu}
-    , __PVT__difftest_top__DOT__soc__DOT__asic__DOT__cpu__DOT__cpu__DOT__bus_master{vlSymsp->TOP.__PVT__difftest_top__DOT__soc__DOT__asic__DOT__cpu__DOT__cpu__DOT__bus_master}
-    , __PVT__difftest_top__DOT__soc__DOT__asic__DOT__cpu__DOT__cpu__DOT__bus_clint{vlSymsp->TOP.__PVT__difftest_top__DOT__soc__DOT__asic__DOT__cpu__DOT__cpu__DOT__bus_clint}
-    , __PVT__difftest_top__DOT__soc__DOT__asic__DOT__cpu__DOT__cpu__DOT__bus_icache{vlSymsp->TOP.__PVT__difftest_top__DOT__soc__DOT__asic__DOT__cpu__DOT__cpu__DOT__bus_icache}
     , rootp{&(vlSymsp->TOP)}
 {
     // Register model with the context

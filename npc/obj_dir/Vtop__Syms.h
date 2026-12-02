@@ -16,7 +16,6 @@
 // INCLUDE MODULE CLASSES
 #include "Vtop___024root.h"
 #include "Vtop___024unit.h"
-#include "Vtop_ysyx_26040135_AXI4.h"
 
 // DPI TYPES for DPI Export callbacks (Internal use)
 using Vtop__Vcb_check_flush_t = void (*) (Vtop__Syms* __restrict vlSymsp, IData/*31:0*/ &flush, IData/*31:0*/ &fetch_done, IData/*31:0*/ &flush_ifu_blk, IData/*31:0*/ &flush_ifu_blk_flg, IData/*31:0*/ &possible_branch_instr, IData/*31:0*/ &compulsory_branch, IData/*31:0*/ &optimisible_branch, IData/*31:0*/ &btb_hit, IData/*31:0*/ &raw_block);
@@ -38,10 +37,6 @@ class Vtop__Syms final : public VerilatedSyms {
     // MODULE INSTANCE STATE
     Vtop___024root                 TOP;
     Vtop___024unit                 TOP____024unit;
-    Vtop_ysyx_26040135_AXI4        TOP__difftest_top__DOT__soc__DOT__asic__DOT__cpu__DOT__cpu__DOT__bus_clint;
-    Vtop_ysyx_26040135_AXI4        TOP__difftest_top__DOT__soc__DOT__asic__DOT__cpu__DOT__cpu__DOT__bus_icache;
-    Vtop_ysyx_26040135_AXI4        TOP__difftest_top__DOT__soc__DOT__asic__DOT__cpu__DOT__cpu__DOT__bus_lsu;
-    Vtop_ysyx_26040135_AXI4        TOP__difftest_top__DOT__soc__DOT__asic__DOT__cpu__DOT__cpu__DOT__bus_master;
 
     // SCOPE NAMES
     VerilatedScope __Vscope_difftest_top__soc__asic__axi42apb;

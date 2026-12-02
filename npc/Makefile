@@ -68,6 +68,12 @@ ICACHE_LINE_AMT   ?= 8
 # 传进verilator
 DEFAULT_FLAGS += -DICACHE_LINE_BYTES=$(ICACHE_LINE_BYTES) -DICACHE_LINE_AMT=$(ICACHE_LINE_AMT)
 
+
+SIM = 1
+ifneq ($(SIM),0)
+DEFAULT_FLAGS += -DSIM
+endif
+
 # ------------------------------------------------------------------------------------------------------
 
 DIFF_TEST_ENABLE=0

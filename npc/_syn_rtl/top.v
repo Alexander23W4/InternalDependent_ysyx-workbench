@@ -217,7 +217,7 @@ module ysyx_26040135(
 
 );
 
-`ifdef SIM
+
 // 引出到verilator顶层的信号写在这里
     wire [32*16-1:0] dbg_reg;   
     wire [31:0] _mstatus, _mepc, _mcause, _mtvec, _mcycle, _mcycleh, _mvendorid, _marchid; 
@@ -247,7 +247,6 @@ module ysyx_26040135(
     assign _lsu_out_valid = valid_lw;
     assign _wbu_in_ready = ready_lw;
 
-`endif
 /*------------------------------------------------------------------------------------------------------------
 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 -------------------------------------------------------------------------------------------------------------*/
@@ -255,7 +254,7 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 // 流水线级间连接
 
     ysyx_26040135_AXI_ICACHE icache (
-                .mbus_araddr(bus_icache_araddr),
+        .mbus_araddr(bus_icache_araddr),
         .mbus_arvalid(bus_icache_arvalid),
         .mbus_arready(bus_icache_arready),
         .mbus_arid(bus_icache_arid),
@@ -472,7 +471,7 @@ ysyx_26040135_EXU exu (
 
 
     ysyx_26040135_AXI_LSU lsu (
-                .bus_araddr(bus_lsu_araddr),
+        .bus_araddr(bus_lsu_araddr),
         .bus_arvalid(bus_lsu_arvalid),
         .bus_arready(bus_lsu_arready),
         .bus_arid(bus_lsu_arid),
@@ -713,10 +712,10 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 
 
 
-ysyx_26040135_AXI4_Xbar u_xbar (
-    .clock   (clock),
-    .reset   (reset),
-            .ifu_s_araddr(bus_icache_araddr),
+    ysyx_26040135_AXI4_Xbar u_xbar (
+        .clock   (clock),
+        .reset   (reset),
+        .ifu_s_araddr(bus_icache_araddr),
         .ifu_s_arvalid(bus_icache_arvalid),
         .ifu_s_arready(bus_icache_arready),
         .ifu_s_arid(bus_icache_arid),
@@ -745,7 +744,7 @@ ysyx_26040135_AXI4_Xbar u_xbar (
         .ifu_s_bvalid(bus_icache_bvalid),
         .ifu_s_bready(bus_icache_bready),
         .ifu_s_bid(bus_icache_bid),
-            .lsu_s_araddr(bus_lsu_araddr),
+        .lsu_s_araddr(bus_lsu_araddr),
         .lsu_s_arvalid(bus_lsu_arvalid),
         .lsu_s_arready(bus_lsu_arready),
         .lsu_s_arid(bus_lsu_arid),
@@ -774,7 +773,7 @@ ysyx_26040135_AXI4_Xbar u_xbar (
         .lsu_s_bvalid(bus_lsu_bvalid),
         .lsu_s_bready(bus_lsu_bready),
         .lsu_s_bid(bus_lsu_bid),
-            .m_m_araddr(bus_master_araddr),
+        .m_m_araddr(bus_master_araddr),
         .m_m_arvalid(bus_master_arvalid),
         .m_m_arready(bus_master_arready),
         .m_m_arid(bus_master_arid),
@@ -803,12 +802,40 @@ ysyx_26040135_AXI4_Xbar u_xbar (
         .m_m_bvalid(bus_master_bvalid),
         .m_m_bready(bus_master_bready),
         .m_m_bid(bus_master_bid),
-    .clint_m (bus_clint.master)
-);
+        .clint_m_araddr(bus_clint_araddr),
+        .clint_m_arvalid(bus_clint_arvalid),
+        .clint_m_arready(bus_clint_arready),
+        .clint_m_arid(bus_clint_arid),
+        .clint_m_arlen(bus_clint_arlen),
+        .clint_m_arburst(bus_clint_arburst),
+        .clint_m_arsize(bus_clint_arsize),
+        .clint_m_rdata(bus_clint_rdata),
+        .clint_m_rresp(bus_clint_rresp),
+        .clint_m_rvalid(bus_clint_rvalid),
+        .clint_m_rready(bus_clint_rready),
+        .clint_m_rid(bus_clint_rid),
+        .clint_m_rlast(bus_clint_rlast),
+        .clint_m_awaddr(bus_clint_awaddr),
+        .clint_m_awvalid(bus_clint_awvalid),
+        .clint_m_awready(bus_clint_awready),
+        .clint_m_awsize(bus_clint_awsize),
+        .clint_m_awid(bus_clint_awid),
+        .clint_m_awlen(bus_clint_awlen),
+        .clint_m_awburst(bus_clint_awburst),
+        .clint_m_wdata(bus_clint_wdata),
+        .clint_m_wstrb(bus_clint_wstrb),
+        .clint_m_wvalid(bus_clint_wvalid),
+        .clint_m_wready(bus_clint_wready),
+        .clint_m_wlast(bus_clint_wlast),
+        .clint_m_bresp(bus_clint_bresp),
+        .clint_m_bvalid(bus_clint_bvalid),
+        .clint_m_bready(bus_clint_bready),
+        .clint_m_bid(bus_clint_bid)
+    );
 
 
 ysyx_26040135_AXI_CLINT u_clint (
-            .bus_araddr(bus_clint_araddr),
+        .bus_araddr(bus_clint_araddr),
         .bus_arvalid(bus_clint_arvalid),
         .bus_arready(bus_clint_arready),
         .bus_arid(bus_clint_arid),
@@ -837,8 +864,8 @@ ysyx_26040135_AXI_CLINT u_clint (
         .bus_bvalid(bus_clint_bvalid),
         .bus_bready(bus_clint_bready),
         .bus_bid(bus_clint_bid),
-    .clock (clock),
-    .reset (reset)
+        .clock (clock),
+        .reset (reset)
 );
 
     assign io_slave_awready = 1'b0;
@@ -2094,7 +2121,7 @@ module ysyx_26040135_AXI_LSU (
     input  logic [1:0] bus_bresp,
     input  logic bus_bvalid,
     output logic bus_bready,
-    input  logic [3:0] bus_bid
+    input  logic [3:0] bus_bid,
     
     input clock,
     input reset,
@@ -2550,7 +2577,7 @@ module ysyx_26040135_AXI_ICACHE (
     input  logic [1:0] mbus_bresp,
     input  logic mbus_bvalid,
     output logic mbus_bready,
-    input  logic [3:0] mbus_bid
+    input  logic [3:0] mbus_bid,
 
     input icache_flush
 );
@@ -2760,7 +2787,7 @@ module ysyx_26040135_AXI_CLINT (
     output logic [1:0] bus_bresp,
     output logic bus_bvalid,
     input  logic bus_bready,
-    output logic [3:0] bus_bid
+    output logic [3:0] bus_bid,
 
     input clock, 
     input reset
@@ -2889,7 +2916,7 @@ module ysyx_26040135_AXI4_Xbar (
     output logic [1:0] ifu_s_bresp,
     output logic ifu_s_bvalid,
     input  logic ifu_s_bready,
-    output logic [3:0] ifu_s_bid
+    output logic [3:0] ifu_s_bid,
     input  logic [31:0] lsu_s_araddr,
     input  logic lsu_s_arvalid,
     output logic lsu_s_arready,
@@ -2918,7 +2945,7 @@ module ysyx_26040135_AXI4_Xbar (
     output logic [1:0] lsu_s_bresp,
     output logic lsu_s_bvalid,
     input  logic lsu_s_bready,
-    output logic [3:0] lsu_s_bid
+    output logic [3:0] lsu_s_bid,
     output logic [31:0] m_m_araddr,
     output logic m_m_arvalid,
     input  logic m_m_arready,
@@ -2947,7 +2974,7 @@ module ysyx_26040135_AXI4_Xbar (
     input  logic [1:0] m_m_bresp,
     input  logic m_m_bvalid,
     output logic m_m_bready,
-    input  logic [3:0] m_m_bid
+    input  logic [3:0] m_m_bid,
     output logic [31:0] clint_m_araddr,
     output logic clint_m_arvalid,
     input  logic clint_m_arready,

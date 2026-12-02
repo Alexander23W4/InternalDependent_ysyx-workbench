@@ -149,7 +149,7 @@ module ysyx_26040135_AXI4_Xbar (
 
 
     // 状态跳转逻辑
-    always_comb begin
+    always @(*) begin
         next = state;
 
         case (state)

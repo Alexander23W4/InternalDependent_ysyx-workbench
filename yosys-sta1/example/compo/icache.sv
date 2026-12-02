@@ -80,7 +80,7 @@ module ysyx_26040135_AXI_ICACHE (
 
 
 
-    always_ff @( posedge clock or posedge reset ) begin
+    always @( posedge clock or posedge reset ) begin
         if(reset) begin
             state <= IDLE;
             rresp_save <= 2'b00;
@@ -125,7 +125,7 @@ module ysyx_26040135_AXI_ICACHE (
         end
     end
 
-    always_comb begin
+    always @(*) begin
         next = state;
 
         mbus_arvalid = 1'b0;

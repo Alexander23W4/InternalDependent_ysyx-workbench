@@ -71,7 +71,7 @@ module ysyx_26040135_AXI_IFU (
 
 
     // 状态 及 反馈信号 更新
-    always_ff @(posedge clock or posedge reset) begin
+    always @(posedge clock or posedge reset) begin
         if(reset) begin
             state <= IDLE;
             pc <= 32'h30000000;
@@ -149,7 +149,7 @@ module ysyx_26040135_AXI_IFU (
 
 
 // 状态 及 总线信号 赋值
-    always_comb begin
+    always @(*) begin
         next = state;
         fetch_valid = 1'b0;
             

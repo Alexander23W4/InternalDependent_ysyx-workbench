@@ -3,9 +3,12 @@
 module top;
 
     parameter CLK_HALF  = 5;                 
-    parameter ADDR_WIDTH = 32;               
+    parameter ADDR_WIDTH = 20;               // RAM 容量 = 2^20 字节(1MB)
     parameter MEM_FILE   = "ram_init.hex";   
     parameter WAVE_EN    = 0;                
+    parameter WAVE_START = 0;                
+    parameter WAVE_END   = 0;              
+    parameter DEBUG_CYC  = 0;                
 
     reg clock = 1'b0;
     reg reset = 1'b1;
@@ -159,6 +162,12 @@ module top;
     always @(posedge clock) begin
         if (!reset) begin
             cyc <= cyc + 1;
+            if (DEBUG_CYC != 0 && cyc < DEBUG_CYC)
+                $display("[TB] cyc=%0d pc=%08x", cyc, dut.ifu.out_pc);
+            if (WAVE_END != 0 && cyc >= WAVE_END) begin
+                $display("[TB] 到达 WAVE_END=%0d, 结束仿真", WAVE_END);
+                $finish;
+            end
         end
     end
 

@@ -213,7 +213,7 @@ SYN_SRCS = vsrc/ysyx_26040135.v \
 
 ssyn:
 	@mkdir -p _syn_rtl
-	@: > _syn_rtl/top.v
+	@: > _syn_rtl/ysyx_26040135.v
 	@for f in $(SYN_SRCS); do \
 	    echo "/* ==================== $$f ==================== */" >> _syn_rtl/top.v; \
 	    cat $$f >> _syn_rtl/top.v; \

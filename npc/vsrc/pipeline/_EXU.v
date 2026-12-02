@@ -13,8 +13,9 @@ module ysyx_26040135_EXU (
     input reset,
 
     input  [31:0] pc,   //
+`ifdef
     input  [31:0] instr,
-
+`endif
     input  [31:0] rdata1, 
     input  [31:0] rdata2,  ///
 

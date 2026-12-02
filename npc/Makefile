@@ -215,9 +215,9 @@ ssyn:
 	@mkdir -p _syn_rtl
 	@: > _syn_rtl/ysyx_26040135.v
 	@for f in $(SYN_SRCS); do \
-	    echo "/* ==================== $$f ==================== */" >> _syn_rtl/top.v; \
-	    cat $$f >> _syn_rtl/top.v; \
-	    echo "" >> _syn_rtl/top.v; \
+	    echo "/* ==================== $$f ==================== */" >> _syn_rtl/ysyx_26040135.v; \
+	    cat $$f >> _syn_rtl/ysyx_26040135.v; \
+	    echo "" >> _syn_rtl/ysyx_26040135.v; \
 	done
 
 .PHONY: all binary trace perf fast clean run top clean_obj

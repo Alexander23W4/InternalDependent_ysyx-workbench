@@ -359,9 +359,9 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 
         .exception_0(exception_0),
         .exception_1(exception_1),
-        .exception_2(exception_2),
+        .exception_2(exception_2)
 `ifdef SIM
-        .out_instr(instr_de)
+        , .out_instr(instr_de)
 `endif
     );
 
@@ -426,10 +426,10 @@ ysyx_26040135_EXU exu (
     .b_pc(b_pc),
     .b_target(b_target),
 
-    .icache_flush(icache_flush),
+    .icache_flush(icache_flush)
 
 `ifdef SIM
-    ._pc(_pc),
+    , ._pc(_pc),
     .instr(instr_de),
 
     ._mstatus(_mstatus), ._mtvec(_mtvec), ._mepc(_mepc), ._mcause(_mcause),
@@ -455,10 +455,10 @@ ysyx_26040135_EXU exu (
         .wdata(wdata_wbu)  ,  // WB,
 
         .rdata1(rdata1)  ,  // EX,
-        .rdata2(rdata2)  ,  // EX,
+        .rdata2(rdata2)  // EX,
 
 `ifdef SIM
-        .dbg_regs(dbg_reg)
+        , .dbg_regs(dbg_reg)
 `endif
     );
 
@@ -521,10 +521,10 @@ ysyx_26040135_EXU exu (
         .out_ready(ready_lw),
 
         .wdata(wdata_lw),
-        .rd_out(rd_lsu),
+        .rd_out(rd_lsu)
 
 `ifdef SIM
-        .pc_in(_pc),
+        , .pc_in(_pc),
         .pc_out(lsu_pc_out)
 `endif
     );
@@ -549,10 +549,10 @@ ysyx_26040135_EXU exu (
 
         .wen(wen),
         .rd_wb(rd_wbu),
-        .wdata_wb(wdata_wbu),
+        .wdata_wb(wdata_wbu)
         
 `ifdef SIM
-        .pc_in(lsu_pc_out),
+        , .pc_in(lsu_pc_out),
         .pc_out(wbu_pc_out)
 `endif
     );
@@ -666,32 +666,6 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
         .lsu_s_rlast(bus_lsu_rlast),
         .lsu_s_rvalid(bus_lsu_rvalid),
         .lsu_s_rready(bus_lsu_rready),
-        .m_m_araddr(bus_master_araddr),
-        .m_m_arid(bus_master_arid),
-        .m_m_arlen(bus_master_arlen),
-        .m_m_arsize(bus_master_arsize),
-        .m_m_arburst(bus_master_arburst),
-        .m_m_arvalid(bus_master_arvalid),
-        .m_m_arready(bus_master_arready),
-        .m_m_rdata(bus_master_rdata),
-        .m_m_rid(bus_master_rid),
-        .m_m_rresp(bus_master_rresp),
-        .m_m_rlast(bus_master_rlast),
-        .m_m_rvalid(bus_master_rvalid),
-        .m_m_rready(bus_master_rready),
-        .clint_m_araddr(bus_clint_araddr),
-        .clint_m_arid(bus_clint_arid),
-        .clint_m_arlen(bus_clint_arlen),
-        .clint_m_arsize(bus_clint_arsize),
-        .clint_m_arburst(bus_clint_arburst),
-        .clint_m_arvalid(bus_clint_arvalid),
-        .clint_m_arready(bus_clint_arready),
-        .clint_m_rdata(bus_clint_rdata),
-        .clint_m_rid(bus_clint_rid),
-        .clint_m_rresp(bus_clint_rresp),
-        .clint_m_rlast(bus_clint_rlast),
-        .clint_m_rvalid(bus_clint_rvalid),
-        .clint_m_rready(bus_clint_rready),
         .lsu_s_awaddr (bus_lsu_awaddr),
         .lsu_s_awid (bus_lsu_awid),
         .lsu_s_awlen (bus_lsu_awlen),
@@ -708,6 +682,19 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
         .lsu_s_bresp (bus_lsu_bresp),
         .lsu_s_bvalid (bus_lsu_bvalid),
         .lsu_s_bready (bus_lsu_bready),
+        .m_m_araddr(bus_master_araddr),
+        .m_m_arid(bus_master_arid),
+        .m_m_arlen(bus_master_arlen),
+        .m_m_arsize(bus_master_arsize),
+        .m_m_arburst(bus_master_arburst),
+        .m_m_arvalid(bus_master_arvalid),
+        .m_m_arready(bus_master_arready),
+        .m_m_rdata(bus_master_rdata),
+        .m_m_rid(bus_master_rid),
+        .m_m_rresp(bus_master_rresp),
+        .m_m_rlast(bus_master_rlast),
+        .m_m_rvalid(bus_master_rvalid),
+        .m_m_rready(bus_master_rready),
         .m_m_awaddr (bus_master_awaddr),
         .m_m_awid (bus_master_awid),
         .m_m_awlen (bus_master_awlen),
@@ -723,7 +710,20 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
         .m_m_bid (bus_master_bid),
         .m_m_bresp (bus_master_bresp),
         .m_m_bvalid (bus_master_bvalid),
-        .m_m_bready (bus_master_bready)
+        .m_m_bready (bus_master_bready),
+        .clint_m_araddr(bus_clint_araddr),
+        .clint_m_arid(bus_clint_arid),
+        .clint_m_arlen(bus_clint_arlen),
+        .clint_m_arsize(bus_clint_arsize),
+        .clint_m_arburst(bus_clint_arburst),
+        .clint_m_arvalid(bus_clint_arvalid),
+        .clint_m_arready(bus_clint_arready),
+        .clint_m_rdata(bus_clint_rdata),
+        .clint_m_rid(bus_clint_rid),
+        .clint_m_rresp(bus_clint_rresp),
+        .clint_m_rlast(bus_clint_rlast),
+        .clint_m_rvalid(bus_clint_rvalid),
+        .clint_m_rready(bus_clint_rready)
     );
 
 
@@ -1411,8 +1411,9 @@ module ysyx_26040135_EXU (
     input reset,
 
     input  [31:0] pc,   //
+`ifdef SIM
     input  [31:0] instr,
-
+`endif
     input  [31:0] rdata1, 
     input  [31:0] rdata2,  ///
 
@@ -2341,8 +2342,9 @@ module ysyx_26040135_dbg_register(
 
     input [31:0] wdata, 
     output reg [31:0] rdata1,  
-    output reg [31:0] rdata2,
+    output reg [31:0] rdata2
 `ifdef SIM
+        ,
     output [32*16-1 : 0] dbg_regs
 `endif
 );
@@ -2374,13 +2376,14 @@ module ysyx_26040135_dbg_register(
         end
     endgenerate
 
-
+`ifdef SIM
     genvar j;
     generate
         for (j = 0; j < 16; j = j + 1) begin
             assign dbg_regs[32*j +: 32] = gpr[j];
         end
     endgenerate
+`endif 
 
 endmodule
 

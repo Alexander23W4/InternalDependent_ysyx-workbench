@@ -95,15 +95,19 @@ module ysyx_26040135_IDU(
     output reg[4:0] rs2,
 
 // ⭐ 一条指令只用一个立即数, 在这里就按指令类型选好
-    output reg[31:0] imm,
-
+    output reg[31:0] imm
+`ifdef SIM
+    ,
     output [31:0] out_instr
+`endif
 );
 
     assign in_ready  = out_ready;
     assign out_valid = in_valid;
 
+`ifdef SIM
     assign out_instr = in_instr;
+`endif
     assign taken_out = taken;
 
 
@@ -387,13 +391,6 @@ module ysyx_26040135_IDU(
         endcase
     end
 
-
-`ifdef NPC_PIPE_DEBUG
-    always @(*) begin
-        if (in_valid && (in_pc == 32'ha0017ff0))
-            $display("[IDU] in_pc=%08x in_instr=%08x exception_2=%b", in_pc, in_instr, exception_2);
-    end
-`endif
 endmodule
 /* verilator lint_on UNUSEDSIGNAL */
 

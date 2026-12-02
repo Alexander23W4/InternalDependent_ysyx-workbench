@@ -162,11 +162,12 @@ module top;
     always @(posedge clock) begin
         if (!reset) begin
             cyc <= cyc + 1;
-            $display("[TB] cyc=%0d  pc=%08x  instr=%08x", cyc, dut.ifu.pc, dut.ifu.out_instr);
+            // $display("[TB] cyc=%0d  pc=%08x  instr=%08x", cyc, dut.ifu.pc, dut.ifu.out_instr);
             
             if (DEBUG_CYC != 0 && cyc < DEBUG_CYC)
                 $display("[TB] cyc=%0d pc=%08x", cyc, dut.ifu.out_pc);
-            if (WAVE_END != 0 && cyc >= WAVE_END) begin
+            // 只有开波形时, WAVE_END 才作为"波形窗口结束"并停仿真
+            if (WAVE_EN != 0 && WAVE_END != 0 && cyc >= WAVE_END) begin
                 $display("[TB] 到达 WAVE_END=%0d, 结束仿真", WAVE_END);
                 $finish;
             end

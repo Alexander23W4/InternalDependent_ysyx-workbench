@@ -12,6 +12,19 @@ SOURCES = $(filter-out ./vsrc/dpi-f.sv ./vsrc/difftest_top.v, \
 SOURCES_M = $(filter-out ./vsrc_m/dpi-f.sv, \
               $(shell find ./vsrc_m -type f \( -name "*.v" -o -name "*.sv" \) | sort))
 
+# ------------------------------------------------------------------------------------------------------
+
+V_SRC_S   = ./vsrc/difftest_top.v
+SOC_SRC_S = ../ysyxSoC/build/ysyxSoCFull.v
+V_SRC_M_S = $(SOC_SRC_S)
+
+SOURCES_S = ./_syn_rtl/ysyx_26040135.v
+# difftest 参考模型(ref_top 等)与 TB 共用
+SOURCES_S += $(shell find ./vsrc/ref -type f \( -name "*.v" -o -name "*.sv" \) | sort)
+SOURCES_S += $(shell find ../ysyxSoC/perip -name "*.v" -o -name "*.sv")
+ALL_SOURCES_S := $(SOURCES_S)
+
+
 SOURCES += $(shell find ../ysyxSoC/perip -name "*.v" -o -name "*.sv") 
 SOURCES_M += $(shell find ../ysyxSoC/perip -name "*.v" -o -name "*.sv") 
 
@@ -39,6 +52,8 @@ INC_SOURCES=-CFLAGS "$(INC_DIRS)"
 GDB_INC_SOURCES=-CFLAGS "-g $(INC_DIRS)"
 INC_SOURCES_M=-CFLAGS "$(INC_DIRS_M)"
 GDB_INC_SOURCES_M=-CFLAGS "-g $(INC_DIRS_M)"
+INC_SOURCES_S=-CFLAGS "$(INC_DIRS)"
+GDB_INC_SOURCES_S=-CFLAGS "-g $(INC_DIRS)"
 
 PERIP_SRC = -I../ysyxSoC/perip/uart16550/rtl -I../ysyxSoC/perip/spi/rtl
 
@@ -105,7 +120,7 @@ IMAGE ?= ../am-kernels/kernels/hello/build/hello-riscv32e-ysyxsoc
 
 # Features
 # 选择用多周期cpu还是架构cpu
-USE_M=0
+USE_M=2
 
 # config macro generation
 -include $(NPC_HOME)/scripts/config.mk 
@@ -115,7 +130,17 @@ DIFF_DEFINE = -DDIFFTEST=$(DIFF_TEST_ENABLE)
 # other args dilivery
 ARGS+=-b
 
-ifeq ($(USE_M),1)
+ifeq ($(USE_M),2)
+# 整合版 RTL: ./_syn_rtl/ysyx_26040135.v (make ssyn 生成) + 同一个 difftest TB
+MODE_VSRC     = $(V_SRC_S) $(SOC_SRC_S)
+MODE_SOURCES  = $(SOURCES_S)
+MODE_CPP_SRC  = $(CPP_SRC)
+MODE_INC      = $(INC_SOURCES_S)
+MODE_INC_DIRS = $(INC_DIRS)
+MODE_GDB_INC  = $(GDB_INC_SOURCES_S)
+MODE_VSRC_DIR = ./_syn_rtl
+TOP_MODULE   := difftest_top
+else ifeq ($(USE_M),1)
 MODE_VSRC     = $(V_SRC_M)
 MODE_SOURCES  = $(SOURCES_M)
 MODE_CPP_SRC  = $(CPP_SRC_M)

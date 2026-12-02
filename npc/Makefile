@@ -193,8 +193,26 @@ perf: clean_obj
 		"$(PERF_DESC)"
 endif
 
+
+SYN_SRCS = vsrc/ysyx_26040135.v \
+           vsrc/pipeline/_IFU.v \
+           vsrc/pipeline/_IDU.v \
+           vsrc/pipeline/_EXU.v \
+           vsrc/pipeline/_LSU.v \
+           vsrc/pipeline/_WBU.v \
+           vsrc/dbg_register.v \
+           vsrc/compo/icache.v \
+           vsrc/compo/clint.v \
+           vsrc/compo/xbar.v
+
 ssyn:
-	cat ysyx_26040135.v _IFU.v _IDU.v _EXU.v _LSU.v _WBU.v dbg_register.v icache.v clint.v xbar.v > top.v
+	@mkdir -p _syn_rtl
+	@: > _syn_rtl/top.v
+	@for f in $(SYN_SRCS); do \
+	    echo "/* ==================== $$f ==================== */" >> _syn_rtl/top.v; \
+	    cat $$f >> _syn_rtl/top.v; \
+	    echo "" >> _syn_rtl/top.v; \
+	done
 
 .PHONY: all binary trace perf fast clean run top clean_obj
 

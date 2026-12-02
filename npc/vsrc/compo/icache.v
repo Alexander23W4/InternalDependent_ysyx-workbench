@@ -58,8 +58,35 @@ module ysyx_26040135_AXI_ICACHE (
     output logic [31:0] instr,
     output logic [1:0] fetch_error,
     input [31:0] fetch_addr,
-
-    ysyx_26040135_AXI4.master mbus,   // ->系统总线
+    output logic [31:0] mbus_araddr,
+    output logic mbus_arvalid,
+    input  logic mbus_arready,
+    output logic [3:0] mbus_arid,
+    output logic [7:0] mbus_arlen,
+    output logic [1:0] mbus_arburst,
+    output logic [2:0] mbus_arsize,
+    input  logic [31:0] mbus_rdata,
+    input  logic [1:0] mbus_rresp,
+    input  logic mbus_rvalid,
+    output logic mbus_rready,
+    input  logic [3:0] mbus_rid,
+    input  logic mbus_rlast,
+    output logic [31:0] mbus_awaddr,
+    output logic mbus_awvalid,
+    input  logic mbus_awready,
+    output logic [2:0] mbus_awsize,
+    output logic [3:0] mbus_awid,
+    output logic [7:0] mbus_awlen,
+    output logic [1:0] mbus_awburst,
+    output logic [31:0] mbus_wdata,
+    output logic [3:0] mbus_wstrb,
+    output logic mbus_wvalid,
+    input  logic mbus_wready,
+    output logic mbus_wlast,
+    input  logic [1:0] mbus_bresp,
+    input  logic mbus_bvalid,
+    output logic mbus_bready,
+    input  logic [3:0] mbus_bid,
 
     input icache_flush
 );
@@ -149,18 +176,18 @@ module ysyx_26040135_AXI_ICACHE (
 
 
             // burst每一拍
-            if(state == MISS_R && mbus.rvalid) begin
-                if(mbus.rresp == 2'b00) begin
-                    icache[current_index][beat*32 +: 32] <= mbus.rdata;     // ⭐
+            if(state == MISS_R && mbus_rvalid) begin
+                if(mbus_rresp == 2'b00) begin
+                    icache[current_index][beat*32 +: 32] <= mbus_rdata;     // ⭐
 
-                    if(mbus.rlast) begin
+                    if(mbus_rlast) begin
                         valid[current_index] <= 1'b1;   // 整行收齐了才算有效
                         tag[current_index]   <= current_tag;
                     end
                 end else begin
-                    rresp_save <= mbus.rresp;
+                    rresp_save <= mbus_rresp;
                 end
-                beat <= mbus.rlast ? '0 : beat + 1'b1;
+                beat <= mbus_rlast ? '0 : beat + 1'b1;
             end
 
         end
@@ -169,24 +196,24 @@ module ysyx_26040135_AXI_ICACHE (
     always_comb begin
         next = state;
 
-        mbus.arvalid = 1'b0;
-        mbus.araddr = line_addr;
-        mbus.arid = 4'b0000;
-        mbus.arlen = ARLEN;   // burst拍
-        mbus.arsize = 3'b010;    // 每拍 4 字节
-        mbus.arburst = 2'b01;   // INCR: 地址递增突发  
-        mbus.rready = 1'b0;
+        mbus_arvalid = 1'b0;
+        mbus_araddr = line_addr;
+        mbus_arid = 4'b0000;
+        mbus_arlen = ARLEN;   // burst拍
+        mbus_arsize = 3'b010;    // 每拍 4 字节
+        mbus_arburst = 2'b01;   // INCR: 地址递增突发  
+        mbus_rready = 1'b0;
 
-        mbus.awvalid = 1'b0;
-        mbus.awaddr = '0;
-        mbus.wdata = '0;
-        mbus.wstrb = '0;
-        mbus.awid = 4'b0000;
-        mbus.awsize = 3'b010;
-        mbus.awlen = 8'h00;
-        mbus.awburst = 2'b00;
-        mbus.wvalid = 1'b0;
-        mbus.bready = 1'b0;
+        mbus_awvalid = 1'b0;
+        mbus_awaddr = '0;
+        mbus_wdata = '0;
+        mbus_wstrb = '0;
+        mbus_awid = 4'b0000;
+        mbus_awsize = 3'b010;
+        mbus_awlen = 8'h00;
+        mbus_awburst = 2'b00;
+        mbus_wvalid = 1'b0;
+        mbus_bready = 1'b0;
 
         instr_valid = 1'b0;
         fetch_error = 2'b00;
@@ -216,16 +243,16 @@ module ysyx_26040135_AXI_ICACHE (
 
 
             MISS_AR: begin
-                mbus.arvalid = 1'b1;
-                if(mbus.arready) begin
+                mbus_arvalid = 1'b1;
+                if(mbus_arready) begin
                     next = MISS_R;
                 end
             end
 
             MISS_R: begin
-                if(mbus.rvalid) begin
-                    mbus.rready = 1'b1;
-                    if(mbus.rlast) begin
+                if(mbus_rvalid) begin
+                    mbus_rready = 1'b1;
+                    if(mbus_rlast) begin
                         next = IDLE;   // 这里icache处理完cache miss, 直接回到IDLE去读一遍给IFU
                     end 
                 end

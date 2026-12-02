@@ -2,43 +2,154 @@
 module ysyx_26040135_AXI4_Xbar (
     input  logic clock,
     input  logic reset,
-
-    ysyx_26040135_AXI4.slave  ifu_s,   // l
-    ysyx_26040135_AXI4.slave  lsu_s,   // ls
-    ysyx_26040135_AXI4.master m_m,     // ls
-    ysyx_26040135_AXI4.master clint_m  // l
+    input  logic [31:0] ifu_s_araddr,
+    input  logic ifu_s_arvalid,
+    output logic ifu_s_arready,
+    input  logic [3:0] ifu_s_arid,
+    input  logic [7:0] ifu_s_arlen,
+    input  logic [1:0] ifu_s_arburst,
+    input  logic [2:0] ifu_s_arsize,
+    output logic [31:0] ifu_s_rdata,
+    output logic [1:0] ifu_s_rresp,
+    output logic ifu_s_rvalid,
+    input  logic ifu_s_rready,
+    output logic [3:0] ifu_s_rid,
+    output logic ifu_s_rlast,
+    input  logic [31:0] ifu_s_awaddr,
+    input  logic ifu_s_awvalid,
+    output logic ifu_s_awready,
+    input  logic [2:0] ifu_s_awsize,
+    input  logic [3:0] ifu_s_awid,
+    input  logic [7:0] ifu_s_awlen,
+    input  logic [1:0] ifu_s_awburst,
+    input  logic [31:0] ifu_s_wdata,
+    input  logic [3:0] ifu_s_wstrb,
+    input  logic ifu_s_wvalid,
+    output logic ifu_s_wready,
+    input  logic ifu_s_wlast,
+    output logic [1:0] ifu_s_bresp,
+    output logic ifu_s_bvalid,
+    input  logic ifu_s_bready,
+    output logic [3:0] ifu_s_bid,
+    input  logic [31:0] lsu_s_araddr,
+    input  logic lsu_s_arvalid,
+    output logic lsu_s_arready,
+    input  logic [3:0] lsu_s_arid,
+    input  logic [7:0] lsu_s_arlen,
+    input  logic [1:0] lsu_s_arburst,
+    input  logic [2:0] lsu_s_arsize,
+    output logic [31:0] lsu_s_rdata,
+    output logic [1:0] lsu_s_rresp,
+    output logic lsu_s_rvalid,
+    input  logic lsu_s_rready,
+    output logic [3:0] lsu_s_rid,
+    output logic lsu_s_rlast,
+    input  logic [31:0] lsu_s_awaddr,
+    input  logic lsu_s_awvalid,
+    output logic lsu_s_awready,
+    input  logic [2:0] lsu_s_awsize,
+    input  logic [3:0] lsu_s_awid,
+    input  logic [7:0] lsu_s_awlen,
+    input  logic [1:0] lsu_s_awburst,
+    input  logic [31:0] lsu_s_wdata,
+    input  logic [3:0] lsu_s_wstrb,
+    input  logic lsu_s_wvalid,
+    output logic lsu_s_wready,
+    input  logic lsu_s_wlast,
+    output logic [1:0] lsu_s_bresp,
+    output logic lsu_s_bvalid,
+    input  logic lsu_s_bready,
+    output logic [3:0] lsu_s_bid,
+    output logic [31:0] m_m_araddr,
+    output logic m_m_arvalid,
+    input  logic m_m_arready,
+    output logic [3:0] m_m_arid,
+    output logic [7:0] m_m_arlen,
+    output logic [1:0] m_m_arburst,
+    output logic [2:0] m_m_arsize,
+    input  logic [31:0] m_m_rdata,
+    input  logic [1:0] m_m_rresp,
+    input  logic m_m_rvalid,
+    output logic m_m_rready,
+    input  logic [3:0] m_m_rid,
+    input  logic m_m_rlast,
+    output logic [31:0] m_m_awaddr,
+    output logic m_m_awvalid,
+    input  logic m_m_awready,
+    output logic [2:0] m_m_awsize,
+    output logic [3:0] m_m_awid,
+    output logic [7:0] m_m_awlen,
+    output logic [1:0] m_m_awburst,
+    output logic [31:0] m_m_wdata,
+    output logic [3:0] m_m_wstrb,
+    output logic m_m_wvalid,
+    input  logic m_m_wready,
+    output logic m_m_wlast,
+    input  logic [1:0] m_m_bresp,
+    input  logic m_m_bvalid,
+    output logic m_m_bready,
+    input  logic [3:0] m_m_bid,
+    output logic [31:0] clint_m_araddr,
+    output logic clint_m_arvalid,
+    input  logic clint_m_arready,
+    output logic [3:0] clint_m_arid,
+    output logic [7:0] clint_m_arlen,
+    output logic [1:0] clint_m_arburst,
+    output logic [2:0] clint_m_arsize,
+    input  logic [31:0] clint_m_rdata,
+    input  logic [1:0] clint_m_rresp,
+    input  logic clint_m_rvalid,
+    output logic clint_m_rready,
+    input  logic [3:0] clint_m_rid,
+    input  logic clint_m_rlast,
+    output logic [31:0] clint_m_awaddr,
+    output logic clint_m_awvalid,
+    input  logic clint_m_awready,
+    output logic [2:0] clint_m_awsize,
+    output logic [3:0] clint_m_awid,
+    output logic [7:0] clint_m_awlen,
+    output logic [1:0] clint_m_awburst,
+    output logic [31:0] clint_m_wdata,
+    output logic [3:0] clint_m_wstrb,
+    output logic clint_m_wvalid,
+    input  logic clint_m_wready,
+    output logic clint_m_wlast,
+    input  logic [1:0] clint_m_bresp,
+    input  logic clint_m_bvalid,
+    output logic clint_m_bready,
+    input  logic [3:0] clint_m_bid
 );
 
-    assign clint_m.awaddr = 32'b0;
-    assign clint_m.awid = 4'h0;
-    assign clint_m.awlen = 8'h00;
-    assign clint_m.awsize = 3'b000;
-    assign clint_m.awburst = 2'b00;
-    assign clint_m.awvalid = 1'b0;
-    assign clint_m.wdata = 32'b0;
-    assign clint_m.wstrb = 4'b0;
-    assign clint_m.wlast = 1'b0;
-    assign clint_m.wvalid = 1'b0;
-    assign clint_m.bready = 1'b0;
+    assign clint_m_awaddr = 32'b0;
+    assign clint_m_awid = 4'h0;
+    assign clint_m_awlen = 8'h00;
+    assign clint_m_awsize = 3'b000;
+    assign clint_m_awburst = 2'b00;
+    assign clint_m_awvalid = 1'b0;
+    assign clint_m_wdata = 32'b0;
+    assign clint_m_wstrb = 4'b0;
+    assign clint_m_wlast = 1'b0;
+    assign clint_m_wvalid = 1'b0;
+    assign clint_m_bready = 1'b0;
 
-    assign m_m.awaddr = lsu_s.awaddr;
-    assign m_m.awid = lsu_s.awid;
-    assign m_m.awlen = lsu_s.awlen;
-    assign m_m.awsize = lsu_s.awsize;
-    assign m_m.awburst = lsu_s.awburst;
-    assign m_m.awvalid = lsu_s.awvalid;
-    assign lsu_s.awready = m_m.awready;
+    assign m_m_awaddr = lsu_s_awaddr;
+    assign m_m_awid = lsu_s_awid;
+    assign m_m_awlen = lsu_s_awlen;
+    assign m_m_awsize = lsu_s_awsize;
+    assign m_m_awburst = lsu_s_awburst;
+    assign m_m_awvalid = lsu_s_awvalid;
+    assign lsu_s_awready = m_m_awready;
 
-    assign m_m.wdata = lsu_s.wdata;
-    assign m_m.wstrb = lsu_s.wstrb;
-    assign m_m.wlast = lsu_s.wlast;
-    assign m_m.wvalid = lsu_s.wvalid;
-    assign lsu_s.wready = m_m.wready;
+    assign m_m_wdata = lsu_s_wdata;
+    assign m_m_wstrb = lsu_s_wstrb;
+    assign m_m_wlast = lsu_s_wlast;
+    assign m_m_wvalid = lsu_s_wvalid;
+    assign lsu_s_wready = m_m_wready;
 
-    assign lsu_s.bid = m_m.bid;
-    assign lsu_s.bresp = m_m.bresp;
-    assign lsu_s.bvalid = m_m.bvalid;
-    assign m_m.bready = lsu_s.bready;
+    assign lsu_s_bid = m_m_bid;
+    assign lsu_s_bresp = m_m_bresp;
+    assign lsu_s_bvalid = m_m_bvalid;
+    assign m_m_bready = lsu_s_bready;
 
 
 
@@ -62,11 +173,11 @@ module ysyx_26040135_AXI4_Xbar (
 
             if (state == IDLE) begin
                 if (state == IDLE) begin
-                    if (ifu_s.arvalid) begin          
+                    if (ifu_s_arvalid) begin          
                         sel_clint <= 1'b0;
                     end 
-                    else if (lsu_s.arvalid) begin
-                        sel_clint <= (lsu_s.araddr[31:16] == 16'h0200);
+                    else if (lsu_s_arvalid) begin
+                        sel_clint <= (lsu_s_araddr[31:16] == 16'h0200);
                     end
                 end
             end
@@ -83,19 +194,19 @@ module ysyx_26040135_AXI4_Xbar (
 
         case (state)
             IDLE: begin
-                if (ifu_s.arvalid) begin   // ifu优先
+                if (ifu_s_arvalid) begin   // ifu优先
                     next = R_IFU;
-                end else if (lsu_s.arvalid) begin
+                end else if (lsu_s_arvalid) begin
                     next = R_LSU; 
                 end 
             end
             R_IFU: begin   // IFU只对接系统总线
-                if (ifu_s.rvalid && ifu_s.rready && ifu_s.rlast) begin
+                if (ifu_s_rvalid && ifu_s_rready && ifu_s_rlast) begin
                     next = IDLE;
                 end
             end
             R_LSU: begin  // 根据地址选择和clint或者系统总线握手
-                if (lsu_s.rvalid && lsu_s.rready && lsu_s.rlast) begin
+                if (lsu_s_rvalid && lsu_s_rready && lsu_s_rlast) begin
                     next = IDLE;
                 end
             end
@@ -103,35 +214,35 @@ module ysyx_26040135_AXI4_Xbar (
         endcase
     end
 
-    assign clint_m.arvalid = sel_clint & sel_lsu & lsu_s.arvalid;   // 到了LSU状态, sel_clint才有效, 这个时候如果地址是clint的地址, 才把arvalid转发给clint
-    assign clint_m.araddr = lsu_s.araddr;
-    assign clint_m.arid = lsu_s.arid;
-    assign clint_m.arlen = lsu_s.arlen;
-    assign clint_m.arsize = lsu_s.arsize;
-    assign clint_m.arburst = lsu_s.arburst;
-    assign clint_m.rready = lsu_s.rready;
+    assign clint_m_arvalid = sel_clint & sel_lsu & lsu_s_arvalid;   // 到了LSU状态, sel_clint才有效, 这个时候如果地址是clint的地址, 才把arvalid转发给clint
+    assign clint_m_araddr = lsu_s_araddr;
+    assign clint_m_arid = lsu_s_arid;
+    assign clint_m_arlen = lsu_s_arlen;
+    assign clint_m_arsize = lsu_s_arsize;
+    assign clint_m_arburst = lsu_s_arburst;
+    assign clint_m_rready = lsu_s_rready;
 
-    assign m_m.arvalid = !sel_clint & ((sel_lsu & lsu_s.arvalid) | (sel_ifu && ifu_s.arvalid));  // 同样, 到状态才允许握手
-    assign m_m.araddr = sel_lsu ? lsu_s.araddr : ifu_s.araddr;
-    assign m_m.arid = sel_lsu ? lsu_s.arid : ifu_s.arid;
-    assign m_m.arlen = sel_lsu ? lsu_s.arlen : ifu_s.arlen;
-    assign m_m.arsize = sel_lsu ? lsu_s.arsize : ifu_s.arsize;
-    assign m_m.arburst = sel_lsu ? lsu_s.arburst : ifu_s.arburst;
-    assign m_m.rready =  sel_lsu ? lsu_s.rready : ifu_s.rready;
+    assign m_m_arvalid = !sel_clint & ((sel_lsu & lsu_s_arvalid) | (sel_ifu && ifu_s_arvalid));  // 同样, 到状态才允许握手
+    assign m_m_araddr = sel_lsu ? lsu_s_araddr : ifu_s_araddr;
+    assign m_m_arid = sel_lsu ? lsu_s_arid : ifu_s_arid;
+    assign m_m_arlen = sel_lsu ? lsu_s_arlen : ifu_s_arlen;
+    assign m_m_arsize = sel_lsu ? lsu_s_arsize : ifu_s_arsize;
+    assign m_m_arburst = sel_lsu ? lsu_s_arburst : ifu_s_arburst;
+    assign m_m_rready =  sel_lsu ? lsu_s_rready : ifu_s_rready;
 
     // 确定状态才把ready信号放出来允许握手
-    assign lsu_s.arready = sel_lsu & (sel_clint ? clint_m.arready : m_m.arready);
-    assign lsu_s.rdata = sel_clint ? clint_m.rdata : m_m.rdata;
-    assign lsu_s.rid = sel_clint ? clint_m.rid : m_m.rid;
-    assign lsu_s.rresp = sel_clint ? clint_m.rresp : m_m.rresp;
-    assign lsu_s.rlast = sel_clint ? clint_m.rlast : m_m.rlast;
-    assign lsu_s.rvalid = sel_clint ? clint_m.rvalid : m_m.rvalid;
+    assign lsu_s_arready = sel_lsu & (sel_clint ? clint_m_arready : m_m_arready);
+    assign lsu_s_rdata = sel_clint ? clint_m_rdata : m_m_rdata;
+    assign lsu_s_rid = sel_clint ? clint_m_rid : m_m_rid;
+    assign lsu_s_rresp = sel_clint ? clint_m_rresp : m_m_rresp;
+    assign lsu_s_rlast = sel_clint ? clint_m_rlast : m_m_rlast;
+    assign lsu_s_rvalid = sel_clint ? clint_m_rvalid : m_m_rvalid;
 
-    assign ifu_s.arready = sel_ifu & m_m.arready;
-    assign ifu_s.rdata = m_m.rdata;
-    assign ifu_s.rid = m_m.rid;
-    assign ifu_s.rresp = m_m.rresp;
-    assign ifu_s.rlast = m_m.rlast;
-    assign ifu_s.rvalid = m_m.rvalid;
+    assign ifu_s_arready = sel_ifu & m_m_arready;
+    assign ifu_s_rdata = m_m_rdata;
+    assign ifu_s_rid = m_m_rid;
+    assign ifu_s_rresp = m_m_rresp;
+    assign ifu_s_rlast = m_m_rlast;
+    assign ifu_s_rvalid = m_m_rvalid;
 
 endmodule

@@ -253,7 +253,35 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 // 流水线级间连接
 
     ysyx_26040135_AXI_ICACHE icache (
-        .mbus(bus_icache.master),
+                .mbus_araddr(bus_icache_araddr),
+        .mbus_arvalid(bus_icache_arvalid),
+        .mbus_arready(bus_icache_arready),
+        .mbus_arid(bus_icache_arid),
+        .mbus_arlen(bus_icache_arlen),
+        .mbus_arburst(bus_icache_arburst),
+        .mbus_arsize(bus_icache_arsize),
+        .mbus_rdata(bus_icache_rdata),
+        .mbus_rresp(bus_icache_rresp),
+        .mbus_rvalid(bus_icache_rvalid),
+        .mbus_rready(bus_icache_rready),
+        .mbus_rid(bus_icache_rid),
+        .mbus_rlast(bus_icache_rlast),
+        .mbus_awaddr(bus_icache_awaddr),
+        .mbus_awvalid(bus_icache_awvalid),
+        .mbus_awready(bus_icache_awready),
+        .mbus_awsize(bus_icache_awsize),
+        .mbus_awid(bus_icache_awid),
+        .mbus_awlen(bus_icache_awlen),
+        .mbus_awburst(bus_icache_awburst),
+        .mbus_wdata(bus_icache_wdata),
+        .mbus_wstrb(bus_icache_wstrb),
+        .mbus_wvalid(bus_icache_wvalid),
+        .mbus_wready(bus_icache_wready),
+        .mbus_wlast(bus_icache_wlast),
+        .mbus_bresp(bus_icache_bresp),
+        .mbus_bvalid(bus_icache_bvalid),
+        .mbus_bready(bus_icache_bready),
+        .mbus_bid(bus_icache_bid),
         .clock(clock),
         .reset(reset),
 
@@ -442,7 +470,35 @@ ysyx_26040135_EXU exu (
 
 
     ysyx_26040135_AXI_LSU lsu (
-        .bus(bus_lsu.master),
+                .bus_araddr(bus_lsu_araddr),
+        .bus_arvalid(bus_lsu_arvalid),
+        .bus_arready(bus_lsu_arready),
+        .bus_arid(bus_lsu_arid),
+        .bus_arlen(bus_lsu_arlen),
+        .bus_arburst(bus_lsu_arburst),
+        .bus_arsize(bus_lsu_arsize),
+        .bus_rdata(bus_lsu_rdata),
+        .bus_rresp(bus_lsu_rresp),
+        .bus_rvalid(bus_lsu_rvalid),
+        .bus_rready(bus_lsu_rready),
+        .bus_rid(bus_lsu_rid),
+        .bus_rlast(bus_lsu_rlast),
+        .bus_awaddr(bus_lsu_awaddr),
+        .bus_awvalid(bus_lsu_awvalid),
+        .bus_awready(bus_lsu_awready),
+        .bus_awsize(bus_lsu_awsize),
+        .bus_awid(bus_lsu_awid),
+        .bus_awlen(bus_lsu_awlen),
+        .bus_awburst(bus_lsu_awburst),
+        .bus_wdata(bus_lsu_wdata),
+        .bus_wstrb(bus_lsu_wstrb),
+        .bus_wvalid(bus_lsu_wvalid),
+        .bus_wready(bus_lsu_wready),
+        .bus_wlast(bus_lsu_wlast),
+        .bus_bresp(bus_lsu_bresp),
+        .bus_bvalid(bus_lsu_bvalid),
+        .bus_bready(bus_lsu_bready),
+        .bus_bid(bus_lsu_bid),
         .clock(clock),
         .reset(reset),
 
@@ -500,61 +556,313 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 -------------------------------------------------------------------------------------------------------------*/
 
 // ⭐: BUS 总线相关
-    ysyx_26040135_AXI4 bus_lsu ();
-    ysyx_26040135_AXI4 bus_master();
-    ysyx_26040135_AXI4 bus_clint ();     // Xbar <-> CLINT (0x0200_0000~0x0200_ffff)
-    ysyx_26040135_AXI4 bus_icache();  
+    wire [31:0] bus_lsu_araddr;
+    wire bus_lsu_arvalid;
+    wire bus_lsu_arready;
+    wire [3:0] bus_lsu_arid;
+    wire [7:0] bus_lsu_arlen;
+    wire [1:0] bus_lsu_arburst;
+    wire [2:0] bus_lsu_arsize;
+    wire [31:0] bus_lsu_rdata;
+    wire [1:0] bus_lsu_rresp;
+    wire bus_lsu_rvalid;
+    wire bus_lsu_rready;
+    wire [3:0] bus_lsu_rid;
+    wire bus_lsu_rlast;
+    wire [31:0] bus_lsu_awaddr;
+    wire bus_lsu_awvalid;
+    wire bus_lsu_awready;
+    wire [2:0] bus_lsu_awsize;
+    wire [3:0] bus_lsu_awid;
+    wire [7:0] bus_lsu_awlen;
+    wire [1:0] bus_lsu_awburst;
+    wire [31:0] bus_lsu_wdata;
+    wire [3:0] bus_lsu_wstrb;
+    wire bus_lsu_wvalid;
+    wire bus_lsu_wready;
+    wire bus_lsu_wlast;
+    wire [1:0] bus_lsu_bresp;
+    wire bus_lsu_bvalid;
+    wire bus_lsu_bready;
+    wire [3:0] bus_lsu_bid;
+    wire [31:0] bus_master_araddr;
+    wire bus_master_arvalid;
+    wire bus_master_arready;
+    wire [3:0] bus_master_arid;
+    wire [7:0] bus_master_arlen;
+    wire [1:0] bus_master_arburst;
+    wire [2:0] bus_master_arsize;
+    wire [31:0] bus_master_rdata;
+    wire [1:0] bus_master_rresp;
+    wire bus_master_rvalid;
+    wire bus_master_rready;
+    wire [3:0] bus_master_rid;
+    wire bus_master_rlast;
+    wire [31:0] bus_master_awaddr;
+    wire bus_master_awvalid;
+    wire bus_master_awready;
+    wire [2:0] bus_master_awsize;
+    wire [3:0] bus_master_awid;
+    wire [7:0] bus_master_awlen;
+    wire [1:0] bus_master_awburst;
+    wire [31:0] bus_master_wdata;
+    wire [3:0] bus_master_wstrb;
+    wire bus_master_wvalid;
+    wire bus_master_wready;
+    wire bus_master_wlast;
+    wire [1:0] bus_master_bresp;
+    wire bus_master_bvalid;
+    wire bus_master_bready;
+    wire [3:0] bus_master_bid;
+    wire [31:0] bus_clint_araddr;
+    wire bus_clint_arvalid;
+    wire bus_clint_arready;
+    wire [3:0] bus_clint_arid;
+    wire [7:0] bus_clint_arlen;
+    wire [1:0] bus_clint_arburst;
+    wire [2:0] bus_clint_arsize;
+    wire [31:0] bus_clint_rdata;
+    wire [1:0] bus_clint_rresp;
+    wire bus_clint_rvalid;
+    wire bus_clint_rready;
+    wire [3:0] bus_clint_rid;
+    wire bus_clint_rlast;
+    wire [31:0] bus_clint_awaddr;
+    wire bus_clint_awvalid;
+    wire bus_clint_awready;
+    wire [2:0] bus_clint_awsize;
+    wire [3:0] bus_clint_awid;
+    wire [7:0] bus_clint_awlen;
+    wire [1:0] bus_clint_awburst;
+    wire [31:0] bus_clint_wdata;
+    wire [3:0] bus_clint_wstrb;
+    wire bus_clint_wvalid;
+    wire bus_clint_wready;
+    wire bus_clint_wlast;
+    wire [1:0] bus_clint_bresp;
+    wire bus_clint_bvalid;
+    wire bus_clint_bready;
+    wire [3:0] bus_clint_bid;
+    wire [31:0] bus_icache_araddr;
+    wire bus_icache_arvalid;
+    wire bus_icache_arready;
+    wire [3:0] bus_icache_arid;
+    wire [7:0] bus_icache_arlen;
+    wire [1:0] bus_icache_arburst;
+    wire [2:0] bus_icache_arsize;
+    wire [31:0] bus_icache_rdata;
+    wire [1:0] bus_icache_rresp;
+    wire bus_icache_rvalid;
+    wire bus_icache_rready;
+    wire [3:0] bus_icache_rid;
+    wire bus_icache_rlast;
+    wire [31:0] bus_icache_awaddr;
+    wire bus_icache_awvalid;
+    wire bus_icache_awready;
+    wire [2:0] bus_icache_awsize;
+    wire [3:0] bus_icache_awid;
+    wire [7:0] bus_icache_awlen;
+    wire [1:0] bus_icache_awburst;
+    wire [31:0] bus_icache_wdata;
+    wire [3:0] bus_icache_wstrb;
+    wire bus_icache_wvalid;
+    wire bus_icache_wready;
+    wire bus_icache_wlast;
+    wire [1:0] bus_icache_bresp;
+    wire bus_icache_bvalid;
+    wire bus_icache_bready;
+    wire [3:0] bus_icache_bid;
 
-    assign io_master_awvalid = bus_master.awvalid;
-    assign io_master_awid    = bus_master.awid;
-    assign io_master_awaddr  = bus_master.awaddr;
-    assign io_master_awlen   = bus_master.awlen;
-    assign io_master_awsize  = bus_master.awsize;
-    assign io_master_awburst = bus_master.awburst;
+    assign io_master_awvalid = bus_master_awvalid;
+    assign io_master_awid    = bus_master_awid;
+    assign io_master_awaddr  = bus_master_awaddr;
+    assign io_master_awlen   = bus_master_awlen;
+    assign io_master_awsize  = bus_master_awsize;
+    assign io_master_awburst = bus_master_awburst;
 
-    assign bus_master.awready = io_master_awready;
-    assign io_master_wvalid = bus_master.wvalid;
-    assign io_master_wdata  = bus_master.wdata;
-    assign io_master_wstrb  = bus_master.wstrb;
-    assign io_master_wlast  = bus_master.wlast;
-
-
-    assign bus_master.wready = io_master_wready;
-    assign bus_master.bvalid = io_master_bvalid;
-    assign bus_master.bid    = io_master_bid;
-    assign bus_master.bresp  = io_master_bresp;
+    assign bus_master_awready = io_master_awready;
+    assign io_master_wvalid = bus_master_wvalid;
+    assign io_master_wdata  = bus_master_wdata;
+    assign io_master_wstrb  = bus_master_wstrb;
+    assign io_master_wlast  = bus_master_wlast;
 
 
-    assign io_master_bready = bus_master.bready;
-    assign io_master_arvalid = bus_master.arvalid;
-    assign io_master_arid    = bus_master.arid;
-    assign io_master_araddr  = bus_master.araddr;
-    assign io_master_arlen   = bus_master.arlen;
-    assign io_master_arsize  = bus_master.arsize;
-    assign io_master_arburst = bus_master.arburst;
+    assign bus_master_wready = io_master_wready;
+    assign bus_master_bvalid = io_master_bvalid;
+    assign bus_master_bid    = io_master_bid;
+    assign bus_master_bresp  = io_master_bresp;
 
-    assign bus_master.arready = io_master_arready;
-    assign bus_master.rvalid = io_master_rvalid;
-    assign bus_master.rid    = io_master_rid;
-    assign bus_master.rdata  = io_master_rdata;
-    assign bus_master.rresp  = io_master_rresp;
-    assign bus_master.rlast  = io_master_rlast;
-    assign io_master_rready = bus_master.rready;
+
+    assign io_master_bready = bus_master_bready;
+    assign io_master_arvalid = bus_master_arvalid;
+    assign io_master_arid    = bus_master_arid;
+    assign io_master_araddr  = bus_master_araddr;
+    assign io_master_arlen   = bus_master_arlen;
+    assign io_master_arsize  = bus_master_arsize;
+    assign io_master_arburst = bus_master_arburst;
+
+    assign bus_master_arready = io_master_arready;
+    assign bus_master_rvalid = io_master_rvalid;
+    assign bus_master_rid    = io_master_rid;
+    assign bus_master_rdata  = io_master_rdata;
+    assign bus_master_rresp  = io_master_rresp;
+    assign bus_master_rlast  = io_master_rlast;
+    assign io_master_rready = bus_master_rready;
 
 
 
 ysyx_26040135_AXI4_Xbar u_xbar (
     .clock   (clock),
     .reset   (reset),
-    .ifu_s   (bus_icache.slave),
-    .lsu_s   (bus_lsu.slave),
-    .m_m     (bus_master.master),
-    .clint_m (bus_clint.master)
+            .ifu_s_araddr(bus_icache_araddr),
+        .ifu_s_arvalid(bus_icache_arvalid),
+        .ifu_s_arready(bus_icache_arready),
+        .ifu_s_arid(bus_icache_arid),
+        .ifu_s_arlen(bus_icache_arlen),
+        .ifu_s_arburst(bus_icache_arburst),
+        .ifu_s_arsize(bus_icache_arsize),
+        .ifu_s_rdata(bus_icache_rdata),
+        .ifu_s_rresp(bus_icache_rresp),
+        .ifu_s_rvalid(bus_icache_rvalid),
+        .ifu_s_rready(bus_icache_rready),
+        .ifu_s_rid(bus_icache_rid),
+        .ifu_s_rlast(bus_icache_rlast),
+        .ifu_s_awaddr(bus_icache_awaddr),
+        .ifu_s_awvalid(bus_icache_awvalid),
+        .ifu_s_awready(bus_icache_awready),
+        .ifu_s_awsize(bus_icache_awsize),
+        .ifu_s_awid(bus_icache_awid),
+        .ifu_s_awlen(bus_icache_awlen),
+        .ifu_s_awburst(bus_icache_awburst),
+        .ifu_s_wdata(bus_icache_wdata),
+        .ifu_s_wstrb(bus_icache_wstrb),
+        .ifu_s_wvalid(bus_icache_wvalid),
+        .ifu_s_wready(bus_icache_wready),
+        .ifu_s_wlast(bus_icache_wlast),
+        .ifu_s_bresp(bus_icache_bresp),
+        .ifu_s_bvalid(bus_icache_bvalid),
+        .ifu_s_bready(bus_icache_bready),
+        .ifu_s_bid(bus_icache_bid),
+            .lsu_s_araddr(bus_lsu_araddr),
+        .lsu_s_arvalid(bus_lsu_arvalid),
+        .lsu_s_arready(bus_lsu_arready),
+        .lsu_s_arid(bus_lsu_arid),
+        .lsu_s_arlen(bus_lsu_arlen),
+        .lsu_s_arburst(bus_lsu_arburst),
+        .lsu_s_arsize(bus_lsu_arsize),
+        .lsu_s_rdata(bus_lsu_rdata),
+        .lsu_s_rresp(bus_lsu_rresp),
+        .lsu_s_rvalid(bus_lsu_rvalid),
+        .lsu_s_rready(bus_lsu_rready),
+        .lsu_s_rid(bus_lsu_rid),
+        .lsu_s_rlast(bus_lsu_rlast),
+        .lsu_s_awaddr(bus_lsu_awaddr),
+        .lsu_s_awvalid(bus_lsu_awvalid),
+        .lsu_s_awready(bus_lsu_awready),
+        .lsu_s_awsize(bus_lsu_awsize),
+        .lsu_s_awid(bus_lsu_awid),
+        .lsu_s_awlen(bus_lsu_awlen),
+        .lsu_s_awburst(bus_lsu_awburst),
+        .lsu_s_wdata(bus_lsu_wdata),
+        .lsu_s_wstrb(bus_lsu_wstrb),
+        .lsu_s_wvalid(bus_lsu_wvalid),
+        .lsu_s_wready(bus_lsu_wready),
+        .lsu_s_wlast(bus_lsu_wlast),
+        .lsu_s_bresp(bus_lsu_bresp),
+        .lsu_s_bvalid(bus_lsu_bvalid),
+        .lsu_s_bready(bus_lsu_bready),
+        .lsu_s_bid(bus_lsu_bid),
+            .m_m_araddr(bus_master_araddr),
+        .m_m_arvalid(bus_master_arvalid),
+        .m_m_arready(bus_master_arready),
+        .m_m_arid(bus_master_arid),
+        .m_m_arlen(bus_master_arlen),
+        .m_m_arburst(bus_master_arburst),
+        .m_m_arsize(bus_master_arsize),
+        .m_m_rdata(bus_master_rdata),
+        .m_m_rresp(bus_master_rresp),
+        .m_m_rvalid(bus_master_rvalid),
+        .m_m_rready(bus_master_rready),
+        .m_m_rid(bus_master_rid),
+        .m_m_rlast(bus_master_rlast),
+        .m_m_awaddr(bus_master_awaddr),
+        .m_m_awvalid(bus_master_awvalid),
+        .m_m_awready(bus_master_awready),
+        .m_m_awsize(bus_master_awsize),
+        .m_m_awid(bus_master_awid),
+        .m_m_awlen(bus_master_awlen),
+        .m_m_awburst(bus_master_awburst),
+        .m_m_wdata(bus_master_wdata),
+        .m_m_wstrb(bus_master_wstrb),
+        .m_m_wvalid(bus_master_wvalid),
+        .m_m_wready(bus_master_wready),
+        .m_m_wlast(bus_master_wlast),
+        .m_m_bresp(bus_master_bresp),
+        .m_m_bvalid(bus_master_bvalid),
+        .m_m_bready(bus_master_bready),
+        .m_m_bid(bus_master_bid),
+            .clint_m_araddr(bus_clint_araddr),
+        .clint_m_arvalid(bus_clint_arvalid),
+        .clint_m_arready(bus_clint_arready),
+        .clint_m_arid(bus_clint_arid),
+        .clint_m_arlen(bus_clint_arlen),
+        .clint_m_arburst(bus_clint_arburst),
+        .clint_m_arsize(bus_clint_arsize),
+        .clint_m_rdata(bus_clint_rdata),
+        .clint_m_rresp(bus_clint_rresp),
+        .clint_m_rvalid(bus_clint_rvalid),
+        .clint_m_rready(bus_clint_rready),
+        .clint_m_rid(bus_clint_rid),
+        .clint_m_rlast(bus_clint_rlast),
+        .clint_m_awaddr(bus_clint_awaddr),
+        .clint_m_awvalid(bus_clint_awvalid),
+        .clint_m_awready(bus_clint_awready),
+        .clint_m_awsize(bus_clint_awsize),
+        .clint_m_awid(bus_clint_awid),
+        .clint_m_awlen(bus_clint_awlen),
+        .clint_m_awburst(bus_clint_awburst),
+        .clint_m_wdata(bus_clint_wdata),
+        .clint_m_wstrb(bus_clint_wstrb),
+        .clint_m_wvalid(bus_clint_wvalid),
+        .clint_m_wready(bus_clint_wready),
+        .clint_m_wlast(bus_clint_wlast),
+        .clint_m_bresp(bus_clint_bresp),
+        .clint_m_bvalid(bus_clint_bvalid),
+        .clint_m_bready(bus_clint_bready),
+        .clint_m_bid(bus_clint_bid)
 );
 
 
 ysyx_26040135_AXI_CLINT u_clint (
-    .bus   (bus_clint.slave),
+            .bus_araddr(bus_clint_araddr),
+        .bus_arvalid(bus_clint_arvalid),
+        .bus_arready(bus_clint_arready),
+        .bus_arid(bus_clint_arid),
+        .bus_arlen(bus_clint_arlen),
+        .bus_arburst(bus_clint_arburst),
+        .bus_arsize(bus_clint_arsize),
+        .bus_rdata(bus_clint_rdata),
+        .bus_rresp(bus_clint_rresp),
+        .bus_rvalid(bus_clint_rvalid),
+        .bus_rready(bus_clint_rready),
+        .bus_rid(bus_clint_rid),
+        .bus_rlast(bus_clint_rlast),
+        .bus_awaddr(bus_clint_awaddr),
+        .bus_awvalid(bus_clint_awvalid),
+        .bus_awready(bus_clint_awready),
+        .bus_awsize(bus_clint_awsize),
+        .bus_awid(bus_clint_awid),
+        .bus_awlen(bus_clint_awlen),
+        .bus_awburst(bus_clint_awburst),
+        .bus_wdata(bus_clint_wdata),
+        .bus_wstrb(bus_clint_wstrb),
+        .bus_wvalid(bus_clint_wvalid),
+        .bus_wready(bus_clint_wready),
+        .bus_wlast(bus_clint_wlast),
+        .bus_bresp(bus_clint_bresp),
+        .bus_bvalid(bus_clint_bvalid),
+        .bus_bready(bus_clint_bready),
+        .bus_bid(bus_clint_bid),
     .clock (clock),
     .reset (reset)
 );

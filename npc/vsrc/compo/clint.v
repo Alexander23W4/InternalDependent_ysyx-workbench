@@ -1,6 +1,34 @@
 
 module ysyx_26040135_AXI_CLINT (
-    ysyx_26040135_AXI4.slave bus,
+    input  logic [31:0] bus_araddr,
+    input  logic bus_arvalid,
+    output logic bus_arready,
+    input  logic [3:0] bus_arid,
+    input  logic [7:0] bus_arlen,
+    input  logic [1:0] bus_arburst,
+    input  logic [2:0] bus_arsize,
+    output logic [31:0] bus_rdata,
+    output logic [1:0] bus_rresp,
+    output logic bus_rvalid,
+    input  logic bus_rready,
+    output logic [3:0] bus_rid,
+    output logic bus_rlast,
+    input  logic [31:0] bus_awaddr,
+    input  logic bus_awvalid,
+    output logic bus_awready,
+    input  logic [2:0] bus_awsize,
+    input  logic [3:0] bus_awid,
+    input  logic [7:0] bus_awlen,
+    input  logic [1:0] bus_awburst,
+    input  logic [31:0] bus_wdata,
+    input  logic [3:0] bus_wstrb,
+    input  logic bus_wvalid,
+    output logic bus_wready,
+    input  logic bus_wlast,
+    output logic [1:0] bus_bresp,
+    output logic bus_bvalid,
+    input  logic bus_bready,
+    output logic [3:0] bus_bid,
 
     input clock, 
     input reset
@@ -35,8 +63,8 @@ module ysyx_26040135_AXI_CLINT (
         else begin
             state <= next;
 
-            if(bus.arvalid && bus.arready) begin
-                araddr_save <= bus.araddr;
+            if(bus_arvalid && bus_arready) begin
+                araddr_save <= bus_araddr;
             end
 
         end
@@ -44,45 +72,45 @@ module ysyx_26040135_AXI_CLINT (
 
 
     always_comb begin
-        bus.arready = 1'b0;
+        bus_arready = 1'b0;
 
-        bus.rvalid  = 1'b0;
-        bus.rdata   = 32'b0;
-        bus.rresp   = 2'b00;
-        bus.rlast   = 1'b0;     
-        bus.rid     = 4'b0;
+        bus_rvalid  = 1'b0;
+        bus_rdata   = 32'b0;
+        bus_rresp   = 2'b00;
+        bus_rlast   = 1'b0;     
+        bus_rid     = 4'b0;
 
-        bus.awready = 1'b0;
-        bus.wready  = 1'b0;
-        bus.bvalid  = 1'b0;
-        bus.bid     = 4'b0;
-        bus.bresp   = 2'b00;
+        bus_awready = 1'b0;
+        bus_wready  = 1'b0;
+        bus_bvalid  = 1'b0;
+        bus_bid     = 4'b0;
+        bus_bresp   = 2'b00;
 
         next = state;
 
         case(state)
             IDLE: begin
-                if(bus.arvalid) begin
-                    bus.arready = 1'b1;
+                if(bus_arvalid) begin
+                    bus_arready = 1'b1;
                     next = R;
                 end
             end
 
             R: begin
-                bus.rvalid = 1'b1;
-                bus.rlast  = 1'b1;   
+                bus_rvalid = 1'b1;
+                bus_rlast  = 1'b1;   
 
                 if(araddr_save == MTIME_ADDR) begin
-                    bus.rdata = mtime[31:0];
+                    bus_rdata = mtime[31:0];
                 end
                 else if(araddr_save == MTIMEH_ADDR) begin
-                    bus.rdata = mtime[63:32];
+                    bus_rdata = mtime[63:32];
                 end
                 else begin
-                    bus.rresp = 2'b10;
+                    bus_rresp = 2'b10;
                 end
 
-                if(bus.rready) begin
+                if(bus_rready) begin
                     next = IDLE;
                 end
             end

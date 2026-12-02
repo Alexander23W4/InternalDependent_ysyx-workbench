@@ -3,5 +3,7 @@ Makefile脚本, 自动cat vsrc_dut 到 _syn_rtl-> top
 
 把vsrc的Interface展开
 
-把vsrc的整合成二元 可仿真  可综合
+把vsrc的整合成二元 可仿真  可综合   用宏(性能计数器和dpic等)
+
+然后把 C_npc 拿过来跑仿真, debug工具(difftest 波形) 和 综合
 

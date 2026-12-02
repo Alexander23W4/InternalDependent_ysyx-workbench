@@ -42,11 +42,13 @@ module ysyx_26040135_EXU (
     input [4:0] rd_wb,
 
 
+`ifdef SIM
     output reg [31:0] _mstatus, _mtvec, _mepc, _mcause,
     output reg [31:0] _mcycle, _mcycleh, _mvendorid, _marchid,
     output reg [31:0] _pc,
     output reg [31:0] _instr,
     output reg _new_instr,
+`endif
 
     input in_valid,
     output reg in_ready,
@@ -69,7 +71,9 @@ module ysyx_26040135_EXU (
     output reg flush,   //
     output reg [31:0] pc_flush,  //
 
+`ifdef SIM
     output reg ebreak_end,
+`endif
 
     // 
     output reg ren,   // 使能读
@@ -83,12 +87,13 @@ module ysyx_26040135_EXU (
     // fence_i
     output reg icache_flush
 );
-
+`ifdef SIM
     reg  _possible_branch_instr;
     reg  _compulsory_branch;
     reg  _optimisible_branch;
 
     reg _raw_block;
+`endif 
 
     // RAW
     reg [31:0] rd_list;
@@ -102,7 +107,9 @@ module ysyx_26040135_EXU (
 
     reg [31:0] pc_save;
     reg [31:0] imm_save;
+`ifdef SIM
     reg [31:0] instr_save;
+`endif
 
     reg add_save, addi_save, sub_save, lui_save, auipc_save;
     reg and_inst_save, or_inst_save, xor_inst_save, andi_save, ori_save, xori_save;
@@ -171,7 +178,9 @@ module ysyx_26040135_EXU (
 
                 in_ready <= 1'b0;
                 pc_save    <= pc;
+`ifdef SIM
                 instr_save <= instr;
+`endif
                 imm_save   <= imm;
 
                 rd_save    <= rd;
@@ -315,26 +324,30 @@ module ysyx_26040135_EXU (
     always @(*) begin
         next = state;
 
-        ebreak_end = 1'b0;
         flush = 1'b0;
-        _new_instr = 1'b0;
         ren = 1'b0;
-
-        _possible_branch_instr = 1'b0;
-        _optimisible_branch = 1'b0;
-        _compulsory_branch = 1'b0;
-        _raw_block = 1'b0;
 
         bt_valid = 1'b0;
         b_pc = 32'b0;
         b_target = 32'b0;
 
         icache_flush = 1'b0;
+
+`ifdef SIM
+        ebreak_end = 1'b0;
+        _new_instr = 1'b0;
+        _possible_branch_instr = 1'b0;
+        _optimisible_branch = 1'b0;
+        _compulsory_branch = 1'b0;
+        _raw_block = 1'b0;
+`endif
         
         case (state)
             IDLE: begin
                 if(in_valid && in_ready) begin
+`ifdef SIM
                     _new_instr = 1'b1;
+`endif
                     next = BLOCK;
                 end
             end
@@ -347,9 +360,11 @@ module ysyx_26040135_EXU (
 
             EX: begin   
                 next = BRANCH;
+`ifdef SIM
                 if(ebreak_save) begin
                     ebreak_end = 1'b1;
                 end
+`endif
             end
 
             BRANCH: begin
@@ -370,10 +385,12 @@ module ysyx_26040135_EXU (
             ren = 1'b1;
         end
 
+`ifdef SIM
         if(state == EX) begin
             if(jal_save | jalr_save | ecall_save | mret_save | b_type) begin
                 _possible_branch_instr = 1'b1;
             end
+            
             if(jal_save | jalr_save | ecall_save | mret_save) begin
                 _compulsory_branch = 1'b1;
             end
@@ -387,6 +404,7 @@ module ysyx_26040135_EXU (
                 _raw_block = 1'b1;
             end
         end
+`endif
     end 
 
     // ------------------------ 控制RAW阻塞的相关信号  
@@ -465,6 +483,7 @@ module ysyx_26040135_EXU (
         lsu_wdata = rdata2;
         lsu_addr = add_rst_w_save;
 
+`ifdef SIM
         _mstatus = mstatus;
         _mtvec = mtvec;
         _mepc = mepc;
@@ -475,6 +494,7 @@ module ysyx_26040135_EXU (
         _marchid = marchid;
         _pc = pc_save;
         _instr = instr_save;
+`endif
 
 
 

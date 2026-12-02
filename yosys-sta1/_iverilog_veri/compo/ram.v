@@ -1,11 +1,5 @@
 `timescale 1ns/1ns
-// ---------------------------------------------------------------------------
-// ysyx_26040135_AXI_RAM : 仿真用行为级存储器(AXI4 从设备, 字节编址)
-//   - $readmemh 装载 objcopy -O verilog 的镜像(--adjust-vma 到 0)
-//   - 读: AR 握手后单拍/突发返回(INCR)
-//   - 写: AW 与 W 独立接收(awready/wready 为"空闲即 ready"), 两者都到齐后写内存并回 B
-//   - 仿真专用: 0x1000_0000 当串口输出, 0x1000_0005 返回 0x20(THR empty)
-// ---------------------------------------------------------------------------
+
 module ysyx_26040135_AXI_RAM #(
     parameter ADDR_WIDTH = 20,
     parameter MEM_INIT   = 1,

@@ -2,7 +2,7 @@
 PROJ_PATH = $(shell pwd)
 SHELL := /bin/bash
 
-IVERILOG_SYN=2
+IVERILOG_SYN=1
 SYN_GEN_VECTOR_SIGNAL=0
 
 ifeq ($(IVERILOG_SYN),0)

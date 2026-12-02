@@ -569,14 +569,6 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 -------------------------------------------------------------------------------------------------------------*/
 
 // ⭐: BUS 总线相关
-
-    wire [31:0] bus_icache_araddr, bus_icache_rdata;
-    wire        bus_icache_arvalid, bus_icache_arready, bus_icache_rvalid, bus_icache_rready, bus_icache_rlast;
-    wire [3:0]  bus_icache_arid, bus_icache_rid;
-    wire [7:0]  bus_icache_arlen;
-    wire [2:0]  bus_icache_arsize;
-    wire [1:0]  bus_icache_arburst, bus_icache_rresp;
-
     wire [31:0] bus_lsu_araddr, bus_lsu_awaddr, bus_lsu_wdata, bus_lsu_rdata;
     wire        bus_lsu_arvalid, bus_lsu_arready, bus_lsu_rvalid, bus_lsu_rready, bus_lsu_rlast;
     wire        bus_lsu_awvalid, bus_lsu_awready, bus_lsu_wvalid, bus_lsu_wready, bus_lsu_wlast, bus_lsu_bvalid, bus_lsu_bready;
@@ -598,6 +590,13 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
     wire [7:0]  bus_clint_arlen;
     wire [2:0]  bus_clint_arsize;
     wire [1:0]  bus_clint_arburst, bus_clint_rresp;
+
+    wire [31:0] bus_icache_araddr, bus_icache_rdata;
+    wire        bus_icache_arvalid, bus_icache_arready, bus_icache_rvalid, bus_icache_rready, bus_icache_rlast;
+    wire [3:0]  bus_icache_arid, bus_icache_rid;
+    wire [7:0]  bus_icache_arlen;
+    wire [2:0]  bus_icache_arsize;
+    wire [1:0]  bus_icache_arburst, bus_icache_rresp;
 
     assign io_master_awvalid = bus_master_awvalid;
     assign io_master_awid    = bus_master_awid;

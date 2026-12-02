@@ -200,6 +200,8 @@ perf: clean_obj
 endif
 
 
+SYN_DST ?= ../yosys-sta1/example3
+
 SYN_SRCS = vsrc/ysyx_26040135.v \
            vsrc/pipeline/_IFU.v \
            vsrc/pipeline/_IDU.v \
@@ -219,6 +221,9 @@ ssyn:
 	    cat $$f >> _syn_rtl/ysyx_26040135.v; \
 	    echo "" >> _syn_rtl/ysyx_26040135.v; \
 	done
+	@sed -i '/include "vsrc\/dpi-f.sv"/d' _syn_rtl/ysyx_26040135.v   
+	@cp _syn_rtl/ysyx_26040135.v $(SYN_DST)/ysyx_26040135.v
+
 
 .PHONY: all binary trace perf fast clean run top clean_obj
 

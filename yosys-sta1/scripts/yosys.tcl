@@ -31,6 +31,16 @@ if {[info exists env(CLK_FREQ_MHZ)]} {
   puts "Warning: Environment CLK_FREQ_MHZ is not defined. Use $CLK_FREQ_MHZ MHz by default."
 }
 set CLK_PERIOD_NS           [expr 1000.0 / $CLK_FREQ_MHZ]
+
+# ==== SIM 宏(逻辑与 npc/Makefile 一致) ====
+# SIM=1 -> read_verilog -D SIM (引入 dpi-f.sv 等仿真专用代码)
+# SIM=0 -> 不定义 SIM (综合时去掉 DPI/调试信号, 目标 RTL 与 example 一致)
+set SIM_MACRO 0
+if {[info exists ::env(SIM)]} {
+  set SIM_MACRO [expr {$::env(SIM) != 0}]
+}
+puts "Info: SIM macro = $SIM_MACRO (env SIM = [expr {[info exists ::env(SIM)] ? $::env(SIM) : {unset}}])"
+
 set CLK_PERIOD_PS           [expr 1000.0 * $CLK_PERIOD_NS]
 
 set LIBS [concat {*}[lmap lib $LIB_FILES {concat "-liberty" $lib}]]
@@ -177,7 +187,11 @@ yosys -import
 
 # read verilog files
 foreach file $VERILOG_FILES {
-  read_verilog -sv $file
+  if {$SIM_MACRO} {
+    read_verilog -sv -D SIM $file
+  } else {
+    read_verilog -sv $file
+  }
 }
 
 # generic synthesis (coarse)

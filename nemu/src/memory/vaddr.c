@@ -15,7 +15,7 @@
 // Interface for visual mem addr, base on physical mem addr
 #include <isa.h>
 #include <memory/paddr.h>
-#include "/home/wang/InternalDependent_ysyx-workbench/nemu/src/cpu/trace/mtrace.h"
+#include "../cpu/trace/mtrace.h"
 
 word_t vaddr_ifetch(vaddr_t addr, int len) {   // fetch
   return paddr_read(addr, len);

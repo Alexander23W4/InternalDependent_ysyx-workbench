@@ -2,3 +2,5 @@
 /build
 /input
 /mismatch
+include/config/auto.conf
+include/config/auto.conf.cmd

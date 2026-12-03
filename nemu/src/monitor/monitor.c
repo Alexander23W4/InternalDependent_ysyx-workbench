@@ -15,8 +15,8 @@
 
 #include <isa.h>
 #include <memory/paddr.h>
-#include "/home/wang/InternalDependent_ysyx-workbench/nemu/src/cpu/trace/ftrace.h"
-#include "/home/wang/InternalDependent_ysyx-workbench/nemu/src/cpu/trace/pftrace.h"
+#include "../cpu/trace/ftrace.h"
+#include "../cpu/trace/pftrace.h"
 
 void init_rand();
 void init_log(const char *log_file);

@@ -1,7 +1,7 @@
 #include <cpu/cpu.h>
 #include <cpu/decode.h>
 #define MAX_FUNCS 256
-#define PARSED_ELF_FILE "/home/wang/InternalDependent_ysyx-workbench/nemu/elf.txt"
+#define PARSED_ELF_FILE "elf.txt"
 
 typedef struct {
     uint32_t value;

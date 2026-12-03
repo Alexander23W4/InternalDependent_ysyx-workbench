@@ -26,7 +26,7 @@
 #include <regex.h>
 #include <stdbool.h>
 #include <stddef.h>
-// #include "/home/wang/My_ysyx-workbench/nemu/src/monitor/sdb/expr.h"
+// #include "nemu/src/monitor/sdb/expr.h"
 #define BUFFER_MAX 65536
 
 static char buf[BUFFER_MAX] = {};            // store generated random expression

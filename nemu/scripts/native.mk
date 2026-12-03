@@ -34,9 +34,9 @@ override ARGS += -be	   			 # run options
 # Command to execute NEMU     BINARY: [nemu].bin    IMG: [guest&am].bin
 
 # 这是AM传给 nemu的 make指令的一个example: 
-# make -C /home/wang/InternalDependent_ysyx-workbench/nemu ISA=riscv32 run 
-# ARGS="-l /home/wang/InternalDependent_ysyx-workbench/am-kernels/tests/cpu-tests/build/nemu-log.txt" 
-# IMG=/home/wang/InternalDependent_ysyx-workbench/am-kernels/tests/cpu-tests/build/add-longlong-riscv32-nemu.bin  
+# make -C . ISA=riscv32 run 
+# ARGS="-l ../am-kernels/tests/cpu-tests/build/nemu-log.txt" 
+# IMG=../am-kernels/tests/cpu-tests/build/add-longlong-riscv32-nemu.bin  
 IMG ?=
 NEMU_EXEC := $(BINARY) $(ARGS) $(IMG)
 

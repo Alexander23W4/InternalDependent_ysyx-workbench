@@ -17,12 +17,12 @@
 #include <cpu/decode.h>
 #include <cpu/difftest.h>
 #include <locale.h>
-#include "/home/wang/InternalDependent_ysyx-workbench/nemu/src/monitor/sdb/watchpoint.h"
-#include "/home/wang/InternalDependent_ysyx-workbench/nemu/src/monitor/sdb/expr.h"
-#include "/home/wang/InternalDependent_ysyx-workbench/nemu/include/memory/paddr.h"
-#include "/home/wang/InternalDependent_ysyx-workbench/nemu/src/cpu/trace/iringbuf.h"
-#include "/home/wang/InternalDependent_ysyx-workbench/nemu/src/cpu/trace/ftrace.h"
-#include "/home/wang/InternalDependent_ysyx-workbench/nemu/src/cpu/trace/mtrace.h"
+#include "../monitor/sdb/watchpoint.h"
+#include "../monitor/sdb/expr.h"
+#include <memory/paddr.h>
+#include "trace/iringbuf.h"
+#include "trace/ftrace.h"
+#include "trace/mtrace.h"
 #include "../../src/cpu/trace/pftrace.h"
 
 /* The assembly code of instructions executed is only output to the screen

@@ -1,4 +1,4 @@
-#include "/home/wang/InternalDependent_ysyx-workbench/nemu/src/cpu/trace/mtrace.h"
+#include "mtrace.h"
 
 uint32_t mem_addr;
 int32_t content;

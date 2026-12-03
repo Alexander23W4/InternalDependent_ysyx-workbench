@@ -1,6 +1,6 @@
 # include "pftrace.h"
 
-// arg4: /home/wang/InternalDependent_ysyx-workbench/am-kernels/tests/cpu-tests/build/add-longlong-riscv32-nemu.bin
+// arg4: am-kernels/tests/cpu-tests/build/add-longlong-riscv32-nemu.bin
 
 // trace其实向我们展示了程序运行过程中的细节事件, 如果我们对这些事件进行统计意义上的分析, 我们就可以知道哪些事件才是频繁发生的, 
 // 而优化这些频繁发生的事件, 才能从统计意义上提升程序和系统的性能, 这才是性能优化的科学方法.

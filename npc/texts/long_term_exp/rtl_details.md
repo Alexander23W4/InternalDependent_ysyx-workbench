@@ -71,3 +71,5 @@ assign flag = (cnt == 4'd2) && (mode == 2'b01);
 # 能不reset的reg可以不reset
 一般来说, 就是控制reg需要reset, 数据reg不需要
 
+# 注意这种写法case(1'b1)... 这样综合出来就优先级mux, 相当于if琏, 正常的case(sig)是常规mux
+慎用case(1'b1), 如果不是intentionally需要一个优先级mux的逻辑, 就不要这样写rtl

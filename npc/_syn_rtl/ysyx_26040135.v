@@ -2392,14 +2392,14 @@ endmodule
 /* ==================== vsrc/compo/icache.v ==================== */
 module ysyx_26040135_AXI_ICACHE (
 
-    input  clock,
-    input  reset,
+    input clock,
+    input reset,
 
     input  fetch_valid,
-    output logic        instr_valid,
+    output logic instr_valid,
     output logic [31:0] instr,
     output logic [1:0]  fetch_error,
-    input  [31:0]       fetch_addr,
+    input  [31:0] fetch_addr,
 
     output logic [31:0] mbus_araddr,
     output logic [3:0]  mbus_arid,
@@ -2419,8 +2419,8 @@ module ysyx_26040135_AXI_ICACHE (
     input  icache_flush
 );
 
-    `define ysyx_26040135_ICACHE_LINE_BYTES 16
-    `define ysyx_26040135_ICACHE_LINE_AMT   8
+    `define ysyx_26040135_ICACHE_LINE_BYTES 16      // 对应 OFFSET
+    `define ysyx_26040135_ICACHE_LINE_AMT   8       // 对应 INDEX
 
     parameter ICACHE_LINE_BYTES = `ysyx_26040135_ICACHE_LINE_BYTES;
     parameter ICACHE_LINE_AMT   = `ysyx_26040135_ICACHE_LINE_AMT;
@@ -2430,28 +2430,27 @@ module ysyx_26040135_AXI_ICACHE (
     localparam TAG_LEN         = 32 - INDEX_LEN - OFFSET_LEN;
 
     localparam CACHE_LINE_BITS = ICACHE_LINE_BYTES * 8;
-    localparam LINE_WORDS      = ICACHE_LINE_BYTES / 4;
-    localparam BEAT_LEN        = (LINE_WORDS > 1) ? $clog2(LINE_WORDS) : 1;
-    localparam [7:0] ARLEN     = 8'(LINE_WORDS - 1);
+    localparam LINE_WORDS      = ICACHE_LINE_BYTES / 4;        // 突发拍数
+    localparam BEAT_LEN        = (LINE_WORDS > 1) ? $clog2(LINE_WORDS) : 1;   // beat计数信号需要多长
+    localparam [7:0] ARLEN     = 8'(LINE_WORDS - 1);    // arlen设置成 n-1
+
 
     logic [CACHE_LINE_BITS-1:0] icache [0:ICACHE_LINE_AMT-1];
-    logic [TAG_LEN-1:0]         tag    [0:ICACHE_LINE_AMT-1];
+    logic [TAG_LEN-1:0]         tag    [0:ICACHE_LINE_AMT-1];    // 不同tag相同index都可以占据同一个set
     logic                       valid  [0:ICACHE_LINE_AMT-1];
 
     logic [1:0]            rresp_save;
     logic [BEAT_LEN-1:0]   beat;
 
-    logic [TAG_LEN-1:0]    current_tag;
-    logic [INDEX_LEN-1:0]  current_index;
+    logic [TAG_LEN-1:0]    current_tag;       // 每个set要存下来一个tag来说明现在是哪个tag的这个index占据此set
+    logic [INDEX_LEN-1:0]  current_index;     // index是用来判断 选取/存储到 哪个set的
     logic [31:0]           current_word;
 
     assign current_tag   = fetch_addr[31:INDEX_LEN+OFFSET_LEN];
     assign current_index = fetch_addr[INDEX_LEN+OFFSET_LEN-1:OFFSET_LEN];
     assign current_word  = 32'(fetch_addr[OFFSET_LEN-1:0]) >> 2;
 
-    wire [31:0] line_addr = {
-        fetch_addr[31:OFFSET_LEN], {OFFSET_LEN{1'b0}}
-    };
+    wire [31:0] line_addr = {fetch_addr[31:OFFSET_LEN], {OFFSET_LEN{1'b0}}};   // 突发的读的起始地址 offset对齐
 
     // 数组读取使用连续赋值，组合块只读取选出的结果。
     wire [TAG_LEN-1:0] lookup_tag;
@@ -2513,50 +2512,57 @@ module ysyx_26040135_AXI_ICACHE (
     end
 
     always @(*) begin
+        next = state;
+
+        mbus_arvalid = 1'b0;
         mbus_araddr  = line_addr;
         mbus_arid    = 4'b0000;
         mbus_arlen   = ARLEN;
         mbus_arsize  = 3'b010;  // 每拍 4 字节
         mbus_arburst = 2'b01;   // INCR
+        mbus_rready  = 1'b0;
 
-        mbus_arvalid = (state === MISS_AR);
-        mbus_rready  = (state === MISS_R) && (mbus_rvalid === 1'b1);
+        instr_valid = 1'b0;
+        fetch_error = 2'b00;
+        instr = 32'b0;
 
-        if ((state === IDLE) && (fetch_valid === 1'b1)) begin
-            if (fetch_addr[1:0] != 2'b00) begin
-                next = IDLE;
-                {instr_valid, fetch_error, instr} = {1'b1, 2'b01, 32'b0};
-            end else if (rresp_save != 2'b00) begin
-                next = IDLE;
-                {instr_valid, fetch_error, instr} = {1'b1, 2'b10, 32'b0};
-            end else if (current_tag == lookup_tag && lookup_valid == 1'b1) begin
-                next = IDLE;
-                {instr_valid, fetch_error, instr} = {1'b1, 2'b00, lookup_instr};
-            end else begin
-                next = MISS_AR;
-                {instr_valid, fetch_error, instr} = 35'b0;
+        case (state)
+            IDLE: begin
+                if(fetch_valid) begin
+                    if(fetch_addr[1:0] != 2'b00) begin
+                        instr_valid = 1'b1;
+                        fetch_error = 2'b01;
+                    end
+                    else if(rresp_save != 2'b00) begin
+                        instr_valid = 1'b1;
+                        fetch_error = 2'b10;
+                    end
+                    else if(current_tag == lookup_tag && lookup_valid == 1'b1) begin    // cache hit
+                        instr_valid = 1'b1;
+                        instr = lookup_instr; 
+                    end else begin
+                        next = MISS_AR;     // cache miss
+                    end
+                end
             end
-        end else begin
-            {instr_valid, fetch_error, instr} = 35'b0;
-
-            case (state)
-                MISS_AR: begin
-                    if (mbus_arready)
-                        next = MISS_R;
-                    else
-                        next = state;
+            MISS_AR: begin
+                mbus_arvalid = 1'b1;
+                if (mbus_arready) begin
+                    next = MISS_R;
                 end
+            end
 
-                MISS_R: begin
-                    if (mbus_rvalid && mbus_rlast)
-                        next = IDLE;
-                    else
-                        next = state;
+            MISS_R: begin
+                if(mbus_rvalid) begin
+                    mbus_rready = 1'b1;
+                    if(mbus_rlast) begin
+                        next = IDLE;   // 这里icache处理完cache miss, 直接回到IDLE去读一遍给IFU
+                    end 
                 end
+            end
 
-                default: next = state;
-            endcase
-        end
+            default: ;
+        endcase
     end
 
 endmodule

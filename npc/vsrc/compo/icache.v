@@ -120,50 +120,57 @@ module ysyx_26040135_AXI_ICACHE (
     end
 
     always @(*) begin
+        next = state;
+
+        mbus_arvalid = 1'b0;
         mbus_araddr  = line_addr;
         mbus_arid    = 4'b0000;
         mbus_arlen   = ARLEN;
         mbus_arsize  = 3'b010;  // 每拍 4 字节
         mbus_arburst = 2'b01;   // INCR
+        mbus_rready  = 1'b0;
 
-        mbus_arvalid = (state === MISS_AR);
-        mbus_rready  = (state === MISS_R) && (mbus_rvalid === 1'b1);
+        instr_valid = 1'b0;
+        fetch_error = 2'b00;
+        instr = 32'b0;
 
-        if ((state === IDLE) && (fetch_valid === 1'b1)) begin
-            if (fetch_addr[1:0] != 2'b00) begin
-                next = IDLE;
-                {instr_valid, fetch_error, instr} = {1'b1, 2'b01, 32'b0};
-            end else if (rresp_save != 2'b00) begin
-                next = IDLE;
-                {instr_valid, fetch_error, instr} = {1'b1, 2'b10, 32'b0};
-            end else if (current_tag == lookup_tag && lookup_valid == 1'b1) begin
-                next = IDLE;
-                {instr_valid, fetch_error, instr} = {1'b1, 2'b00, lookup_instr};
-            end else begin
-                next = MISS_AR;
-                {instr_valid, fetch_error, instr} = 35'b0;
+        case (state)
+            IDLE: begin
+                if(fetch_valid) begin
+                    if(fetch_addr[1:0] != 2'b00) begin
+                        instr_valid = 1'b1;
+                        fetch_error = 2'b01;
+                    end
+                    else if(rresp_save != 2'b00) begin
+                        instr_valid = 1'b1;
+                        fetch_error = 2'b10;
+                    end
+                    else if(current_tag == lookup_tag && lookup_valid == 1'b1) begin    // cache hit
+                        instr_valid = 1'b1;
+                        instr = lookup_instr; 
+                    end else begin
+                        next = MISS_AR;     // cache miss
+                    end
+                end
             end
-        end else begin
-            {instr_valid, fetch_error, instr} = 35'b0;
-
-            case (state)
-                MISS_AR: begin
-                    if (mbus_arready)
-                        next = MISS_R;
-                    else
-                        next = state;
+            MISS_AR: begin
+                mbus_arvalid = 1'b1;
+                if (mbus_arready) begin
+                    next = MISS_R;
                 end
+            end
 
-                MISS_R: begin
-                    if (mbus_rvalid && mbus_rlast)
-                        next = IDLE;
-                    else
-                        next = state;
+            MISS_R: begin
+                if(mbus_rvalid) begin
+                    mbus_rready = 1'b1;
+                    if(mbus_rlast) begin
+                        next = IDLE;   // 这里icache处理完cache miss, 直接回到IDLE去读一遍给IFU
+                    end 
                 end
+            end
 
-                default: next = state;
-            endcase
-        end
+            default: ;
+        endcase
     end
 
 endmodule

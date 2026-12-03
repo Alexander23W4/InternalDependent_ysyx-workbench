@@ -251,7 +251,10 @@ ssyn:
 
 
 # CI支持:
-verilog: ssyn
+ci_clean:
+	rm -rf ./build
+
+verilog: ci_clean ssyn
 	@mkdir -p ./build
 	@cp _syn_rtl/ysyx_26040135.v ./build/ysyx_26040135.v
 
@@ -264,14 +267,33 @@ IVERILOG_FLAGS  ?= -g2012 -Wall -DNPC_SIM
 TOP             ?= top
 HEX             ?= ram_init.hex
 
-IVERILOG_SRCS   ?= top.v ram.v ysyx_26040135.v
+IVERILOG_SRCS   ?= top.v ram.v
 
-# make -C npc sim-iverilog IMG=xxx
-sim-iverilog: verilog
+YOSYS_HOME=../yosys-sta1
+
+NETLIST ?= $(YOSYS_HOME)/result/ysyx_26040135-500MHz/ysyx_26040135.netlist.v
+CELLS ?= $(YOSYS_HOME)/pdk/nangate45/sim/cells.v
+
+iverilog: verilog
 	@cp -f ../yosys-sta1/_iverilog_sim/top.v ../yosys-sta1/_iverilog_sim/ram.v build/
 	@mkdir -p build/result
 	@python3 scripts/bin2hex.py $(IMG) build/$(HEX)
-	@cd build && $(IVERILOG) $(IVERILOG_FLAGS) -o result/npc.vvp -s $(TOP) $(IVERILOG_SRCS)
+
+# make -C npc sim-iverilog IMG=xxx
+sim-iverilog: iverilog
+	@cd build && $(IVERILOG) $(IVERILOG_FLAGS) -o result/npc.vvp -s $(TOP) $(IVERILOG_SRCS) ysyx_26040135.v
+	@cd build && $(VVP) result/npc.vvp
+
+
+netlist: iverilog
+	@cp -f build/ysyx_26040135.v $(YOSYS_HOME)/example3/ysyx_26040135.v
+	@$(MAKE) -C $(YOSYS_HOME) syn IVERILOG_SYN=3
+
+
+# make -C npc sim-iverilog-netlist IMG=xxx [NETLIST=yyy] [CELLS=zzz]
+sim-iverilog-netlist: netlist
+	@cd build && $(IVERILOG) $(IVERILOG_FLAGS) -o result/npc.vvp -s $(TOP) $(IVERILOG_SRCS) \
+		$(abspath $(NETLIST)) $(abspath $(CELLS))
 	@cd build && $(VVP) result/npc.vvp
 
 

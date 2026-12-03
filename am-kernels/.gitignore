@@ -1,0 +1,4 @@
+/tests/*/build
+/tests/*/*/build
+/kernels/*/build
+/benchmarks/*/build

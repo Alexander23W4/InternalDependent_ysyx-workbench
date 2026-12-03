@@ -1,4 +1,6 @@
 oss-cad-suite/
 yosys-sta/
-
+/mill
 /ysyxSoC/
+/*.log
+/*.swp

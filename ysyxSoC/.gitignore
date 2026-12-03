@@ -1,4 +1,2 @@
-/.mill-version
-/build.sc
-/mill
-/out
+build/
+out/

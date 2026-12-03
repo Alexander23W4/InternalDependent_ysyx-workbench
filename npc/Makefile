@@ -249,10 +249,19 @@ ssyn:
 	@cp _syn_rtl/ysyx_26040135.v $(SYN_DST)/ysyx_26040135.v
 	@cp -f _syn_rtl/ysyx_26040135.v ../yosys-sta1/_iverilog_sim/ysyx_26040135.v
 
-# 把整合后的 RTL(_syn_rtl) 拷到 build/ 下, 便于查看/交付
-verilog:
+
+# CI支持:
+verilog: ssyn
 	@mkdir -p ./build
 	@cp _syn_rtl/ysyx_26040135.v ./build/ysyx_26040135.v
+
+# make -C npc sim-iverilog IMG=xxx
+# 把iverilog_sim的top ram 都拷贝到build下面
+# include iverilog.mk
+# 然后调用工具把IMG转化成hex (script)
+# 调用iverilog启动仿真 
+include ./scripts/iverilog.mk
+sim-iverilog: 
 
 
 .PHONY: all binary trace perf fast clean run top clean_obj ssyn verilog

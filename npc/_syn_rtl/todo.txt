@@ -22,3 +22,6 @@ Makefile脚本, 自动cat vsrc_dut 到 _syn_rtl-> top
 
 
 
+make -C npc sim-iverilog IMG=xxx会用iverilog对上述ysyx_xxxxxxxx.v或ysyx_xxxxxxxx.sv进行仿真, 
+并运行程序xxx. 程序的第一条指令位于0x80000000. 注意, 此处的xxx为.bin文件, 
+但readmemh()无法读入.bin文件, 你可以在这条规则中添加命令, 来从.bin文件生成readmemh()所支持文件, 然后再进行仿真.

@@ -283,7 +283,7 @@ iverilog: verilog
 
 # make -C npc sim-iverilog IMG=xxx
 sim-iverilog: iverilog
-	$(IVERILOG) $(IVERILOG_FLAGS) -o ./build/result/npc.vvp -s $(TOP) $(IVERILOG_SRCS) ysyx_26040135.v
+	$(IVERILOG) $(IVERILOG_FLAGS) -Ptop.MEM_FILE='"$(HEX)"' -o ./build/result/npc.vvp -s $(TOP) $(IVERILOG_SRCS) ysyx_26040135.v
 	$(VVP) ./build/result/npc.vvp
 
 
@@ -299,7 +299,7 @@ endif
 
 # make -C npc sim-iverilog-netlist IMG=xxx [NETLIST=yyy] [CELLS=zzz]
 sim-iverilog-netlist: $(NETLIST_DEP)
-	$(IVERILOG) $(IVERILOG_FLAGS) -o ./build/result/npc.vvp -s $(TOP) $(IVERILOG_NETLIST_SRCS) \
+	$(IVERILOG) $(IVERILOG_FLAGS) -Ptop.MEM_FILE='"$(HEX)"' -o ./build/result/npc.vvp -s $(TOP) $(IVERILOG_NETLIST_SRCS) \
 		$(NETLIST) $(CELLS)
 	$(VVP) ./build/result/npc.vvp
 

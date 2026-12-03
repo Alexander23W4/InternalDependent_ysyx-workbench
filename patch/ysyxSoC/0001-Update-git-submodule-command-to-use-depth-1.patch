@@ -1,0 +1,26 @@
+From b95e45d412e08fd556822d8aa4f29fc524738160 Mon Sep 17 00:00:00 2001
+From: Yanglin Xun <xunyl2025@shanghaitech.edu.cn>
+Date: Fri, 23 Oct 2026 14:57:31 +0800
+Subject: [PATCH] Update git submodule command to use depth 1
+
+rocket-chip/dependency/chisel is HUGE. And consume a lots of time. Use shallow clone instead
+---
+ Makefile | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Makefile b/Makefile
+index c30262ea..70af8d70 100644
+--- a/Makefile
++++ b/Makefile
+@@ -22,7 +22,7 @@ clean:
+ 	-rm -rf build/
+ 
+ dev-init:
+-	git submodule update --init --recursive
++	git submodule update --init --recursive --depth 1
+ 	cd rocket-chip && git apply ../patch/rocket-chip.patch
+ 
+ .PHONY: verilog clean dev-init
+-- 
+2.34.1
+

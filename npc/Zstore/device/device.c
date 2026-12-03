@@ -15,7 +15,7 @@
 
 
 #include <SDL2/SDL.h>    // SDL
-#include "/home/wang/InternalDependent_ysyx-workbench/npc/include/_All.h"
+#include "../../../include/_All.h"
 
 /*
 NEMU 的 内存映射定义 和 外设行为实现   (NEMU侧实现的就是 ⭐板级挂载外设, AM侧实现 API库函数(IOE))

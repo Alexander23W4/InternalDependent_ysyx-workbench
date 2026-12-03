@@ -293,7 +293,7 @@ ICache:
 [ICACHE_MISS_CNT] 78736
 [ICACHE_MISS_CPI] 159.664
 [ICACHE_HIT_RATE] 86.821%
-[PC_ITRACE] 597442 条 PC -> /home/wang/InternalDependent_ysyx-workbench/npc/pc_itrace.txt
+[PC_ITRACE] 597442 条 PC -> <repo>/npc/pc_itrace.txt
 
 
 
@@ -372,7 +372,7 @@ ICache:
 [ICACHE_MISS_CNT] 133077
 [ICACHE_MISS_CPI] 82.720
 [ICACHE_HIT_RATE] 77.733%
-[PC_ITRACE] 597636 条 PC -> /home/wang/InternalDependent_ysyx-workbench/npc/pc_itrace.txt
+[PC_ITRACE] 597636 条 PC -> <repo>/npc/pc_itrace.txt
 
 
 

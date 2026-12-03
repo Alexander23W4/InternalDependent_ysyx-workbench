@@ -1,4 +1,4 @@
-#include "/home/wang/InternalDependent_ysyx-workbench/npc/include_m/_All.h"
+#include "../../include_m/_All.h"
 
 char* diff_so_file = NULL; 
 

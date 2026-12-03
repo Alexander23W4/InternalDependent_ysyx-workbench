@@ -54,7 +54,7 @@ $(ALL): %: Makefile.%
 # Make.dummy:
 # NAME = dummy
 # SRCS = tests/dummy.c
-# include /home/wang/xxx/abstract-machine/Makefile
+# include $(AM_HOME)/Makefile
 
 # make -s -f Make.dummy ARCH=$(ARCH) $(MAKECMDGOALS)  (make -s -f Make.dummy ARCH=minirv-npc run)
 

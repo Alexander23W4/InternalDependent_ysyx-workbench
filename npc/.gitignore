@@ -7,3 +7,6 @@
 /*.vcd
 /build
 **/*.vvp
+/_my_tools/branchsim/result/
+/_my_tools/cachesim/result/
+/result/

@@ -14,9 +14,9 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-#include "/home/wang/InternalDependent_ysyx-workbench/npc/include/config.h"
+#include "config.h"
 
-#include "/home/wang/InternalDependent_ysyx-workbench/npc/include/log.h"
+#include "log.h"
 
 /*
 头文件包含tip: 一个大头文件, 包含所有小头文件, 然后所有小头文件只做声明

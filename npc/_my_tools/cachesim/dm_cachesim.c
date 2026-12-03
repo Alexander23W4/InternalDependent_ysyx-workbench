@@ -23,8 +23,8 @@
  *        cc -O2 -Wall dm_cachesim.c -o cachesim && ./cachesim
  */
 
-#include "/home/wang/InternalDependent_ysyx-workbench/npc/include/config.h"   /* PC_ITRACE_FILE */
-#define DM_RESULT_FILE "/home/wang/InternalDependent_ysyx-workbench/npc/_my_tools/cachesim/result/dm_cachesim.txt"
+#include "../../include/config.h"   /* PC_ITRACE_FILE */
+#define DM_RESULT_FILE "result/dm_cachesim.txt"
 
 #include <stdio.h>
 #include <stdint.h>

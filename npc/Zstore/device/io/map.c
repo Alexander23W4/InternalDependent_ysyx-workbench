@@ -13,7 +13,7 @@
 * See the Mulan PSL v2 for more details.
 ***************************************************************************************/
 
-#include "/home/wang/InternalDependent_ysyx-workbench/npc/include/_All.h"
+#include "../../../../include/_All.h"
 
 #define IO_SPACE_MAX (32 * 1024 * 1024)   // 8192 * 4096 (8192 pages)
 

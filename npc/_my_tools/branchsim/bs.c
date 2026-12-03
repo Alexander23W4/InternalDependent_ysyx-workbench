@@ -4,13 +4,13 @@ BTFN算法branchsim:
 然后比较预测值0/1和btrace.txt中的实际0/1是否跳转, 输出 预测跳转数&不跳转数(分别的比例)  还有 实际跳转数&不跳转数(分别的比例) 预测正确率 到 result/bs.txt
 */  
 
-#include "/home/wang/InternalDependent_ysyx-workbench/npc/include_m/config.h"   /* BTRACE_FILE */
+#include "../../include_m/config.h"   /* BTRACE_FILE */
 
 #ifndef BTRACE_FILE
-#define BTRACE_FILE "/home/wang/InternalDependent_ysyx-workbench/npc/btrace.txt"
+#define BTRACE_FILE "btrace.txt"
 #endif
 
-#define BS_RESULT_FILE "/home/wang/InternalDependent_ysyx-workbench/npc/_my_tools/branchsim/result/bs.txt"
+#define BS_RESULT_FILE "result/bs.txt"
 
 #include <stdio.h>
 #include <stdint.h>

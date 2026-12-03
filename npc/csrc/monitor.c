@@ -1,4 +1,4 @@
-#include "/home/wang/InternalDependent_ysyx-workbench/npc/include/_All.h"
+#include "../include/_All.h"
 
 // 命令行里的 .bin 路径
 static char *image_path = NULL;

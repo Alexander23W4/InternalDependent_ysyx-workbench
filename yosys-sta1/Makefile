@@ -19,7 +19,9 @@ endif
 
 
 # 必须用 oss-cad-suite 的 yosys(>=0.48); 系统自带 0.9 不支持 dfflibmap -dont_use / clockgate
-YOSYS ?= $(shell if [ -x /home/wang/oss-cad-suite/bin/yosys ]; then echo /home/wang/oss-cad-suite/bin/yosys; else command -v yosys; fi)
+# 需要 yosys >= 0.48 (oss-cad-suite); 用 PATH 里的 yosys 即可
+# 若系统自带的是 0.9, 请把 oss-cad-suite/bin 放到 PATH 前面, 或显式 make YOSYS=/path/to/yosys
+YOSYS ?= $(shell command -v yosys || echo yosys)
 
 O ?= $(PROJ_PATH)/result
 DESIGN ?= ysyx_26040135

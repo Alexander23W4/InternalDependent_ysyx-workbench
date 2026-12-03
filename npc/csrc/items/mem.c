@@ -1,4 +1,4 @@
-#include "/home/wang/InternalDependent_ysyx-workbench/npc/include/_All.h"
+#include "../../include/_All.h"
 
 uint8_t flash[FLASH_SIZE];
 uint8_t sram [SRAM_SIZE];

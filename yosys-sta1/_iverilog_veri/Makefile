@@ -1,8 +1,8 @@
 
 # kill -9 $(jobs -p)
 
-IVERILOG=/home/wang/oss-cad-suite/bin/iverilog
-VVP=/home/wang/oss-cad-suite/bin/vvp
+IVERILOG ?= iverilog
+VVP      ?= vvp
 
 # IVERILOG=iverilog
 # VVP=vvp
@@ -28,8 +28,8 @@ WAVE_FLAGS = -Ptop.WAVE_EN=$(WAVE_EN) -Ptop.WAVE_START=$(WAVE_START) \
 PROG       = microbench
 # PROG=rtthread
 ARCH= riscv32e-npc
-ELF_SOURCE = /home/wang/InternalDependent_ysyx-workbench/am-kernels/benchmarks/microbench
-# ELF_SOURCE=/home/wang/InternalDependent_ysyx-workbench/rt-thread-am/bsp/abstract-machine
+ELF_SOURCE ?= ../../am-kernels/benchmarks/microbench
+# ELF_SOURCE = ../../rt-thread-am/bsp/abstract-machine
 
 
 ELF = ./$(PROG)-$(ARCH).elf         

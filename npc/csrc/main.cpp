@@ -1,4 +1,4 @@
-#include "/home/wang/InternalDependent_ysyx-workbench/npc/include/_All.h"
+#include "../include/_All.h"
 
 /*
 现在trace 和 sdb(除了x和expr的访存) 应该都能正常使用

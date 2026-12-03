@@ -13,7 +13,7 @@
 * See the Mulan PSL v2 for more details.
 ***************************************************************************************/
 
-#include "/home/wang/InternalDependent_ysyx-workbench/npc/include/_All.h"
+#include "../../../include/_All.h"
 #include <sys/time.h>
 #include <signal.h>
 

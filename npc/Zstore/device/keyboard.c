@@ -14,7 +14,7 @@
 ***************************************************************************************/
 
 
-#include "/home/wang/InternalDependent_ysyx-workbench/npc/include/_All.h"
+#include "../../../include/_All.h"
 #define KEYDOWN_MASK 0x8000
 
 #include <SDL2/SDL.h>

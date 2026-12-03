@@ -2,3 +2,4 @@
 /tests/*/*/build
 /kernels/*/build
 /benchmarks/*/build
+pc_itrace.txt

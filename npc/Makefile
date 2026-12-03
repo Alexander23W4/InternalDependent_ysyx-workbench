@@ -265,10 +265,10 @@ VVP             ?= vvp
 IVERILOG_FLAGS  ?= -g2012 -Wall -DNPC_SIM
 
 TOP             ?= top
-HEX             ?= ram_init.hex
+HEX             ?= ./build/ram_init.hex
 
-IVERILOG_SRCS   ?= top.v ram.v
-IVERILOG_NETLIST_SRCS= top_netlist.v ram.v
+IVERILOG_SRCS   ?= ./build/top.v ./build/ram.v
+IVERILOG_NETLIST_SRCS= ./build/top_netlist.v ./build/ram.v
 
 YOSYS_HOME=../yosys-sta1
 
@@ -279,12 +279,12 @@ iverilog: verilog
 	@cp -f ../yosys-sta1/_iverilog_sim/top.v ../yosys-sta1/_iverilog_sim_net/top_netlist.v \
 			../yosys-sta1/_iverilog_sim/ram.v build/  
 	@mkdir -p build/result
-	@python3 scripts/bin2hex.py $(IMG) build/$(HEX)
+	@python3 scripts/bin2hex.py $(IMG) $(HEX)
 
 # make -C npc sim-iverilog IMG=xxx
 sim-iverilog: iverilog
-	@cd build && $(IVERILOG) $(IVERILOG_FLAGS) -o result/npc.vvp -s $(TOP) $(IVERILOG_SRCS) ysyx_26040135.v
-	@cd build && $(VVP) result/npc.vvp
+	$(IVERILOG) $(IVERILOG_FLAGS) -o ./build/result/npc.vvp -s $(TOP) $(IVERILOG_SRCS) ysyx_26040135.v
+	$(VVP) ./build/result/npc.vvp
 
 
 netlist: iverilog
@@ -299,9 +299,9 @@ endif
 
 # make -C npc sim-iverilog-netlist IMG=xxx [NETLIST=yyy] [CELLS=zzz]
 sim-iverilog-netlist: $(NETLIST_DEP)
-	@cd build && $(IVERILOG) $(IVERILOG_FLAGS) -o result/npc.vvp -s $(TOP) $(IVERILOG_NETLIST_SRCS) \
-		$(abspath $(NETLIST)) $(abspath $(CELLS))
-	@cd build && $(VVP) result/npc.vvp
+	$(IVERILOG) $(IVERILOG_FLAGS) -o ./build/result/npc.vvp -s $(TOP) $(IVERILOG_NETLIST_SRCS) \
+		$(NETLIST) $(CELLS)
+	$(VVP) ./build/result/npc.vvp
 
 
 .PHONY: all binary trace perf fast clean run top clean_obj ssyn verilog

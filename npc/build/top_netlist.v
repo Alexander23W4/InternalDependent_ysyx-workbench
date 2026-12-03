@@ -406,7 +406,7 @@ module top;
         .io_slave_wstrb_1_(1'b0),
         .io_slave_wstrb_2_(1'b0),
         .io_slave_wstrb_3_(1'b0),
-        .io_slave_wvalid(1'b0),
+        .io_slave_wvalid(1'b0)
     );
 
     ysyx_26040135_AXI_RAM #(
@@ -459,11 +459,20 @@ module top;
         #(CLK_HALF*8) reset = 1'b0;
     end
 
+    // 网表里层次被拍平, 用 splitnets 之后的线网名(转义标识符)读内部信号
+    wire [31:0] tb_pc_save = {dut.\exu.pc_save_31_ , dut.\exu.pc_save_30_ , dut.\exu.pc_save_29_ , dut.\exu.pc_save_28_ , dut.\exu.pc_save_27_ , dut.\exu.pc_save_26_ , dut.\exu.pc_save_25_ , dut.\exu.pc_save_24_ , dut.\exu.pc_save_23_ , dut.\exu.pc_save_22_ , dut.\exu.pc_save_21_ , dut.\exu.pc_save_20_ , dut.\exu.pc_save_19_ , dut.\exu.pc_save_18_ , dut.\exu.pc_save_17_ , dut.\exu.pc_save_16_ , dut.\exu.pc_save_15_ , dut.\exu.pc_save_14_ , dut.\exu.pc_save_13_ , dut.\exu.pc_save_12_ , dut.\exu.pc_save_11_ , dut.\exu.pc_save_10_ , dut.\exu.pc_save_9_ , dut.\exu.pc_save_8_ , dut.\exu.pc_save_7_ , dut.\exu.pc_save_6_ , dut.\exu.pc_save_5_ , dut.\exu.pc_save_4_ , dut.\exu.pc_save_3_ , dut.\exu.pc_save_2_ , dut.\exu.pc_save_1_ , dut.\exu.pc_save_0_ };
+    wire [31:0] tb_x10     = {dut.\GPR.gpr[10]_31_ , dut.\GPR.gpr[10]_30_ , dut.\GPR.gpr[10]_29_ , dut.\GPR.gpr[10]_28_ , dut.\GPR.gpr[10]_27_ , dut.\GPR.gpr[10]_26_ , dut.\GPR.gpr[10]_25_ , dut.\GPR.gpr[10]_24_ , dut.\GPR.gpr[10]_23_ , dut.\GPR.gpr[10]_22_ , dut.\GPR.gpr[10]_21_ , dut.\GPR.gpr[10]_20_ , dut.\GPR.gpr[10]_19_ , dut.\GPR.gpr[10]_18_ , dut.\GPR.gpr[10]_17_ , dut.\GPR.gpr[10]_16_ , dut.\GPR.gpr[10]_15_ , dut.\GPR.gpr[10]_14_ , dut.\GPR.gpr[10]_13_ , dut.\GPR.gpr[10]_12_ , dut.\GPR.gpr[10]_11_ , dut.\GPR.gpr[10]_10_ , dut.\GPR.gpr[10]_9_ , dut.\GPR.gpr[10]_8_ , dut.\GPR.gpr[10]_7_ , dut.\GPR.gpr[10]_6_ , dut.\GPR.gpr[10]_5_ , dut.\GPR.gpr[10]_4_ , dut.\GPR.gpr[10]_3_ , dut.\GPR.gpr[10]_2_ , dut.\GPR.gpr[10]_1_ , dut.\GPR.gpr[10]_0_ };
+    wire        tb_ebreak_save = dut.\exu.ebreak_save ;
+    wire        tb_state_2 = dut.\exu.state_2_ ;
+    wire        tb_state_1 = dut.\exu.state_1_ ;
+    wire        tb_state_0 = dut.\exu.state_0_ ;
+
     always @(posedge clock) begin
-        if (!reset && (dut.exu.state === 3'b010) && (dut.exu.ebreak_save === 1'b1)) begin
+        if (!reset && (tb_state_2 === 1'b0) && (tb_state_1 === 1'b1) && (tb_state_0 === 1'b0)
+                   && (tb_ebreak_save === 1'b1)) begin
             $display("[TB] ebreak: pc_save=%08x  x10(a0)=%08x  -> %s",
-                     dut.exu.pc_save, dut.GPR.gpr[10],
-                     (dut.GPR.gpr[10] === 32'd0) ? "PASS (x10==0)" : "FAIL (x10!=0)");
+                     tb_pc_save, tb_x10,
+                     (tb_x10 === 32'd0) ? "PASS (x10==0)" : "FAIL (x10!=0)");
             $finish;
         end
     end
@@ -474,7 +483,7 @@ module top;
             // $display("[TB] cyc=%0d  pc=%08x  instr=%08x", cyc, dut.ifu.pc, dut.ifu.out_instr);
             
             if (DEBUG_CYC != 0 && cyc < DEBUG_CYC)
-                $display("[TB] cyc=%0d pc=%08x", cyc, dut.ifu.out_pc);
+                $display("[TB] cyc=%0d pc=%08x", cyc, tb_pc_save);
             // 只有开波形时, WAVE_END 才作为"波形窗口结束"并停仿真
             if (WAVE_EN != 0 && WAVE_END != 0 && cyc >= WAVE_END) begin
                 $display("[TB] 到达 WAVE_END=%0d, 结束仿真", WAVE_END);

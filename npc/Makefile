@@ -268,6 +268,7 @@ TOP             ?= top
 HEX             ?= ram_init.hex
 
 IVERILOG_SRCS   ?= top.v ram.v
+IVERILOG_NETLIST_SRCS= top_netlist.v ram.v
 
 YOSYS_HOME=../yosys-sta1
 
@@ -275,7 +276,8 @@ NETLIST ?= $(YOSYS_HOME)/result/ysyx_26040135-500MHz/ysyx_26040135.netlist.v
 CELLS ?= $(YOSYS_HOME)/pdk/nangate45/sim/cells.v
 
 iverilog: verilog
-	@cp -f ../yosys-sta1/_iverilog_sim/top.v ../yosys-sta1/_iverilog_sim/ram.v build/
+	@cp -f ../yosys-sta1/_iverilog_sim/top.v ../yosys-sta1/_iverilog_sim_net/top_netlist.v \
+			../yosys-sta1/_iverilog_sim/ram.v build/  
 	@mkdir -p build/result
 	@python3 scripts/bin2hex.py $(IMG) build/$(HEX)
 
@@ -289,10 +291,15 @@ netlist: iverilog
 	@cp -f build/ysyx_26040135.v $(YOSYS_HOME)/example3/ysyx_26040135.v
 	@$(MAKE) -C $(YOSYS_HOME) syn IVERILOG_SYN=3
 
+ifeq ($(origin NETLIST),command line)
+NETLIST_DEP := iverilog
+else
+NETLIST_DEP := netlist
+endif
 
 # make -C npc sim-iverilog-netlist IMG=xxx [NETLIST=yyy] [CELLS=zzz]
-sim-iverilog-netlist: netlist
-	@cd build && $(IVERILOG) $(IVERILOG_FLAGS) -o result/npc.vvp -s $(TOP) $(IVERILOG_SRCS) \
+sim-iverilog-netlist: $(NETLIST_DEP)
+	@cd build && $(IVERILOG) $(IVERILOG_FLAGS) -o result/npc.vvp -s $(TOP) $(IVERILOG_NETLIST_SRCS) \
 		$(abspath $(NETLIST)) $(abspath $(CELLS))
 	@cd build && $(VVP) result/npc.vvp
 

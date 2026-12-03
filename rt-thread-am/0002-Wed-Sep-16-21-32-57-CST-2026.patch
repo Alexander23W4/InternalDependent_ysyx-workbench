@@ -1,0 +1,24 @@
+From 0decb88fc9b2b8a3fd4b05af61b776d56e0d4da7 Mon Sep 17 00:00:00 2001
+From: "UB22.04Wang" <2842wang6843w@gmail.com>
+Date: Wed, 16 Sep 2026 21:32:57 +0800
+Subject: [PATCH 2/3] Wed Sep 16 21:32:57 CST 2026
+
+---
+ bsp/abstract-machine/src/context.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/bsp/abstract-machine/src/context.c b/bsp/abstract-machine/src/context.c
+index 4c9c5ee9a..880307e6b 100644
+--- a/bsp/abstract-machine/src/context.c
++++ b/bsp/abstract-machine/src/context.c
+@@ -133,6 +133,7 @@ static void wrapper(void *arg) {
+ 
+ void (*wrapper_ptr)(void*) = wrapper;   // create a pointer to wrapper function
+ 
++// 直接占用栈底的一块地方存 wrapper 函数的参数
+ rt_uint8_t *rt_hw_stack_init(void *tentry, void *parameter, rt_uint8_t *stack_addr, void *texit) {
+   // Align
+   uintptr_t stack_bottom = (uintptr_t)stack_addr;
+-- 
+2.34.1
+

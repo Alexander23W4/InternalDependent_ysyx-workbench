@@ -1,0 +1,57 @@
+From e6406c87fbefcf481b9015b70521db1098ed1354 Mon Sep 17 00:00:00 2001
+From: "UB22.04Wang" <2842wang6843w@gmail.com>
+Date: Fri, 18 Sep 2026 17:00:11 +0800
+Subject: [PATCH 3/3] Fri Sep 18 17:00:11 CST 2026 complete soc, start
+ performance optimization
+
+---
+ bsp/abstract-machine/Makefile | 9 +++++++++
+ bsp/abstract-machine/extra.ld | 7 ++++++-
+ 2 files changed, 15 insertions(+), 1 deletion(-)
+
+diff --git a/bsp/abstract-machine/Makefile b/bsp/abstract-machine/Makefile
+index 8d70f310b..b4f11e68e 100644
+--- a/bsp/abstract-machine/Makefile
++++ b/bsp/abstract-machine/Makefile
+@@ -8,7 +8,16 @@ NAME = rtthread
+ SRCS = $(shell find src -name "*.c")
+ CFLAGS += -DHAVE_CCONFIG_H -D__RTTHREAD__
+ CFLAGS += -Wno-nonnull-compare
++# ⭐ extra.ld 里的 .data.extra / .bss.extra 是靠 INSERT 插进去的, 没有写加载区域。
++#    ysyxSoC 是 "VMA 在 SDRAM / LMA 在 flash" 的方案, 那些段会 LMA 落错地方、
++#    还会把后续段的 LMA 偏移弄乱; 所以 ysyxsoc 干脆不用 extra 脚本,
++#    那几条输入段直接写进了 linker-ysyxsoc.ld 的 .data / .bss 里。
++#    别的 ARCH(没有 MEMORY 区域)继续用 extra.ld。
++ifneq (,$(findstring ysyxsoc,$(ARCH)))
++# nothing: see linker-ysyxsoc.ld
++else
+ LDFLAGS += -T extra.ld
++endif
+ -include $(FILE_MK)
+ -include $(AM_APPS_MK)
+ include $(AM_HOME)/Makefile
+diff --git a/bsp/abstract-machine/extra.ld b/bsp/abstract-machine/extra.ld
+index 5cdc65670..4eaa29fa9 100644
+--- a/bsp/abstract-machine/extra.ld
++++ b/bsp/abstract-machine/extra.ld
+@@ -1,3 +1,8 @@
++/*
++注意这里有一个 INSERT BEFORE .data;   实现了插队
++
++*/
++
+ SECTIONS {
+   .data.extra : {
+     /* section information for finsh shell */
+@@ -29,7 +34,7 @@ SECTIONS {
+     . = ALIGN(8);
+   }
+ }
+-INSERT BEFORE .data;
++INSERT BEFORE .data;    
+ 
+ SECTIONS {
+   .bss.extra : {
+-- 
+2.34.1
+

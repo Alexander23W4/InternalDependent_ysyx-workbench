@@ -122,15 +122,14 @@ module ysyx_26040135_AXI_ICACHE (
     always @(*) begin
         next = state;
 
-        mbus_arvalid = 1'b0;
+        mbus_arvalid = (state === MISS_AR);
+        mbus_rready  = (state === MISS_R) && (mbus_rvalid === 1'b1);
         mbus_araddr  = line_addr;
         mbus_arid    = 4'b0000;
         mbus_arlen   = ARLEN;
         mbus_arsize  = 3'b010;  // 每拍 4 字节
         mbus_arburst = 2'b01;   // INCR
-        mbus_rready  = 1'b0;
 
-        instr_valid = 1'b0;
         fetch_error = 2'b00;
         instr = 32'b0;
 
@@ -149,27 +148,30 @@ module ysyx_26040135_AXI_ICACHE (
                         instr_valid = 1'b1;
                         instr = lookup_instr; 
                     end else begin
+                        instr_valid = 1'b0;
                         next = MISS_AR;     // cache miss
                     end
+                end else begin
+                    instr_valid = 1'b0;
                 end
             end
             MISS_AR: begin
-                mbus_arvalid = 1'b1;
+                instr_valid = 1'b0;
                 if (mbus_arready) begin
                     next = MISS_R;
                 end
             end
 
             MISS_R: begin
-                if(mbus_rvalid) begin
-                    mbus_rready = 1'b1;
-                    if(mbus_rlast) begin
-                        next = IDLE;   // 这里icache处理完cache miss, 直接回到IDLE去读一遍给IFU
-                    end 
+                instr_valid = 1'b0;
+                if(mbus_rvalid && mbus_rlast) begin
+                    next = IDLE;   // 这里icache处理完cache miss, 直接回到IDLE去读一遍给IFU
                 end
             end
 
-            default: ;
+            default: begin
+                instr_valid = 1'b0;
+            end
         endcase
     end
 

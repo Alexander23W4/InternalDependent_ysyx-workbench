@@ -255,13 +255,24 @@ verilog: ssyn
 	@mkdir -p ./build
 	@cp _syn_rtl/ysyx_26040135.v ./build/ysyx_26040135.v
 
+
+IVERILOG        ?= iverilog
+VVP             ?= vvp
+
+IVERILOG_FLAGS  ?= -g2012 -Wall -DNPC_SIM
+
+TOP             ?= top
+HEX             ?= ram_init.hex
+
+IVERILOG_SRCS   ?= top.v ram.v ysyx_26040135.v
+
 # make -C npc sim-iverilog IMG=xxx
-# 把iverilog_sim的top ram 都拷贝到build下面
-# include iverilog.mk
-# 然后调用工具把IMG转化成hex (script)
-# 调用iverilog启动仿真 
-include ./scripts/iverilog.mk
-sim-iverilog: 
+sim-iverilog: verilog
+	@cp -f ../yosys-sta1/_iverilog_sim/top.v ../yosys-sta1/_iverilog_sim/ram.v build/
+	@mkdir -p build/result
+	@python3 scripts/bin2hex.py $(IMG) build/$(HEX)
+	@cd build && $(IVERILOG) $(IVERILOG_FLAGS) -o result/npc.vvp -s $(TOP) $(IVERILOG_SRCS)
+	@cd build && $(VVP) result/npc.vvp
 
 
 .PHONY: all binary trace perf fast clean run top clean_obj ssyn verilog

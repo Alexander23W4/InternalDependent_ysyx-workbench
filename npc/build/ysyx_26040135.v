@@ -248,11 +248,108 @@ module ysyx_26040135(
     assign _lsu_out_valid = valid_lw;
     assign _wbu_in_ready = ready_lw;
 `endif
-/*------------------------------------------------------------------------------------------------------------
-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
--------------------------------------------------------------------------------------------------------------*/
 
 // 流水线级间连接
+
+    wire fetch_valid;
+    wire instr_valid;
+    wire [31:0] instr_icache;
+    wire [1:0] fetch_error;
+    wire [31:0] fetch_addr;
+    wire icache_flush;
+
+    wire bt_valid;
+    wire [31:0] b_pc;
+    wire [31:0] b_target;
+    wire taken;
+
+    wire ifu_exception_0, ifu_exception_1;
+
+    wire flush;  
+    wire [31:0] pc_flush;
+    wire [31:0] pc;
+    wire [31:0] instr;
+    wire valid_fd;
+    wire ready_rd;
+
+    wire valid_de, ready_de;
+    wire [31:0] pc_d;
+    wire addi, slti, sltiu, xori, ori, andi, slli, srli, srai;
+    wire add, sub, sll, slt, sltu, xor_inst, srl, sra, or_inst, and_inst;
+    wire lb, lh, lw, lbu, lhu, sb, sh, sw;
+    wire beq, bne, blt, bge, bltu, bgeu;
+    wire jal, jalr;
+    wire lui, auipc;
+    wire ebreak, ecall, csrrw, csrrs, csrrc, mret, fence_i;
+    wire exception_0, exception_1, exception_2;
+
+    wire [4:0] rd, rs1, rs2;
+    wire [31:0] imm;
+    wire taken_de;
+
+`ifdef SIM
+    wire [31:0] instr_de;
+`endif
+
+    wire compulsory_branch_instrs = jalr | jal | ecall | mret | ebreak | fence_i;
+
+    wire is_ls;
+    wire ren;
+
+    wire valid_el;
+    wire ready_el;
+    wire io;
+    wire [1:0] io_type;
+    wire read_is_u;
+    wire [4:0] rd_out, rs1_out, rs2_out;
+    wire [31:0] lsu_wdata, lsu_addr, ic_wb_wdata;
+    wire [31:0] rdata1, rdata2;
+
+    wire valid_lw, ready_lw;
+    wire [31:0] wdata_lw;
+    wire [4:0] rd_lsu;
+`ifdef SIM
+    wire [31:0] lsu_pc_out;
+`endif
+
+    wire wen;
+    wire [4:0] rd_wbu;
+    wire [31:0] wdata_wbu;
+`ifdef SIM
+    wire [31:0] wbu_pc_out;
+`endif
+
+
+// ⭐: BUS 总线相关
+    wire [31:0] bus_lsu_araddr, bus_lsu_awaddr, bus_lsu_wdata, bus_lsu_rdata;
+    wire        bus_lsu_arvalid, bus_lsu_arready, bus_lsu_rvalid, bus_lsu_rready, bus_lsu_rlast;
+    wire        bus_lsu_awvalid, bus_lsu_awready, bus_lsu_wvalid, bus_lsu_wready, bus_lsu_wlast, bus_lsu_bvalid, bus_lsu_bready;
+    wire [3:0]  bus_lsu_arid, bus_lsu_rid, bus_lsu_awid, bus_lsu_wstrb, bus_lsu_bid;
+    wire [7:0]  bus_lsu_arlen, bus_lsu_awlen;
+    wire [2:0]  bus_lsu_arsize, bus_lsu_awsize;
+    wire [1:0]  bus_lsu_arburst, bus_lsu_awburst, bus_lsu_rresp, bus_lsu_bresp;
+    wire [31:0] bus_master_araddr, bus_master_awaddr, bus_master_wdata, bus_master_rdata;
+    wire        bus_master_arvalid, bus_master_arready, bus_master_rvalid, bus_master_rready, bus_master_rlast;
+    wire        bus_master_awvalid, bus_master_awready, bus_master_wvalid, bus_master_wready, bus_master_wlast, bus_master_bvalid, bus_master_bready;
+    wire [3:0]  bus_master_arid, bus_master_rid, bus_master_awid, bus_master_wstrb, bus_master_bid;
+    wire [7:0]  bus_master_arlen, bus_master_awlen;
+    wire [2:0]  bus_master_arsize, bus_master_awsize;
+    wire [1:0]  bus_master_arburst, bus_master_awburst, bus_master_rresp, bus_master_bresp;
+
+    wire [31:0] bus_clint_araddr, bus_clint_rdata;
+    wire        bus_clint_arvalid, bus_clint_arready, bus_clint_rvalid, bus_clint_rready, bus_clint_rlast;
+    wire [3:0]  bus_clint_arid, bus_clint_rid;
+    wire [7:0]  bus_clint_arlen;
+    wire [2:0]  bus_clint_arsize;
+    wire [1:0]  bus_clint_arburst, bus_clint_rresp;
+
+    wire [31:0] bus_icache_araddr, bus_icache_rdata;
+    wire        bus_icache_arvalid, bus_icache_arready, bus_icache_rvalid, bus_icache_rready, bus_icache_rlast;
+    wire [3:0]  bus_icache_arid, bus_icache_rid;
+    wire [7:0]  bus_icache_arlen;
+    wire [2:0]  bus_icache_arsize;
+    wire [1:0]  bus_icache_arburst, bus_icache_rresp;
+
 
     ysyx_26040135_AXI_ICACHE u_icache (
 
@@ -281,13 +378,6 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 
         .icache_flush(icache_flush)
     );
-
-    wire fetch_valid;
-    wire instr_valid;
-    wire [31:0] instr_icache;
-    wire [1:0] fetch_error;
-    wire [31:0] fetch_addr;
-    wire icache_flush;
 
     ysyx_26040135_AXI_IFU ifu (
         .clock(clock),
@@ -319,22 +409,6 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
         .exception_1(ifu_exception_1)
     ); 
 
-    wire bt_valid;
-    wire [31:0] b_pc;
-    wire [31:0] b_target;
-    wire taken;
-
-    wire ifu_exception_0, ifu_exception_1;
-
-    wire flush;  
-    wire [31:0] pc_flush;
-    wire [31:0] pc;
-    wire [31:0] instr;
-    wire valid_fd;
-    wire ready_rd;
-
-    wire compulsory_branch_instrs = jalr | jal | ecall | mret | ebreak | fence_i;
-
     ysyx_26040135_IDU idu (
         .in_pc(pc), .in_instr(instr), .in_valid(valid_fd), .in_ready(ready_rd),
         .out_valid(valid_de), .out_ready(ready_de), .out_pc(pc_d),
@@ -364,25 +438,6 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
         , .out_instr(instr_de)
 `endif
     );
-
-    wire valid_de, ready_de;
-    wire [31:0] pc_d;
-    wire addi, slti, sltiu, xori, ori, andi, slli, srli, srai;
-    wire add, sub, sll, slt, sltu, xor_inst, srl, sra, or_inst, and_inst;
-    wire lb, lh, lw, lbu, lhu, sb, sh, sw;
-    wire beq, bne, blt, bge, bltu, bgeu;
-    wire jal, jalr;
-    wire lui, auipc;
-    wire ebreak, ecall, csrrw, csrrs, csrrc, mret, fence_i;
-    wire exception_0, exception_1, exception_2;
-
-    wire [4:0] rd, rs1, rs2;
-    wire [31:0] imm;
-    wire taken_de;
-
-`ifdef SIM
-    wire [31:0] instr_de;
-`endif
 
 
 ysyx_26040135_EXU exu (
@@ -440,9 +495,6 @@ ysyx_26040135_EXU exu (
     .ebreak_end(__ebreak_end)
 `endif
 );
-    wire is_ls;
-    wire ren;
-
 
     ysyx_26040135_dbg_register GPR(
         .clock(clock),
@@ -461,16 +513,6 @@ ysyx_26040135_EXU exu (
         , .dbg_regs(dbg_reg)
 `endif
     );
-
-    wire valid_el;
-    wire ready_el;
-    wire io;
-    wire [1:0] io_type;
-    wire read_is_u;
-    wire [4:0] rd_out, rs1_out, rs2_out;
-    wire [31:0] lsu_wdata, lsu_addr, ic_wb_wdata;
-    wire [31:0] rdata1, rdata2;
-
 
     ysyx_26040135_AXI_LSU lsu (
         .bus_araddr(bus_lsu_araddr),
@@ -529,14 +571,6 @@ ysyx_26040135_EXU exu (
 `endif
     );
 
-    wire valid_lw, ready_lw;
-    wire [31:0] wdata_lw;
-    wire [4:0] rd_lsu;
-`ifdef SIM
-    wire [31:0] lsu_pc_out;
-`endif
-
-
     ysyx_26040135_WBU wbu (
         .clock(clock),
         .reset(reset),
@@ -557,47 +591,10 @@ ysyx_26040135_EXU exu (
 `endif
     );
 
-    wire wen;
-    wire [4:0] rd_wbu;
-    wire [31:0] wdata_wbu;
-`ifdef SIM
-    wire [31:0] wbu_pc_out;
-`endif
-
 
 /*------------------------------------------------------------------------------------------------------------
 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 -------------------------------------------------------------------------------------------------------------*/
-
-// ⭐: BUS 总线相关
-    wire [31:0] bus_lsu_araddr, bus_lsu_awaddr, bus_lsu_wdata, bus_lsu_rdata;
-    wire        bus_lsu_arvalid, bus_lsu_arready, bus_lsu_rvalid, bus_lsu_rready, bus_lsu_rlast;
-    wire        bus_lsu_awvalid, bus_lsu_awready, bus_lsu_wvalid, bus_lsu_wready, bus_lsu_wlast, bus_lsu_bvalid, bus_lsu_bready;
-    wire [3:0]  bus_lsu_arid, bus_lsu_rid, bus_lsu_awid, bus_lsu_wstrb, bus_lsu_bid;
-    wire [7:0]  bus_lsu_arlen, bus_lsu_awlen;
-    wire [2:0]  bus_lsu_arsize, bus_lsu_awsize;
-    wire [1:0]  bus_lsu_arburst, bus_lsu_awburst, bus_lsu_rresp, bus_lsu_bresp;
-    wire [31:0] bus_master_araddr, bus_master_awaddr, bus_master_wdata, bus_master_rdata;
-    wire        bus_master_arvalid, bus_master_arready, bus_master_rvalid, bus_master_rready, bus_master_rlast;
-    wire        bus_master_awvalid, bus_master_awready, bus_master_wvalid, bus_master_wready, bus_master_wlast, bus_master_bvalid, bus_master_bready;
-    wire [3:0]  bus_master_arid, bus_master_rid, bus_master_awid, bus_master_wstrb, bus_master_bid;
-    wire [7:0]  bus_master_arlen, bus_master_awlen;
-    wire [2:0]  bus_master_arsize, bus_master_awsize;
-    wire [1:0]  bus_master_arburst, bus_master_awburst, bus_master_rresp, bus_master_bresp;
-
-    wire [31:0] bus_clint_araddr, bus_clint_rdata;
-    wire        bus_clint_arvalid, bus_clint_arready, bus_clint_rvalid, bus_clint_rready, bus_clint_rlast;
-    wire [3:0]  bus_clint_arid, bus_clint_rid;
-    wire [7:0]  bus_clint_arlen;
-    wire [2:0]  bus_clint_arsize;
-    wire [1:0]  bus_clint_arburst, bus_clint_rresp;
-
-    wire [31:0] bus_icache_araddr, bus_icache_rdata;
-    wire        bus_icache_arvalid, bus_icache_arready, bus_icache_rvalid, bus_icache_rready, bus_icache_rlast;
-    wire [3:0]  bus_icache_arid, bus_icache_rid;
-    wire [7:0]  bus_icache_arlen;
-    wire [2:0]  bus_icache_arsize;
-    wire [1:0]  bus_icache_arburst, bus_icache_rresp;
 
     assign io_master_awvalid = bus_master_awvalid;
     assign io_master_awid    = bus_master_awid;
@@ -635,6 +632,17 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
     assign bus_master_rlast  = io_master_rlast;
     assign io_master_rready = bus_master_rready;
 
+    assign io_slave_awready = 1'b0;
+    assign io_slave_wready  = 1'b0;
+    assign io_slave_bvalid  = 1'b0;
+    assign io_slave_bid     = 4'b0;
+    assign io_slave_bresp   = 2'b0;
+    assign io_slave_arready = 1'b0;
+    assign io_slave_rvalid  = 1'b0;
+    assign io_slave_rid     = 4'b0;
+    assign io_slave_rdata   = 32'b0;
+    assign io_slave_rresp   = 2'b0;
+    assign io_slave_rlast   = 1'b0;
 
 
     ysyx_26040135_AXI4_Xbar u_xbar (
@@ -744,18 +752,6 @@ XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
             .clock (clock),
             .reset (reset)
     );
-
-    assign io_slave_awready = 1'b0;
-    assign io_slave_wready  = 1'b0;
-    assign io_slave_bvalid  = 1'b0;
-    assign io_slave_bid     = 4'b0;
-    assign io_slave_bresp   = 2'b0;
-    assign io_slave_arready = 1'b0;
-    assign io_slave_rvalid  = 1'b0;
-    assign io_slave_rid     = 4'b0;
-    assign io_slave_rdata   = 32'b0;
-    assign io_slave_rresp   = 2'b0;
-    assign io_slave_rlast   = 1'b0;
 
 
 `ifdef SIM
@@ -867,8 +863,11 @@ module ysyx_26040135_AXI_IFU (
     always @(posedge clock or posedge reset) begin
         if(reset) begin
             state <= IDLE;
+`ifdef NPC_SIM
+            pc <= 32'h80000000;
+`else
             pc <= 32'h30000000;
-
+`endif
             out_instr <= '0;
             out_valid <= 1'b0;  
 
@@ -1533,6 +1532,67 @@ module ysyx_26040135_EXU (
     reg taken_save;
 
 
+    // ------------------------ 控制RAW阻塞的相关信号  
+    wire read = lw_save | lh_save | lb_save | lbu_save | lhu_save;
+    wire write = sw_save | sh_save | sb_save;
+    assign is_ls = read | write;
+    wire exception = exception_0_save | exception_1_save | exception_2_save;
+    wire is_nlwb = beq_save | bne_save | blt_save | bge_save | bltu_save | bgeu_save | ecall_save | ebreak_save | fence_i_save | mret_save | exception;
+
+    // rs 读寄存器相关
+    wire nrs = jal_save | lui_save | auipc_save | fence_i_save | ecall_save | ebreak_save | exception;  // 这几个不需要读取, 没有gpr依赖问题
+    wire r_type = add_save | sub_save | sll_save | slt_save | sltu_save | xor_inst_save | srl_save | sra_save | or_inst_save | and_inst_save;
+    wire s_type = sb_save | sh_save | sw_save;
+    wire b_type = beq_save | bne_save | blt_save | bge_save | bltu_save | bgeu_save;
+    wire rsb_type = r_type | s_type | b_type;   // 要读rs1 和 rs2 的
+    wire single_rs = ~rsb_type & ~nrs;    // ⭐: 注意, 这个是会有变化的, 如果其他类型支持的instr增加, 就不一定对了
+
+    // gpr_read_valid = 没有 RAW 冒险 (注意: 不读 GPR 的指令也必须为 1, 否则会卡死)
+    wire gpr_read_valid = !((rsb_type && (rd_list[rs1_save] || rd_list[rs2_save])) || (single_rs && rd_list[rs1_save]));   // 会读gpr且gpr存在io前后依赖问题
+
+    wire [4:0] shamt_r = rdata2[4:0];
+    wire [4:0] shamt_i = imm_save[4:0];
+    wire [31:0] add1 = (auipc_save | jal_save | blt_save | bltu_save | bge_save | bgeu_save | bne_save | beq_save) ? pc_save : rdata1;
+    wire [31:0] add2 = add_save ? rdata2 : imm_save;  
+    wire [31:0] add_rst_w = add1 + add2;      // ⭐
+    wire [31:0] sub_rst  = rdata1 - rdata2;
+    wire [31:0] xor_rst  = rdata1 ^ rdata2;
+    wire [31:0] xori_rst = rdata1 ^ imm_save;
+    wire [31:0] or_rst   = rdata1 | rdata2;
+    wire [31:0] ori_rst  = rdata1 | imm_save;
+    wire [31:0] and_rst  = rdata1 & rdata2;
+    wire [31:0] andi_rst = rdata1 & imm_save;
+
+    reg cmp_lt;
+    reg cmp_eq;
+    reg cmp_ltu;
+    
+    wire [31:0] slt_rst   = {31'b0, cmp_lt};
+    wire [31:0] sltu_rst  = {31'b0, cmp_ltu};
+    wire [31:0] slti_rst  = {31'b0, ($signed(rdata1) < $signed(imm_save))};
+    wire [31:0] sltiu_rst = {31'b0, (rdata1 < imm_save)};
+
+
+    wire [31:0] sll_rst   = rdata1 << shamt_r;
+    wire [31:0] slli_rst  = rdata1 << shamt_i;
+    wire [31:0] srl_rst   = rdata1 >> shamt_r;
+    wire [31:0] srli_rst  = rdata1 >> shamt_i;
+    wire [31:0] sra_rst   = $signed(rdata1) >>> shamt_r;
+    wire [31:0] srai_rst  = $signed(rdata1) >>> shamt_i;
+
+    reg [31:0] csrr_wb;
+    reg [2:0] csrr_wb_en;
+
+    reg [31:0] pc_next_dft;
+    reg [31:0] add_rst_w_save;
+
+    wire br_taken = (blt_save  &  cmp_lt) |
+                    (beq_save  &  cmp_eq) |
+                    (bne_save  & ~cmp_eq) |
+                    (bge_save  & ~cmp_lt) |
+                    (bltu_save &  cmp_ltu)|
+                    (bgeu_save & ~cmp_ltu);
+
 
     always @(*) begin   // 这个在没in握手的时候就完成, 握手时用csr_rst_save锁存
         case(imm[11:0])
@@ -1809,58 +1869,7 @@ module ysyx_26040135_EXU (
 `endif
     end 
 
-    // ------------------------ 控制RAW阻塞的相关信号  
-    wire read = lw_save | lh_save | lb_save | lbu_save | lhu_save;
-    wire write = sw_save | sh_save | sb_save;
-    assign is_ls = read | write;
-    wire is_nlwb = beq_save | bne_save | blt_save | bge_save | bltu_save | bgeu_save | ecall_save | ebreak_save | fence_i_save | mret_save | exception;
-    wire exception = exception_0_save | exception_1_save | exception_2_save;
-
-    // rs 读寄存器相关
-    wire nrs = jal_save | lui_save | auipc_save | fence_i_save | ecall_save | ebreak_save | exception;  // 这几个不需要读取, 没有gpr依赖问题
-    wire r_type = add_save | sub_save | sll_save | slt_save | sltu_save | xor_inst_save | srl_save | sra_save | or_inst_save | and_inst_save;
-    wire s_type = sb_save | sh_save | sw_save;
-    wire b_type = beq_save | bne_save | blt_save | bge_save | bltu_save | bgeu_save;
-    wire rsb_type = r_type | s_type | b_type;   // 要读rs1 和 rs2 的
-    wire single_rs = ~rsb_type & ~nrs;    // ⭐: 注意, 这个是会有变化的, 如果其他类型支持的instr增加, 就不一定对了
-
-    // gpr_read_valid = 没有 RAW 冒险 (注意: 不读 GPR 的指令也必须为 1, 否则会卡死)
-    wire gpr_read_valid = !((rsb_type && (rd_list[rs1_save] || rd_list[rs2_save])) || (single_rs && rd_list[rs1_save]));   // 会读gpr且gpr存在io前后依赖问题
-
-
-
-
-
     // ------------------------ EX阶段的组合计算逻辑(EX)    ⭐: 这里用来计算的信号已经全部是寄存器信号了, 所以不会有向前的组合路径延伸
-
-    wire [4:0] shamt_r = rdata2[4:0];
-    wire [4:0] shamt_i = imm_save[4:0];
-    wire [31:0] add1 = (auipc_save | jal_save | blt_save | bltu_save | bge_save | bgeu_save | bne_save | beq_save) ? pc_save : rdata1;
-    wire [31:0] add2 = add_save ? rdata2 : imm_save;  
-    wire [31:0] add_rst_w = add1 + add2;      // ⭐
-    wire [31:0] sub_rst  = rdata1 - rdata2;
-    wire [31:0] xor_rst  = rdata1 ^ rdata2;
-    wire [31:0] xori_rst = rdata1 ^ imm_save;
-    wire [31:0] or_rst   = rdata1 | rdata2;
-    wire [31:0] ori_rst  = rdata1 | imm_save;
-    wire [31:0] and_rst  = rdata1 & rdata2;
-    wire [31:0] andi_rst = rdata1 & imm_save;
-
-    wire [31:0] slt_rst   = {31'b0, cmp_lt};
-    wire [31:0] sltu_rst  = {31'b0, cmp_ltu};
-    wire [31:0] slti_rst  = {31'b0, ($signed(rdata1) < $signed(imm_save))};
-    wire [31:0] sltiu_rst = {31'b0, (rdata1 < imm_save)};
-
-
-    wire [31:0] sll_rst   = rdata1 << shamt_r;
-    wire [31:0] slli_rst  = rdata1 << shamt_i;
-    wire [31:0] srl_rst   = rdata1 >> shamt_r;
-    wire [31:0] srli_rst  = rdata1 >> shamt_i;
-    wire [31:0] sra_rst   = $signed(rdata1) >>> shamt_r;
-    wire [31:0] srai_rst  = $signed(rdata1) >>> shamt_i;
-
-    reg [31:0] csrr_wb;
-    reg [2:0] csrr_wb_en;
     
 
     always @(*) begin
@@ -1935,12 +1944,6 @@ module ysyx_26040135_EXU (
 
     end
 
-    reg [31:0] pc_next_dft;
-    reg [31:0] add_rst_w_save;
-    reg cmp_lt;
-    reg cmp_eq;
-    reg cmp_ltu;
-
     always @(posedge clock) begin
         if(state == EX) begin
             add_rst_w_save <= add_rst_w;
@@ -1953,12 +1956,6 @@ module ysyx_26040135_EXU (
 
 
 
-    wire br_taken = (blt_save  &  cmp_lt) |
-                    (beq_save  &  cmp_eq) |
-                    (bne_save  & ~cmp_eq) |
-                    (bge_save  & ~cmp_lt) |
-                    (bltu_save &  cmp_ltu)|
-                    (bgeu_save & ~cmp_ltu);
 
     always @(*) begin
         pc_flush = ({32{jalr_save }} & {add_rst_w_save[31:1], 1'b0}) |
@@ -2393,201 +2390,144 @@ endmodule
 
 
 /* ==================== vsrc/compo/icache.v ==================== */
-/*
-根据上述流程, 实现一个简单的icache, 块大小为4B, 共16个cache块. 
-⭐: 本icache 只向 FLASH 和 SDRAM 提供缓存, 如果在其他空间, 则不调用缓存, 直接将指令沿着总线向下传递
-Flash	              0x3000_0000~0x3fff_ffff    
-SDRAM	              0xa000_0000~0xbfff_ffff
-
-⭐: 实现时, 建议将相关参数实现成可配置的, 以便于后续评估不同配置参数的性能表现. 实现后, 尝试评估其性能表现.
-
-IFU向icache发送取指请求
-
-icache获得取指请求的地址后, 根据index部分索引出一个cache块, 判断其tag与请求地址的tag是否相同, 并检查该cache块是否有效. 若同时满足上述条件, 则命中, 跳转到第5步
-
-通过总线在DRAM中读出请求所在的数据块
-
-将该数据块填入相应cache块中, 更新元数据
-
-向IFU返回取出的指令
-
-⭐: 增加有关icache的 perf counter:
-icache 的 hit数 和 miss数
-icache 的 hit的CPI 和 miss的CPI
-
-
-------------------------------------------------------------------------------------------------
-⭐ 支持任意块大小(2 的幂, >= 4 字节):
-    真正要调的参数只有 ICACHE_LINE_BYTES(块大小, 字节) 和 ICACHE_LINE_AMT(块数),
-    offset/index/tag 的位宽和"一行几个 32 位字"全部推出来 -> 换块大小只改一个参数。
-
-   块 > 4B 时:
-     - 取的是**整行**: 用突发读(arlen = 一行几个字 - 1, arburst = INCR), 一拍收一个 32 位字,
-       按拍号填进行里, 收到 rlast 才把 valid 置起来;
-     - 返回给 IFU 时, 用地址里的 offset 从行里**选出**它要的那 32 位。
-   块 = 4B 时这两件事都退化成原来的行为: arlen=0(单拍), 行里只有 1 个字, 选出来就是它本身。
-
-⭐: 支持burst传输
-2'b00 → FIXED
-2'b01 → INCR
-2'b10 → WRAP
-
-*/
-
-/*
-一定要把cache的优化流程弄的非常熟, 做基于统计的优化, 
-cache这里的 block, set-associative, agorithm(替换算法), 时序优化减少hit-time, multi_level, write_buf, 总面积 的 优化永远都是重点
-cache一定是关键路径
-
-一定要熟用cachesim
-烂熟 统计->优化->统计->优化 的流程
-*/
-
 module ysyx_26040135_AXI_ICACHE (
 
-    input clock, 
+    input clock,
     input reset,
 
-    input fetch_valid,
-    output logic instr_valid,   
+    input  fetch_valid,
+    output logic instr_valid,
     output logic [31:0] instr,
-    output logic [1:0] fetch_error,
-    input [31:0] fetch_addr,
+    output logic [1:0]  fetch_error,
+    input  [31:0] fetch_addr,
 
-    output  logic [31:0] mbus_araddr,
-    output  logic [3:0]  mbus_arid,
-    output  logic [7:0]  mbus_arlen,
-    output  logic [2:0]  mbus_arsize,
-    output  logic [1:0]  mbus_arburst,
-    output  logic        mbus_arvalid,
-    input   logic        mbus_arready,
-    input   logic [31:0] mbus_rdata,
-    input   logic [3:0]  mbus_rid,
-    input   logic [1:0]  mbus_rresp,
-    input   logic        mbus_rlast,
-    input   logic        mbus_rvalid,
-    output  logic        mbus_rready,
+    output logic [31:0] mbus_araddr,
+    output logic [3:0]  mbus_arid,
+    output logic [7:0]  mbus_arlen,
+    output logic [2:0]  mbus_arsize,
+    output logic [1:0]  mbus_arburst,
+    output logic        mbus_arvalid,
+    input  logic        mbus_arready,
 
-    input icache_flush
+    input  logic [31:0] mbus_rdata,
+    input  logic [3:0]  mbus_rid,
+    input  logic [1:0]  mbus_rresp,
+    input  logic        mbus_rlast,
+    input  logic        mbus_rvalid,
+    output logic        mbus_rready,
 
+    input  icache_flush
 );
 
-    `define ysyx_26040135_ICACHE_LINE_BYTES 16    // 对应 OFFSET
-    `define ysyx_26040135_ICACHE_LINE_AMT 8    // 对应 INDEX
+    `define ysyx_26040135_ICACHE_LINE_BYTES 16      // 对应 OFFSET
+    `define ysyx_26040135_ICACHE_LINE_AMT   8       // 对应 INDEX
 
     parameter ICACHE_LINE_BYTES = `ysyx_26040135_ICACHE_LINE_BYTES;
     parameter ICACHE_LINE_AMT   = `ysyx_26040135_ICACHE_LINE_AMT;
 
-    localparam OFFSET_LEN      = $clog2(ICACHE_LINE_BYTES);     // 块内偏移位数
-    localparam INDEX_LEN       = $clog2(ICACHE_LINE_AMT);       // 块索引位数
-    localparam TAG_LEN         = 32 - INDEX_LEN - OFFSET_LEN;  // 标签位数
+    localparam OFFSET_LEN      = $clog2(ICACHE_LINE_BYTES);
+    localparam INDEX_LEN       = $clog2(ICACHE_LINE_AMT);
+    localparam TAG_LEN         = 32 - INDEX_LEN - OFFSET_LEN;
 
-    localparam CACHE_LINE_BITS = ICACHE_LINE_BYTES * 8;         // 一行多少位
-    localparam LINE_WORDS      = ICACHE_LINE_BYTES / 4;         // 一行几个 32 位字 = 突发拍数
-
-    localparam BEAT_LEN        = (LINE_WORDS > 1) ? $clog2(LINE_WORDS) : 1;   // 表示突发拍数counter的位数
-
-    localparam [7:0] ARLEN     = 8'(LINE_WORDS - 1);           // AXI 的 arlen = 拍数 - 1
+    localparam CACHE_LINE_BITS = ICACHE_LINE_BYTES * 8;
+    localparam LINE_WORDS      = ICACHE_LINE_BYTES / 4;        // 突发拍数
+    localparam BEAT_LEN        = (LINE_WORDS > 1) ? $clog2(LINE_WORDS) : 1;   // beat计数信号需要多长
+    localparam [7:0] ARLEN     = 8'(LINE_WORDS - 1);    // arlen设置成 n-1
 
 
-
-    logic [CACHE_LINE_BITS-1:0] icache [0:ICACHE_LINE_AMT-1];     // icache
-
-    logic [TAG_LEN-1:0]         tag    [0:ICACHE_LINE_AMT-1];
+    logic [CACHE_LINE_BITS-1:0] icache [0:ICACHE_LINE_AMT-1];
+    logic [TAG_LEN-1:0]         tag    [0:ICACHE_LINE_AMT-1];    // 不同tag相同index都可以占据同一个set
     logic                       valid  [0:ICACHE_LINE_AMT-1];
 
+    logic [1:0]            rresp_save;
+    logic [BEAT_LEN-1:0]   beat;
 
-    logic [1:0]  rresp_save;
-    logic [BEAT_LEN-1:0] beat;              // 突发读收counter
-
-
-
-// 下面的这些都是从fetch_addr开始的, fetch_addr是连着pc(reg)的, bus,araddr在ifu访存(icache)期间不会改变
-
-    logic [TAG_LEN-1:0]   current_tag;
-    logic [INDEX_LEN-1:0] current_index;
-    logic [31:0]          current_word;     // 行内第几个 32 位字
+    logic [TAG_LEN-1:0]    current_tag;       // 每个set要存下来一个tag来说明现在是哪个tag的这个index占据此set
+    logic [INDEX_LEN-1:0]  current_index;     // index是用来判断 选取/存储到 哪个set的
+    logic [31:0]           current_word;
 
     assign current_tag   = fetch_addr[31:INDEX_LEN+OFFSET_LEN];
     assign current_index = fetch_addr[INDEX_LEN+OFFSET_LEN-1:OFFSET_LEN];
-    assign current_word  = 32'(fetch_addr[OFFSET_LEN-1:0]) >> 2;   // 显式零扩展到 32 位再移位
+    assign current_word  = 32'(fetch_addr[OFFSET_LEN-1:0]) >> 2;
 
-    // 突发读的起始地址
-    wire [31:0] line_addr = {fetch_addr[31:OFFSET_LEN], {OFFSET_LEN{1'b0}}};
+    wire [31:0] line_addr = {fetch_addr[31:OFFSET_LEN], {OFFSET_LEN{1'b0}}};   // 突发的读的起始地址 offset对齐
 
+    // 数组读取使用连续赋值，组合块只读取选出的结果。
+    wire [TAG_LEN-1:0] lookup_tag;
+    wire               lookup_valid;
+    wire [31:0]        lookup_instr;
 
+    assign lookup_tag   = tag[current_index];
+    assign lookup_valid = valid[current_index];
+    assign lookup_instr = icache[current_index][current_word*32 +: 32];
 
-    typedef enum logic [1:0]{ 
-        IDLE, MISS_AR, MISS_R
+    typedef enum logic [1:0] {
+        IDLE,
+        MISS_AR,
+        MISS_R
     } state_t;
+
     state_t state, next;
 
-
-
-    always @( posedge clock or posedge reset ) begin
-        if(reset) begin
+    always @(posedge clock or posedge reset) begin
+        if (reset) begin
             state <= IDLE;
             rresp_save <= 2'b00;
 
             for (int i = 0; i < ICACHE_LINE_AMT; i++) begin
-                valid[i]  <= 1'b0;   // 只需给valid请零即可, 全部设置成脏数据
+                valid[i] <= 1'b0;
             end
-
         end else begin
             state <= next;
 
-            if(state == IDLE && fetch_valid) begin
-                rresp_save <= 2'b00;  
+            if (state == IDLE && fetch_valid) begin
+                rresp_save <= 2'b00;
             end
 
-            if(state == MISS_AR) begin   // 清掉上一次访存的残留状态 
+            if (state == MISS_AR) begin
                 beat <= '0;
             end
 
-            if(icache_flush) begin   // 遇到fence.i了
+            if (icache_flush) begin
                 for (int i = 0; i < ICACHE_LINE_AMT; i++) begin
-                    valid[i]  <= 1'b0;   
+                    valid[i] <= 1'b0;
                 end
             end
 
+            if (state == MISS_R && mbus_rvalid) begin
+                if (mbus_rresp == 2'b00) begin
+                    icache[current_index][beat*32 +: 32] <= mbus_rdata;
 
-            // burst每一拍
-            if(state == MISS_R && mbus_rvalid) begin
-                if(mbus_rresp == 2'b00) begin
-                    icache[current_index][beat*32 +: 32] <= mbus_rdata;     // ⭐
-
-                    if(mbus_rlast) begin
-                        valid[current_index] <= 1'b1;   // 整行收齐了才算有效
+                    if (mbus_rlast) begin
+                        valid[current_index] <= 1'b1;
                         tag[current_index]   <= current_tag;
                     end
                 end else begin
                     rresp_save <= mbus_rresp;
                 end
+
                 beat <= mbus_rlast ? '0 : beat + 1'b1;
             end
-
         end
     end
 
     always @(*) begin
         next = state;
 
-        mbus_arvalid = 1'b0;
-        mbus_araddr = line_addr;
-        mbus_arid = 4'b0000;
-        mbus_arlen = ARLEN;   // burst拍
-        mbus_arsize = 3'b010;    // 每拍 4 字节
-        mbus_arburst = 2'b01;   // INCR: 地址递增突发  
-        mbus_rready = 1'b0;
+        mbus_arvalid = (state === MISS_AR);
+        mbus_rready  = (state === MISS_R) && (mbus_rvalid === 1'b1);
+        mbus_araddr  = line_addr;
+        mbus_arid    = 4'b0000;
+        mbus_arlen   = ARLEN;
+        mbus_arsize  = 3'b010;  // 每拍 4 字节
+        mbus_arburst = 2'b01;   // INCR
 
-
-        instr_valid = 1'b0;
         fetch_error = 2'b00;
         instr = 32'b0;
 
         case (state)
             IDLE: begin
-                if(fetch_valid) begin      // 首先tag要和当下同一个index的cache_line存储的tag要一样, 其次要valid (是干净数据)
+                if(fetch_valid) begin
                     if(fetch_addr[1:0] != 2'b00) begin
                         instr_valid = 1'b1;
                         fetch_error = 2'b01;
@@ -2596,39 +2536,38 @@ module ysyx_26040135_AXI_ICACHE (
                         instr_valid = 1'b1;
                         fetch_error = 2'b10;
                     end
-                    else if(current_tag == tag[current_index] && valid[current_index] == 1'b1) begin    // cache hit
+                    else if(current_tag == lookup_tag && lookup_valid == 1'b1) begin    // cache hit
                         instr_valid = 1'b1;
-                        instr = icache[current_index][current_word*32 +: 32]; 
+                        instr = lookup_instr; 
                     end else begin
+                        instr_valid = 1'b0;
                         next = MISS_AR;     // cache miss
                     end
+                end else begin
+                    instr_valid = 1'b0;
                 end
             end
-
-
             MISS_AR: begin
-                mbus_arvalid = 1'b1;
-                if(mbus_arready) begin
+                instr_valid = 1'b0;
+                if (mbus_arready) begin
                     next = MISS_R;
                 end
             end
 
             MISS_R: begin
-                if(mbus_rvalid) begin
-                    mbus_rready = 1'b1;
-                    if(mbus_rlast) begin
-                        next = IDLE;   // 这里icache处理完cache miss, 直接回到IDLE去读一遍给IFU
-                    end 
+                instr_valid = 1'b0;
+                if(mbus_rvalid && mbus_rlast) begin
+                    next = IDLE;   // 这里icache处理完cache miss, 直接回到IDLE去读一遍给IFU
                 end
             end
 
-            default: ;
-
+            default: begin
+                instr_valid = 1'b0;
+            end
         endcase
     end
 
 endmodule
-
 /* ==================== vsrc/compo/clint.v ==================== */
 
 module ysyx_26040135_AXI_CLINT (

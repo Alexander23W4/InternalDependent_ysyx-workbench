@@ -9,3 +9,16 @@ Makefile脚本, 自动cat vsrc_dut 到 _syn_rtl-> top
 
 ----------------------------------------------------------------------
 
+搞清楚所有的ysyxsoc代码, 特别是sdram
+
+搞清楚所有的am代码, 特别是链接脚本
+
+搞清楚cpu的icache
+
+搞清楚ysyxsoc+cpu接入nvboard
+
+搞清楚rtthread_os里面增加的代码以及yield_os以及上下文切换(context exchange)相关am代码
+
+
+
+

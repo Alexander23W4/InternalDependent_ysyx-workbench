@@ -1,2 +1,6 @@
-build/
-out/
+/mill
+/out
+*.class
+*.log
+patch/firtool/
+

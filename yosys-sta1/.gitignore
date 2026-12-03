@@ -1,4 +1,7 @@
 bin/
 /pdk/
-result
+/result
 *.log
+**/*.vvp
+**/*.elf
+**/*.netlist.v

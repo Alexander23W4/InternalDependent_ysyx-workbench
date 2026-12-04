@@ -25,23 +25,24 @@ MAINARGS_PLACEHOLDER = the_insert-arg_rule_in_Makefile_will_insert_mainargs_here
 CFLAGS += -DMAINARGS_MAX_LEN=$(MAINARGS_MAX_LEN) -DMAINARGS_PLACEHOLDER=$(MAINARGS_PLACEHOLDER)
 
 
-NVBOARD_ENABLE ?= 0
+# ========================================================================================================
+
+NVBOARD_ENABLE ?= 1
 
 # 把 ysyxSoC 接进 NVBoard 的那个仿真工程(顶层 ysyxSoCFull)
-NVBOARD_SIM_HOME ?= $(AM_HOME)/../VerTest/nvbtest_soc
-NVBOARD_TOP      ?= ysyxSoCFull
-NVBOARD_EXE       = $(NVBOARD_SIM_HOME)/build/$(NVBOARD_TOP)
+NVBOARD_HOME ?= $(AM_HOME)/../nvbaord
+NVBOARD_SIM_HOME ?= $(NVBOARD_HOME)/nvbtest_soc
+NVBOARD_TOP ?= ysyxSoCFull
+NVBOARD_EXE = $(NVBOARD_SIM_HOME)/build/$(NVBOARD_TOP)
 
 -include $(NPC_HOME)/Makefile
 -include $(NVBOARD_HOME)/Makefile
-
-# CFLAGS += -falign-loops=$(ICACHE_LINE_BYTES)
 
 update-nvboard:
 	@echo "===================================== Update NVBoard ====================================="
 	$(MAKE) -C $(NVBOARD_SIM_HOME) $(if $(IMAGE),IMAGE=$(abspath $(IMAGE).bin))
 
-# update 仿真 npc -> C++
+
 update-npc:
 	@echo "===================================== Update NPC ====================================="
 	$(MAKE) -C $(NPC_HOME) clean_npc 
@@ -64,8 +65,7 @@ image: image-dep
 	@$(OBJCOPY) -S -O binary $(IMAGE).elf $(IMAGE).bin
 
 
-# ⭐⭐ run: 按 NVBOARD_ENABLE 走两条路
-#     两条路都是"先把仿真器更新好, 再把 AM 生成的 $(IMAGE).bin 喂给它"
+# 更新对应的仿真器 + 传递make命令 + 传递IMAGE
 ifeq ($(NVBOARD_ENABLE),1)
 run: insert-arg update-nvboard
 	@echo "================================= RUN NVBOARD SIMULATION ====================================="

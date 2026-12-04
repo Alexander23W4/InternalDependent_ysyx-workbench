@@ -75,3 +75,4 @@ make ARCH=riscv32e-ysyxSoC run
 
 拷过来的ysyx_workbench 要把名字改成 InternalDependent_ysyx-workbench 原来的IDyw 要改一下名字避免冲突
 
+必须要拉取测试一下是否能够正常运行, 模拟一下上述过程

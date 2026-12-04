@@ -28,6 +28,7 @@ VERILATOR_CFLAGS += -MMD --build -cc \
 				-Wno-UNUSEDSIGNAL -Wno-DECLFILENAME -Wno-VARHIDDEN \
 				-Wno-TIMESCALEMOD -Wno-MULTITOP -Wno-fatal
 
+
 BUILD_DIR = ./build
 OBJ_DIR = $(BUILD_DIR)/obj_dir
 BIN = $(BUILD_DIR)/$(TOPNAME)
@@ -42,20 +43,18 @@ SRC_AUTO_BIND = $(abspath $(BUILD_DIR)/auto_bind.cpp)
 $(SRC_AUTO_BIND): $(NXDC_FILES)
 	python3 $(NVBOARD_HOME)/scripts/auto_pin_bind.py $^ $@
 
+
 # ---- RTL: ysyxSoCFull(顶层) + NPC CPU + ysyxSoC 的各个外设 ----
 VSRCS  = $(YSYXSOC)/build/ysyxSoCFull.v
-VSRCS += $(NPC)/vsrc/ysyx_26040135.sv
-VSRCS += $(NPC)/vsrc/axi/axi4.sv \
-         $(NPC)/vsrc/axi/axi_ifu.sv \
-         $(NPC)/vsrc/axi/axi_lsu.sv \
-         $(NPC)/vsrc/axi/axi4_xbar.sv
-VSRCS += $(shell find $(NPC)/vsrc/compo -type f -name "*.v")
+VSRCS += $(NPC)/build/ysyx_26040135.v
 VSRCS += $(shell find $(YSYXSOC)/perip -type f \( -name "*.v" -o -name "*.sv" \))
+
 
 # ---- C++: 自己的仿真主程序 + auto_bind (+ NVBoard 的库) ----
 CSRCS  = $(abspath ./csrc/main.cpp)
 CSRCS += $(abspath ./csrc/mem.cpp)
 CSRCS += $(SRC_AUTO_BIND)
+
 
 # NVBoard 的编译规则 / 链接参数
 include $(NVBOARD_HOME)/scripts/nvboard.mk

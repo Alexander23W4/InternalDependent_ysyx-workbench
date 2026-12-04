@@ -9,17 +9,6 @@ Makefile脚本, 自动cat vsrc_dut 到 _syn_rtl-> top
 
 ----------------------------------------------------------------------
 
-⭐⭐⭐: 提交CI测试之前必须做好所有可和准备工作, 特别是 debug工具必须能够正常使用   包括 nemu 和 npc
-
-搞清楚所有的ysyxsoc代码, 特别是sdram
-
-搞清楚所有的am代码, 特别是链接脚本
-
-搞清楚cpu的icache
-
-搞清楚ysyxsoc+cpu接入nvboard
-
-搞清楚rtthread_os里面增加的代码以及yield_os以及上下文切换(context exchange)相关am代码
 
 
 
@@ -73,6 +62,24 @@ make ARCH=riscv32e-ysyxSoC run
 
 应对考核:
 
+⭐: 静态task (提交CI测试之前务必全部夯实并完成)
+所有的 nemu npc npc-nvboard 的Make构建流程必须非常清晰
+
+对于am, risv32-nemu   riscv32e-npc   riscv32e-ysyxSoC  这3个ARCH的am必须非常清晰
+对于am其他的代码非常清晰
+
+对于nemu, npc, ysyxSoC   Verilator(npc, nvboard) 和 iverilog仿真环境的C代码必须非常熟悉
+对于rtthread的代码, 必须非常熟悉, 并且结合相应的am代码
+
+对于am-kernel 有哪些测试代码, 必须非常熟悉
+
+提交CI测试之前必须做好所有可和准备工作, 特别是 debug工具必须能够正常使用   包括 nemu 和 npc
+
+
+⭐: 动态task
 拷过来的ysyx_workbench 要把名字改成 InternalDependent_ysyx-workbench 原来的IDyw 要改一下名字避免冲突
 
 必须要拉取测试一下是否能够正常运行, 模拟一下上述过程
+
+
+⭐: 提交CI测试

@@ -66,7 +66,11 @@ INCFLAGS = $(addprefix -I, $(INC_PATH)) \
            -I$(YSYXSOC)/perip/spi/rtl
 CXXFLAGS += $(INCFLAGS) -DTOP_NAME="\"V$(TOPNAME)\""
 
-$(BIN): $(VSRCS) $(CSRCS) $(NVBOARD_ARCHIVE)
+# 因为要用npc/build的整合版本cpu, 所以要重新跑 npc 的 make verilog 构建
+syn_npc:
+	$(MAKE) -C $(NPC) verilog
+
+$(BIN): syn_npc $(VSRCS) $(CSRCS) $(NVBOARD_ARCHIVE)
 	@rm -rf $(OBJ_DIR)
 	$(VERILATOR) $(VERILATOR_CFLAGS) \
 		--top-module $(TOPNAME) \

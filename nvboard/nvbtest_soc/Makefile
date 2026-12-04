@@ -38,7 +38,7 @@ default: $(BIN)
 $(shell mkdir -p $(BUILD_DIR))
 
 
-# ---- 约束文件 -> auto_bind.cpp ----
+# ---- 约束文件 constr/top.nxdc -> auto_bind.cpp ----
 SRC_AUTO_BIND = $(abspath $(BUILD_DIR)/auto_bind.cpp)
 $(SRC_AUTO_BIND): $(NXDC_FILES)
 	python3 $(NVBOARD_HOME)/scripts/auto_pin_bind.py $^ $@
@@ -50,7 +50,7 @@ VSRCS += $(NPC)/build/ysyx_26040135.v
 VSRCS += $(shell find $(YSYXSOC)/perip -type f \( -name "*.v" -o -name "*.sv" \))
 
 
-# ---- C++: 自己的仿真主程序 + auto_bind (+ NVBoard 的库) ----
+# ---- C++: 自己的仿真主程序 + auto_bind (+ NVBoard 的静态库  nvboard archive .a) ----
 CSRCS  = $(abspath ./csrc/main.cpp)
 CSRCS += $(abspath ./csrc/mem.cpp)
 CSRCS += $(SRC_AUTO_BIND)
@@ -60,9 +60,6 @@ CSRCS += $(SRC_AUTO_BIND)
 include $(NVBOARD_HOME)/scripts/nvboard.mk
 
 # verilator 的 include 路径:
-#   $(INC_PATH) 里已经有 NVBOARD_USR_INC(nvboard.h 在 nvboard/usr/include)
-#   -I$(NPC)                              -> ysyx_26040135.sv 里的 `include "vsrc/dpi-f.sv"
-#   -I.../uart16550/rtl, .../spi/rtl      -> 两个外设自己的 `include "xxx_defines.v"
 INCFLAGS = $(addprefix -I, $(INC_PATH)) \
            -I$(NPC) \
            -I$(YSYXSOC)/perip/uart16550/rtl \

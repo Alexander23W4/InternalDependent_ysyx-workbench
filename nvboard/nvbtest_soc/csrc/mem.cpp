@@ -1,17 +1,3 @@
-// ysyxSoC 的 Flash / MROM 内容提供者 (DPI-C)
-//
-// Flash 和 MROM 在 RTL 里都没有真正的存储体, 它们是反过来问仿真环境要数据的:
-//     ysyxSoC/perip/flash/flash.v : import "DPI-C" function void flash_read(input int addr, output int data);
-//     ysyxSoC/build/ysyxSoCFull.v : import "DPI-C" function void mrom_read (input int raddr, output int rdata);
-// 所以"把程序烧进去"只能在这里做。
-//
-// 逻辑和 npc/csrc/flash.c、npc/csrc/mrom.c 一致, 只是把那边依赖的 _All.h 去掉, 做成自包含的。
-//
-// ⭐ 地址语义 (重要):
-//   flash_read() 的 addr 是【相对 flash 基址的字节偏移】(不是绝对地址), flash[i] 对应 0x3000_0000+i;
-//   mrom_read()  的 addr 是【绝对地址】, 要减掉 MROM_BASE。
-//   两者都返回"对齐字"(小端), 窄访问该取哪几个字节由 CPU 自己按 addr[1:0] 抽。
-
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>

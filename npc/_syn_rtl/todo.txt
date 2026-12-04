@@ -9,10 +9,6 @@ Makefile脚本, 自动cat vsrc_dut 到 _syn_rtl-> top
 
 ----------------------------------------------------------------------
 
-
-
-
-
 CI流程的部分测试会通过nvboard与串口交互, 因此你需要确保你在CI环境启用了nvboard. 
 另外, 因为CI使用的nvboard是通过标准输入输出交互的, 你可能会发现在CI环境下出现一个字符输出多次的现象, 需要你自行解决.
 
@@ -48,10 +44,6 @@ make ARCH=riscv32e-npc run
 make ARCH=riscv32e-ysyxSoC run
 
 
-助教将会在你的代码中随机注入 3 个错误：
-- 软件、硬件和环境（包括构建脚本和仿真环境等）各 1 个；
-
-
 1. NEMU（至少应支持 rv32i） 成功跑通 microbench（test规模即可），并且可正常启动 RT-Thread，；
 2. NPC（至少应支持 rv32e）可以在 ysyx-soc 下正常启动 RT-Thread 并成功运行几条基础命令。
   1. NPC 需要接入 nvboard，能在 RT-Thread 上成功跑通 microbench（test规模即可）；
@@ -83,3 +75,10 @@ make ARCH=riscv32e-ysyxSoC run
 
 
 ⭐: 提交CI测试
+
+
+
+考核:
+ 
+助教将会在你的代码中随机注入 3 个错误：
+- 软件、硬件和环境（包括构建脚本和仿真环境等）各 1 个；

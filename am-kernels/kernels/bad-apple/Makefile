@@ -24,3 +24,5 @@ resources.S: $(VIDEO) $(AUDIO)
 
 # make ARCH=riscv32-nemu run
 # make ARCH=native run
+# make ARCH=riscv32e-npc run
+# make ARCH=riscv32e-ysyxsoc run

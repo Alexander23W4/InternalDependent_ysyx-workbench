@@ -1,4 +1,4 @@
-# ysyx Workbench
+# ysyx-workbench
 
 ## Overview
 

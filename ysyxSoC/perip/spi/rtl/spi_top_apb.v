@@ -2,16 +2,6 @@
 // for flash by skipping SPI transfers
 // `define FAST_FLASH
 
-/* 
- SPI master 的地址空间 0x1000_1000~0x1000_1fff 和 flash存储空间 0x3000_0000~0x3fff_ffff     
- 都映射到 ysyxSoC/perip/spi/rtl/spi_top_apb.v模块中的APB端口
-
-若目标地址落在flash存储空间, 则进入XIP模式. 在XIP模式中, SPI master的输入信号由相应状态机决定
-状态机依次往SPI master的设备寄存器中写入相应的值, 写入的值与flash_read()基本一致
-状态机轮询SPI master的完成标志, 等待SPI master完成数据传输
-状态机从SPI master的RX寄存器中读出flash返回的数据, 处理后通过APB返回, 并退出XIP模式
-*/
-
 // ---------------------------------------------------------------------------
 // 实现 XIP(eXecute In Place)的思路:
 //
@@ -30,6 +20,10 @@
 
 
 /*
+⭐ SPI控制器:
+ SPI master 的地址空间 0x1000_1000~0x1000_1fff 和 flash存储空间 0x3000_0000~0x3fff_ffff     
+ 都映射到 ysyxSoC/perip/spi/rtl/spi_top_apb.v模块中的APB端口
+
 第1拍：PSEL=1, PENABLE=0     → Setup
 第2拍：PSEL=1, PENABLE=1     → Access 保持
 数据和地址一直维持直到收到 pready
@@ -87,17 +81,22 @@ module spi_top_apb #(
  // APB -> xpi(flash)/spi -> Wishbone -> spi_top -> spi_signal
   wire [4:0]  spi_adr;
   wire [31:0] spi_dat_i;
-  wire [3:0]  spi_sel;
-  wire        spi_we;
-  wire        spi_stb;
-  wire        spi_cyc;
   wire [31:0] spi_dat_o;
-  wire        spi_ack;
-  wire        spi_err;
+
+  wire [3:0]  spi_sel;   // 字节使能
+  wire        spi_we;    // 0读 1写
+
+  wire        spi_stb;   // 表示当前这笔传输请求有效
+  wire        spi_cyc;   // 表示整个 Wishbone 总线周期有效。一个周期可以包含一笔或多笔传输
+
+  wire        spi_ack;   // 当前这笔 Wishbone 读写正常完成
+  wire        spi_err;   // 当前这笔 Wishbone 读写以错误结束
+
 
   spi_top u0_spi_top (
     .wb_clk_i(clock),
     .wb_rst_i(reset),
+
     .wb_adr_i(spi_adr),
     .wb_dat_i(spi_dat_i),
     .wb_dat_o(spi_dat_o),
@@ -107,7 +106,7 @@ module spi_top_apb #(
     .wb_cyc_i(spi_cyc),
     .wb_ack_o(spi_ack),
     .wb_err_o(spi_err),
-    .wb_int_o(spi_irq_out),
+    .wb_int_o(spi_irq_out),   // SPI 控制器的中断请求 常见用途是在启用中断时通知 CPU 串行传输完成
 
     .ss_pad_o(spi_ss),
     .sclk_pad_o(spi_sck),
@@ -160,6 +159,7 @@ module spi_top_apb #(
     S_RXLAT = 4'd8,   // 采样 RX_0
     S_UNSS  = 4'd9,   // 写 SS = 0, 放开片选
     S_DONE  = 4'd10;  // 把数据交给 APB
+
 
   reg [3:0]  state;
   reg [3:0]  next;
@@ -216,10 +216,32 @@ module spi_top_apb #(
   always @(*) begin
     next = state;
 
+    xip_adr = REG_RX0;
+    xip_dat = 32'b0;
+    xip_we  = 1'b0;
+    xip_req = 1'b0;                 // 默认不发访问, 只在下面这些状态拉高一拍
+
     case(state)
       S_IDLE: begin
-        if()
+        if(xip_sel && in_psel && !in_penable && !in_pwrite) begin
+          next = S_DIV
+        end
       end
+      S_DIV: begin
+        xip_adr = REG_DIV;
+        xip_dat = 32'd1;
+        xip_ew = 1'b1;
+        xip_req = 1'b1;
+        next = S_SS;
+      end
+      S_SS: begin
+        xip_adr = REG_SS;
+        xip_dat = 32'd1;
+        xip_ew = 1'b1;
+        xip_req = 1'b1;
+        next = S_TX1
+      end
+
 
     endcase
   end

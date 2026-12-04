@@ -1,6 +1,6 @@
 #include <am.h>
 #include <nemu.h>
-// can not find outb? use:   grep -r "outb" ~/InternalDependent_ysyx-workbench
+// can not find outb? use:   grep -r "outb" ~/ysyx-workbench
 /*
   How large is the stack defined in AM:
 

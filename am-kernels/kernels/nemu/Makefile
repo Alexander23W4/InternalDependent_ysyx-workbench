@@ -31,4 +31,4 @@ restore_config:
 .PHONY: all save_config build_am restore_config
 
 
-# make ARCH=riscv32-nemu mainargs=~/InternalDependent_ysyx-workbench/am-kernels/kernels/hello/build/hello-riscv32-nemu.bin
+# make ARCH=riscv32-nemu mainargs=~/ysyx-workbench/am-kernels/kernels/hello/build/hello-riscv32-nemu.bin

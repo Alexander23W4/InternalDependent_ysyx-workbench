@@ -1,5 +1,5 @@
 
-/home/wang/InternalDependent_ysyx-workbench/am-kernels/tests/cpu-tests/build/movsx-minirv-npc.elf:     file format elf32-littleriscv
+/home/wang/ysyx-workbench/am-kernels/tests/cpu-tests/build/movsx-minirv-npc.elf:     file format elf32-littleriscv
 
 
 Disassembly of section .text:

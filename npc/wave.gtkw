@@ -2,10 +2,10 @@
 [*] GTKWave Analyzer v3.3.104 (w)1999-2020 BSI
 [*] Wed Dec  2 10:09:07 2026
 [*]
-[dumpfile] "/home/wang/InternalDependent_ysyx-workbench/npc/wave.vcd"
+[dumpfile] "/home/wang/ysyx-workbench/npc/wave.vcd"
 [dumpfile_mtime] "Wed Dec  2 10:09:01 2026"
 [dumpfile_size] 703357
-[savefile] "/home/wang/InternalDependent_ysyx-workbench/npc/wave.gtkw"
+[savefile] "/home/wang/ysyx-workbench/npc/wave.gtkw"
 [timestart] 6772
 [size] 2072 1135
 [pos] -1 -1

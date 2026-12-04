@@ -2,10 +2,10 @@
 [*] GTKWave Analyzer v3.3.104 (w)1999-2020 BSI
 [*] Wed Nov 11 09:33:21 2026
 [*]
-[dumpfile] "/home/wang/InternalDependent_ysyx-workbench/npc/_formal/pipeline_test/engine_0/trace.vcd"
+[dumpfile] "/home/wang/ysyx-workbench/npc/_formal/pipeline_test/engine_0/trace.vcd"
 [dumpfile_mtime] "Wed Nov 11 09:31:43 2026"
 [dumpfile_size] 648782
-[savefile] "/home/wang/InternalDependent_ysyx-workbench/npc/_formal/pipeline.gtkw"
+[savefile] "/home/wang/ysyx-workbench/npc/_formal/pipeline.gtkw"
 [timestart] 33
 [size] 2072 1135
 [pos] -51 -51

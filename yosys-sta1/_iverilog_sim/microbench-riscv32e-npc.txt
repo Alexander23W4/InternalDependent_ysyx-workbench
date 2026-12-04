@@ -1,5 +1,5 @@
 
-/home/wang/InternalDependent_ysyx-workbench/am-kernels/benchmarks/microbench/build/microbench-riscv32e-npc.elf:     file format elf32-littleriscv
+/home/wang/ysyx-workbench/am-kernels/benchmarks/microbench/build/microbench-riscv32e-npc.elf:     file format elf32-littleriscv
 
 
 Disassembly of section .text:

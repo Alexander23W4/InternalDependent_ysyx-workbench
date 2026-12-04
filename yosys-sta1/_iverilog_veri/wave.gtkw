@@ -2,8 +2,8 @@
 [*] GTKWave Analyzer v3.3.104 (w)1999-2020 BSI
 [*] Sun Nov 29 12:30:25 2026
 [*]
-[dumpfile] "/home/wang/InternalDependent_ysyx-workbench/yosys-sta1/_iverilog_veri/wave.vcd"
-[savefile] "/home/wang/InternalDependent_ysyx-workbench/yosys-sta1/_iverilog_veri/wave.gtkw"
+[dumpfile] "/home/wang/ysyx-workbench/yosys-sta1/_iverilog_veri/wave.vcd"
+[savefile] "/home/wang/ysyx-workbench/yosys-sta1/_iverilog_veri/wave.gtkw"
 [timestart] 0
 [size] 2072 1135
 [pos] -1 -1

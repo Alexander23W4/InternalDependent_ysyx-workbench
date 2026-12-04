@@ -1,5 +1,5 @@
 
-/home/wang/InternalDependent_ysyx-workbench/rt-thread-am/bsp/abstract-machine/build/rtthread-riscv32e-npc.elf:     file format elf32-littleriscv
+/home/wang/ysyx-workbench/rt-thread-am/bsp/abstract-machine/build/rtthread-riscv32e-npc.elf:     file format elf32-littleriscv
 
 
 Disassembly of section .text:

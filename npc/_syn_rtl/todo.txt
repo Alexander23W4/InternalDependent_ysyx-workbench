@@ -1,18 +1,3 @@
-
-Makefile脚本, 自动cat vsrc_dut 到 _syn_rtl-> top
-
-把vsrc的Interface展开
-
-把vsrc的整合成二元 可仿真  可综合   用宏(性能计数器和dpic等)
-
-然后把 C_npc 拿过来跑仿真, debug工具(difftest 波形) 和 综合
-
-----------------------------------------------------------------------
-
-CI流程的部分测试会通过nvboard与串口交互, 因此你需要确保你在CI环境启用了nvboard. 
-另外, 因为CI使用的nvboard是通过标准输入输出交互的, 你可能会发现在CI环境下出现一个字符输出多次的现象, 需要你自行解决.
-
-
 在助教环境中，完成自检，确定自己的代码可以在助教环境跑通  “一生一芯”B阶段结业考核：助教环境qemu镜像
 
 
@@ -27,18 +12,14 @@ CI流程的部分测试会通过nvboard与串口交互, 因此你需要确保你
 
 - 完成讲义 B 阶段以及之前阶段所要求的所有内容
 - 已经通过“一生一芯”给出的 CI 测试
-- NEMU 中讲义要求你开发的代码是你独立编写的，没有参考任何已有代码
-- AM 中讲义要求你开发的代码是你独立编写的，没有参考任何已有代码
-- NPC 中的代码是你独立编写的，没有参考任何已有代码
 - 在 NEMU 中可成功运行 RT-Thread
 - 在 NEMU 中可成功跑通 microbench（test规模即可）
 - 在 NPC 中可成功运行 RT-Thread，并在 RT-Thread 上可以运行 AM 程序
 - 在 NPC 需要接入 nvboard，能在 RT-Thread 上成功跑通 microbench（test规模即可）
 - NPC 已接入 SoC，让 ysyxSoC 将像素信息输出到 NVBoard，并在 NVBoard 上运行打字游戏和超级玛丽等游戏
-- NPC 中已经实现了总线、Cache、流水线，并且它们均在仿真过程中正确工作
 
 
-并检查讲义提及的所有 AM 程序目录下，是否能正确执行以下命令：
+并检查讲义提及的所有 AM 程序目录下，是否能正确执行以下命令: (所有AM程序在这3个环境下都要能够正确运行)
 make ARCH=riscv32-nemu run
 make ARCH=riscv32e-npc run
 make ARCH=riscv32e-ysyxSoC run

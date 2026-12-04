@@ -26,8 +26,6 @@ module apb_delayer(
   input  [31:0] in_pwdata,    // APB 写数据总线
   input  [3:0]  in_pstrb,     // 写字节掩码，控制 4 个字节是否写入
 
-  // ⭐ 下面这些输出全部由 always @(*) 过程赋值驱动, 所以必须声明成 output reg
-  //    (Verilog-2001 里 output 默认是 wire, 过程赋值会直接报 PROCASSWIRE 错误)
   
   output reg        in_pready,    // APB 传输准备好，表示当前传输已完成
   output reg [31:0] in_prdata,    // APB 读数据总线
@@ -42,6 +40,7 @@ module apb_delayer(
   output reg        out_pwrite,
   output reg [31:0] out_pwdata,
   output reg [3:0]  out_pstrb,
+
   input         out_pready,
   input  [31:0] out_prdata,
   input         out_pslverr

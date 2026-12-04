@@ -17,44 +17,5 @@ module bitrev (
   input  mosi,   
   output logic miso   // slave空闲时, 将MISO信号设置为高电平
 );
-  logic [7:0] buffer;
-  logic [3:0] bits;
-
-  typedef enum [1:0]{ 
-      IDLE, INPUT, OUTPUT
-  } state_t;
-  state_t state, next;
-
-  always @(*) begin
-    miso = 1'b1;
-    next = state;
-    case(state) 
-      IDLE: begin
-        if(ss) next = INPUT;
-      end
-
-      INPUT: begin
-        if(!ss) begin
-          next = IDLE;
-        end
-      end
-
-      OUTPUT: begin
-        if(!ss) begin
-          next = IDLE;
-        end
-      end
-    endcase
-  end
-
-  always @(posedge sck) begin
-    if(state == INPUT) begin
-      bits <= bits + 3'b001;
-      buffer <= buffer | (8'h01 << bits);
-    end
-    if(state == OUTPUT) begin
-      bits <= 3'b000;
-    end
-  end
 
 endmodule

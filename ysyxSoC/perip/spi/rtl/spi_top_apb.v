@@ -2,12 +2,9 @@
 // for flash by skipping SPI transfers
 // `define FAST_FLASH
 
-/*
-
- ysyxSoC中的Xbar已经将       
+/* 
  SPI master 的地址空间 0x1000_1000~0x1000_1fff 和 flash存储空间 0x3000_0000~0x3fff_ffff     
- 都映射到 ysyxSoC/perip/spi/rtl/spi_top_apb.v模块中的APB端口, 
- 也即, spi_top_apb.v模块中的APB端口能接收上述两段地址空间的请求, 你可以通过检查APB的目标地址区分它们.
+ 都映射到 ysyxSoC/perip/spi/rtl/spi_top_apb.v模块中的APB端口
 
 若目标地址落在flash存储空间, 则进入XIP模式. 在XIP模式中, SPI master的输入信号由相应状态机决定
 状态机依次往SPI master的设备寄存器中写入相应的值, 写入的值与flash_read()基本一致
@@ -31,6 +28,13 @@
 // 不定义时走真正的 XIP 状态机(慢, 但一个寄存器一个寄存器地打 SPI 时序)。
 // ---------------------------------------------------------------------------
 
+
+/*
+第1拍：PSEL=1, PENABLE=0     → Setup
+第2拍：PSEL=1, PENABLE=1     → Access 保持
+数据和地址一直维持直到收到 pready
+*/
+
 module spi_top_apb #(
   parameter flash_addr_start = 32'h30000000,
   parameter flash_addr_end   = 32'h3fffffff,
@@ -38,16 +42,23 @@ module spi_top_apb #(
 ) (
   input         clock,
   input         reset,
-  input  [31:0] in_paddr,
-  input         in_psel,
-  input         in_penable,
-  input  [2:0]  in_pprot,
-  input         in_pwrite,
-  input  [31:0] in_pwdata,
-  input  [3:0]  in_pstrb,
-  output        in_pready,
-  output [31:0] in_prdata,
-  output        in_pslverr,
+
+  input         in_psel,    // APB 选择信号，表示当前设备被选中
+  input         in_penable, // APB 使能信号，表示传输阶段有效
+
+  input  [2:0]  in_pprot,   // APB 保护位，通常用于权限/安全信息
+
+  input         in_pwrite,  // 1=写，0=读
+
+  input  [31:0] in_paddr,   // APB 地址总线
+
+  input  [31:0] in_pwdata,  // APB 写数据总线
+  input  [3:0]  in_pstrb,   // 写字节掩码，控制 4 个字节是否写入
+
+  output [31:0] in_prdata,  // APB 读数据总线
+
+  output        in_pready,  // APB 传输准备好，表示当前传输已完成
+  output        in_pslverr, // APB 错误标志，1 表示访问错误
 
   output                  spi_sck,
   output [spi_ss_num-1:0] spi_ss,
@@ -73,8 +84,7 @@ module spi_top_apb #(
   localparam [31:0] CTRL_GO     = 32'h00000100;
 
 
-
-  // spi_top 的输入: 正常模式由 APB 请求驱动, XIP 模式由状态机驱动
+ // APB -> xpi(flash)/spi -> Wishbone -> spi_top -> spi_signal
   wire [4:0]  spi_adr;
   wire [31:0] spi_dat_i;
   wire [3:0]  spi_sel;
@@ -152,6 +162,8 @@ module spi_top_apb #(
     S_DONE  = 4'd10;  // 把数据交给 APB
 
   reg [3:0]  state;
+  reg [3:0]  next;
+
   reg [31:0] xip_addr;      // 锁存的 flash 地址
   reg [31:0] xip_rdata;     // 读回来的 32 位数据
   reg        xip_ready;     // 数据已就绪
@@ -163,6 +175,7 @@ module spi_top_apb #(
   reg        xip_we;
   reg        xip_req;       // 只拉高一拍, 代表一次寄存器访问
 
+// 不是S_IDLE状态代表现在是XIP模式
   wire xip_busy = (state != S_IDLE);
 
   assign spi_adr   = xip_busy ? xip_adr   : in_paddr[4:0];
@@ -174,14 +187,17 @@ module spi_top_apb #(
 
   // flash 只认 03h 读命令: 8 位命令 + 24 位地址
   wire [31:0] xip_cmd = {8'h03, xip_addr[23:0]};
+
   // 颗粒吐出来的是"低字节先出", 收完要翻一次字节序
   wire [31:0] rx_bswap = {spi_dat_o[7:0], spi_dat_o[15:8], spi_dat_o[23:16], spi_dat_o[31:24]};
+
 
   always @(*) begin
     xip_adr = REG_RX0;
     xip_dat = 32'b0;
     xip_we  = 1'b0;
     xip_req = 1'b0;                 // 默认不发访问, 只在下面这些状态拉高一拍
+
     case (state)
       S_DIV:  begin xip_adr = REG_DIV;  xip_dat = 32'd1;   xip_we = 1'b1; xip_req = 1'b1; end
       S_SS:   begin xip_adr = REG_SS;   xip_dat = 32'd1;   xip_we = 1'b1; xip_req = 1'b1; end
@@ -197,17 +213,31 @@ module spi_top_apb #(
     endcase
   end
 
+  always @(*) begin
+    next = state;
+
+    case(state)
+      S_IDLE: begin
+        if()
+      end
+
+    endcase
+  end
+
   always @(posedge clock or posedge reset) begin
     if (reset) begin
-      state        <= S_IDLE;
+      state <= S_IDLE;
+
       xip_addr     <= 32'b0;
       xip_rdata    <= 32'b0;
       xip_ready    <= 1'b0;
       poll_go_seen <= 1'b0;
       wr_err_seen  <= 1'b0;
+
     end else begin
       case (state)
         // APB 的 setup 阶段(psel=1, penable=0)代表一笔新事务的开始
+
         S_IDLE: begin
           xip_ready    <= 1'b0;
           poll_go_seen <= 1'b0;

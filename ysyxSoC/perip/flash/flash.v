@@ -4,6 +4,12 @@
 // https://www.winbond.com/hq/product/code-storage-flash-memory/serial-nor-flash/?__locale=zh
 
 // 这个模块包括SPI slave 和 flash内部的控制逻辑, 正常说是集成在flash芯片内部的逻辑
+
+// flash结构: Block -> Sector -> Page
+// flash的写这里不实现, 写flash是写0直接写, 写1要先读取整个Sector到RAM, 写RAM, 然后擦除Sector(这时全部变成1), 然后从RAAM写回到flash
+
+// flash不采用并行片间通信(类似SDRAM) 而是采用SPI/类SPI通信 是因为flash本身读取速度就满, 这么高的带宽完全是浪费
+
 module flash (
   input  sck,
   input  ss,

@@ -63,7 +63,15 @@ make ARCH=riscv32e-ysyxSoC run
 - 软件、硬件和环境（包括构建脚本和仿真环境等）各 1 个；
 
 
+1. NEMU（至少应支持 rv32i） 成功跑通 microbench（test规模即可），并且可正常启动 RT-Thread，；
+2. NPC（至少应支持 rv32e）可以在 ysyx-soc 下正常启动 RT-Thread 并成功运行几条基础命令。
+  1. NPC 需要接入 nvboard，能在 RT-Thread 上成功跑通 microbench（test规模即可）；
+  2. NPC 需要接入 nvboard，能在 RT-Thread 上成功运行贪吃蛇游戏 且 显示效果正常，并可通过键盘进行操作。
+  3. nvboard的图形化界面，必须支持通过飞书会议共享屏幕的方式进行展示，让助教可以清晰查看，不能通过拍屏或其他方式展示。
 
+-----------------------------------------------------------------------
 
+应对考核:
 
+拷过来的ysyx_workbench 要把名字改成 InternalDependent_ysyx-workbench 原来的IDyw 要改一下名字避免冲突
 

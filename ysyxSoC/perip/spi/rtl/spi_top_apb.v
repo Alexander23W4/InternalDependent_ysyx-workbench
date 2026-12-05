@@ -190,27 +190,27 @@ module spi_top_apb #(
       end
       S_DIV: begin
         xip_adr = REG_DIV;
-        xip_dat = 32'd1;
+        xip_dat = 32'd1;   // 分频除数是 (DIV+1) * 2   这里是 4分频
         xip_we = 1'b1;
         xip_req = 1'b1;
         next = S_SS;
       end
       S_SS: begin
-        xip_adr = REG_SS;
-        xip_dat = 32'd1;
+        xip_adr = REG_SS;  
+        xip_dat = 32'd1;   // flash接在第0根片选线上面  spi_ss[0] 拉低
         xip_we = 1'b1;
         xip_req = 1'b1;
         next = S_TX1;
       end
       S_TX1: begin
         xip_adr = REG_TX1;
-        xip_dat = {8'h03, xip_addr[23:0]}    // 03h 读命令: 8 位命令 + 24 位地址
+        xip_dat = {8'h03, xip_addr[23:0]};   // 03h 读命令: 8 位命令 + 24 位地址
         xip_we = 1'b1;
         xip_req = 1'b1;
         next = S_TX0;
       end
       S_TX0: begin    // 这里发xip_dat为0.  发送命令和地址后，控制器继续输出 32 个时钟，让 Flash 返回数据
-        xip_adr == REG_TX0;
+        xip_adr = REG_TX0;
         xip_we = 1'b1;
         xip_req = 1'b1;
         next = S_CTRL;
@@ -224,14 +224,14 @@ module spi_top_apb #(
       end
       S_POLL: begin
         xip_adr = REG_CTRL;
-        if(poll_go_seen) begin
+        if (poll_go_seen && !spi_dat_o[8]) begin
           next = S_RX;
         end
       end
-      S_RX: begin
+      S_RX: begin  // 这拍 REG_RX0
         next = S_RXLAT;
       end
-      S_RXLAT: begin
+      S_RXLAT: begin   // 这拍 REG_RX0
         next = S_UNSS;
       end
       S_UNSS: begin
@@ -274,8 +274,6 @@ module spi_top_apb #(
           end
         end
 
-        // wb_dat_o 是打了拍的: 刚写完 CTRL 那一拍看到的 GO 还是旧值,
-        // 所以先确认见到 GO=1, 再等它掉 0
         S_POLL: begin
           if(spi_dat_o[8]) begin
             poll_go_seen <= 1'b1;

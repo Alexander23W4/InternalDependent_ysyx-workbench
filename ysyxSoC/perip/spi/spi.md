@@ -2,7 +2,15 @@
 
 # W25Q128JV
 
-# 片间引脚
+# SPI控制器   APB -> SPI控制器 -> SPI
+spi控制器选用wisbone做过渡总线
+先把  APB->wisbone
+再把  wisbone->spi
+
+spi控制器(spi master)有片选的职责, 驱动多个slave(spi-slave, flash...)
+
+
+# 片间引脚 SPI    最少 6个通信引脚(可以复用reset hold等逻辑) + 2个电源引脚     支持多种SPI传输
 这些是 SPI 控制器和 W25Q128JV Flash 之间的 6 根信号线。
 `CLK` 和 /CS 负责时序与片选，`IO0`～`IO3` 的用途取决于使用普通 SPI、Dual SPI 还是 Quad SPI。
 
@@ -21,3 +29,16 @@ DI 和 DO 是站在 Flash 的角度命名的，所以控制器的 MOSI 接 Flash
 普通 SPI	IO1	8
 Dual SPI	IO0、`IO1` 并行	4
 Quad SPI	IO0～`IO3` 并行	2
+
+# SPI控制器具体实现
+
+要实现XIP状态机
+如果是APB总线传来的地址paddr是flash地址, 则启动XIP状态机 配置flash寄存器和flash交互
+
+寄存器	CPU 可访问的 APB 地址	     XIP 状态机怎么用
+DIV	    0x1000_1014	             写 1，配置 SPI 时钟分频。
+SS	    0x1000_1018	             写 1 选中 spi_ss[0] 对应的 Flash，传输完写 0 释放片选。
+TX_1	0x1000_1004	             写入 0x03 读命令和 24 位 Flash 地址，共 32 位。
+TX_0	0x1000_1000              写 0。发送命令和地址后，控制器继续输出 32 个时钟，让 Flash 返回数据。
+CTRL	0x1000_1010	             写 0x0000_0140，设置传输长度为 64 位并置位 GO。随后观察 GO 清零，判断传输结束。
+RX_0	0x1000_1000              读回 Flash 返回的 32 位数据，调整字节顺序后交给 APB。

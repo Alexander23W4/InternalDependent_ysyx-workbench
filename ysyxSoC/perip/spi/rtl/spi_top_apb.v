@@ -2,31 +2,11 @@
 // for flash by skipping SPI transfers
 // `define FAST_FLASH
 
-// ---------------------------------------------------------------------------
-// 实现 XIP(eXecute In Place)的思路:
-//
-//   · 目标地址落在 SPI master 地址空间 -> 正常访问, 请求透给 spi_top
-//   · 目标地址落在 flash 地址空间      -> 进入 XIP 模式, SPI master 的输入信号改由状态机决定
-//
-//   XIP 状态机就是把软件版 flash_read()(am/src/riscv/ysyxsoc/trm.c)那套寄存器操作
-//   搬到硬件里, 依次做:
-//       DIV=1 -> SS=1(选中 flash) -> TX_1=命令+地址 -> TX_0=0 -> CTRL=64|GO
-//       -> 轮询 CTRL 的完成标志 -> 读 RX 寄存器 -> 处理后经 APB 返回 -> 退出 XIP
-//   flash 只支持读, 对 flash 空间的写请求直接回 pslverr 并报错。
-//
-// `define FAST_FLASH 时走上面那条"行为级捷径"(直接 DPI-C flash_read, 跳过 SPI, 快);
-// 不定义时走真正的 XIP 状态机(慢, 但一个寄存器一个寄存器地打 SPI 时序)。
-// ---------------------------------------------------------------------------
-
-
 /*
 ⭐ SPI控制器:
  SPI master 的地址空间 0x1000_1000~0x1000_1fff 和 flash存储空间 0x3000_0000~0x3fff_ffff     
  都映射到 ysyxSoC/perip/spi/rtl/spi_top_apb.v模块中的APB端口
 
-第1拍：PSEL=1, PENABLE=0     → Setup
-第2拍：PSEL=1, PENABLE=1     → Access 保持
-数据和地址一直维持直到收到 pready
 */
 
 module spi_top_apb #(

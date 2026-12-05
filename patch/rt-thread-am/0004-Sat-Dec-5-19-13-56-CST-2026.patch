@@ -1,0 +1,25 @@
+From 6f51e5e19f2edb0ed7a0a7457a25e5231b511039 Mon Sep 17 00:00:00 2001
+From: "UB22.04Wang" <2842wang6843w@gmail.com>
+Date: Sat, 5 Dec 2026 19:13:56 +0800
+Subject: [PATCH 4/4] Sat Dec  5 19:13:56 CST 2026
+
+---
+ src/components.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/components.c b/src/components.c
+index 731fbd719..e40ea0d0b 100644
+--- a/src/components.c
++++ b/src/components.c
+@@ -18,7 +18,7 @@
+  */
+ 
+ #include <rthw.h>
+-#include <rtthread.h>
++#include <rtthread.h>  
+ 
+ #ifdef RT_USING_USER_MAIN
+ #ifndef RT_MAIN_THREAD_STACK_SIZE
+-- 
+2.34.1
+

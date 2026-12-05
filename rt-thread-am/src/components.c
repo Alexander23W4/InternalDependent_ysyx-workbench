@@ -29,7 +29,7 @@
 #endif /* RT_MAIN_THREAD_PRIORITY */
 #endif /* RT_USING_USER_MAIN */
 
-#ifdef RT_USING_COMPONENTS_INIT
+#ifdef RT_USING_COMPONENTS_INIT 
 /*
  * Components Initialization will initialize some driver and components as following
  * order:

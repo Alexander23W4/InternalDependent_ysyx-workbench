@@ -7,6 +7,10 @@
  SPI master 的地址空间 0x1000_1000~0x1000_1fff 和 flash存储空间 0x3000_0000~0x3fff_ffff     
  都映射到 ysyxSoC/perip/spi/rtl/spi_top_apb.v模块中的APB端口
 
+这个控制器分为两个部分:
+1. APB->SPI_master的寄存器控制信号, 设置SPI_master寄存器 使用wisbone总线
+2. 由spi_top IP实现 SPI_master, 根据寄存器配置 发出SPI信号
+
 */
 
 module spi_top_apb #(

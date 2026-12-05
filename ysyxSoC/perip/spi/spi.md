@@ -30,7 +30,7 @@ DI 和 DO 是站在 Flash 的角度命名的，所以控制器的 MOSI 接 Flash
 Dual SPI	IO0、`IO1` 并行	4
 Quad SPI	IO0～`IO3` 并行	2
 
-# SPI控制器具体实现
+# SPI控制器(APB->SPI_mater部分)具体实现
 
 要实现XIP状态机
 如果是APB总线传来的地址paddr是flash地址, 则启动XIP状态机 配置flash寄存器和flash交互
@@ -42,3 +42,23 @@ TX_1	0x1000_1004	             写入 0x03 读命令和 24 位 Flash 地址，共
 TX_0	0x1000_1000              写 0。发送命令和地址后，控制器继续输出 32 个时钟，让 Flash 返回数据。
 CTRL	0x1000_1010	             写 0x0000_0140，设置传输长度为 64 位并置位 GO。随后观察 GO 清零，判断传输结束。
 RX_0	0x1000_1000              读回 Flash 返回的 32 位数据，调整字节顺序后交给 APB。
+
+
+将需要发送给flash颗粒的命令设置到SPI master的TX寄存器中
+
+设置除数DIV寄存器
+
+设置SS寄存器, 选择flash颗粒作为slave, 其slave编号为0
+
+设置控制寄存器:
+CHAR_LEN - 由于读命令的长度共32位, 且需要读出32位数据, 因此传输长度应为64位
+Rx_NEG和Tx_NEG - 需要根据slave的相关文档进行设置
+LSB - 需要根据slave的相关文档进行设置, 在必要情况下, 读出的数据可通过软件调整其尾端
+IE - 目前我们不使用中断功能
+ASS - 是否设置均可, 但需要与软件协同考虑
+
+轮询控制寄存器中的完成标志, 直到SPI master完成数据传输
+从SPI master的RX寄存器中读出slave返回的数据
+
+事实上, SPI master还支持中断通知模式, 
+设置控制寄存器的IE位后, SPI master在传输结束后将会发出中断信号, XIP模式的状态机可以通过等待这个中断信号来等待SPI master传输完成. 

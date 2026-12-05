@@ -148,6 +148,22 @@ module spi_top_apb #(
 
 // XIP 状态机 ==============================================================================
 
+// XIP状态机先驱动 XIP 自己的信号线, 再由上面的 SPI-mater 整体逻辑选用不同的信号驱动 wisbone
+
+  reg [31:0] xip_addr;      // 锁存的 flash 地址
+  reg [31:0] xip_rdata;     // 读回来的 32 位数据
+  reg        xip_ready;     // 数据已就绪
+  reg        poll_go_seen;  // 轮询用: 先确认见到 GO=1, 再等它掉 0
+  reg        wr_err_seen;
+
+  reg [4:0]  xip_adr;
+  reg [31:0] xip_dat;
+  reg        xip_we;
+  reg        xip_req;       // 只拉高一拍, 代表一次寄存器访问
+
+  wire xip_busy = (state != S_IDLE);
+
+
   localparam [3:0]
     S_IDLE  = 4'd0,   // 等 APB 上的 flash 读请求
     S_DIV   = 4'd1,   // 写 DIVIDER = 1
@@ -161,23 +177,10 @@ module spi_top_apb #(
     S_UNSS  = 4'd9,   // 写 SS = 0, 放开片选
     S_DONE  = 4'd10;  // 把数据交给 APB
 
-
   reg [3:0]  state;
   reg [3:0]  next;
 
-  reg [31:0] xip_addr;      // 锁存的 flash 地址
-  reg [31:0] xip_rdata;     // 读回来的 32 位数据
-  reg        xip_ready;     // 数据已就绪
-  reg        poll_go_seen;  // 轮询用: 先确认见到 GO=1, 再等它掉 0
-  reg        wr_err_seen;
 
-  reg [4:0]  xip_adr;
-  reg [31:0] xip_dat;
-  reg        xip_we;
-  reg        xip_req;       // 只拉高一拍, 代表一次寄存器访问
-
-
-  // SPI master 设备寄存器偏移(spi_defines.v: 寄存器由 wb_adr_i[4:2] 选择)
   localparam [4:0] REG_TX0  = 5'h00;
   localparam [4:0] REG_TX1  = 5'h04;
   localparam [4:0] REG_RX0  = 5'h00;
@@ -185,39 +188,7 @@ module spi_top_apb #(
   localparam [4:0] REG_DIV  = 5'h14;
   localparam [4:0] REG_SS   = 5'h18;
 
-  // CTRL: [6:0] CHAR_LEN, [8] GO。CHAR_LEN 就是传输位数本身,
-  // 64 位 = 32 位(命令 0x03 + 24 位地址) + 32 位返回数据
-  localparam [31:0] CTRL_XFER64 = 32'd64;
-  localparam [31:0] CTRL_GO     = 32'h00000100;
 
-
-  wire xip_busy = (state != S_IDLE);
-
-  // 03h 读命令: 8 位命令 + 24 位地址
-  wire [31:0] xip_cmd = {8'h03, xip_addr[23:0]};
-
-
-
-  always @(*) begin
-    xip_adr = REG_RX0;
-    xip_dat = 32'b0;
-    xip_we  = 1'b0;
-    xip_req = 1'b0;                 // 默认不发访问, 只在下面这些状态拉高一拍
-
-    case (state)
-      S_DIV:  begin xip_adr = REG_DIV;  xip_dat = 32'd1;   xip_we = 1'b1; xip_req = 1'b1; end
-      S_SS:   begin xip_adr = REG_SS;   xip_dat = 32'd1;   xip_we = 1'b1; xip_req = 1'b1; end
-      S_TX1:  begin xip_adr = REG_TX1;  xip_dat = xip_cmd; xip_we = 1'b1; xip_req = 1'b1; end
-      S_TX0:  begin xip_adr = REG_TX0;  xip_dat = 32'b0;   xip_we = 1'b1; xip_req = 1'b1; end
-      S_CTRL: begin xip_adr = REG_CTRL; xip_dat = CTRL_XFER64 | CTRL_GO;
-                                            xip_we = 1'b1; xip_req = 1'b1; end
-      S_POLL:                                xip_adr = REG_CTRL;   // 只读, 不发总线访问
-      S_RX,
-      S_RXLAT:                               xip_adr = REG_RX0;
-      S_UNSS: begin xip_adr = REG_SS;   xip_dat = 32'b0;   xip_we = 1'b1; xip_req = 1'b1; end
-      default: ;
-    endcase
-  end
 
   always @(*) begin
     next = state;
@@ -225,7 +196,7 @@ module spi_top_apb #(
     xip_adr = REG_RX0;
     xip_dat = 32'b0;
     xip_we  = 1'b0;
-    xip_req = 1'b0;                 // 默认不发访问, 只在下面这些状态拉高一拍
+    xip_req = 1'b0;                
 
     case(state)
       S_IDLE: begin
@@ -236,21 +207,62 @@ module spi_top_apb #(
       S_DIV: begin
         xip_adr = REG_DIV;
         xip_dat = 32'd1;
-        xip_ew = 1'b1;
+        xip_we = 1'b1;
         xip_req = 1'b1;
         next = S_SS;
       end
       S_SS: begin
         xip_adr = REG_SS;
         xip_dat = 32'd1;
-        xip_ew = 1'b1;
+        xip_we = 1'b1;
         xip_req = 1'b1;
-        next = S_TX1
+        next = S_TX1;
       end
       S_TX1: begin
-        
+        xip_adr = REG_TX1;
+        xip_dat = {8'h03, xip_addr[23:0]}    // 03h 读命令: 8 位命令 + 24 位地址
+        xip_we = 1'b1;
+        xip_req = 1'b1;
+        next = S_TX0;
+      end
+      S_TX0: begin    // 这里发xip_dat为0.  发送命令和地址后，控制器继续输出 32 个时钟，让 Flash 返回数据
+        xip_adr == REG_TX0;
+        xip_we = 1'b1;
+        xip_req = 1'b1;
+        next = S_CTRL;
+      end
+      S_CTRL: begin
+        xip_adr = REG_CTRL; 
+        xip_dat = 32'h00000140;   // 32'h00000100 | 32'd64  设置传输长度为 64 位并置位 GO。随后观察 GO 清零，判断传输结束
+        xip_we = 1'b1; 
+        xip_req = 1'b1; 
+        next = S_POLL;
+      end
+      S_POLL: begin
+        xip_adr = REG_CTRL;
+        if(poll_go_seen) begin
+          next = S_RX;
+        end
+      end
+      S_RX: begin
+        next = S_RXLAT;
+      end
+      S_RXLAT: begin
+        next = S_UNSS;
+      end
+      S_UNSS: begin
+        xip_adr = REG_SS;   
+        xip_we = 1'b1; 
+        xip_req = 1'b1;
+        next = S_DONE;
+      end
+      S_DONE: begin
+        if (in_psel && in_penable) begin
+          next = S_IDLE;
+        end
       end
 
+      default: ;
     endcase
   end
 
@@ -265,6 +277,8 @@ module spi_top_apb #(
       wr_err_seen  <= 1'b0;
 
     end else begin
+      state <= next;
+
       case (state)
         // APB 的 setup 阶段(psel=1, penable=0)代表一笔新事务的开始
 
@@ -273,47 +287,33 @@ module spi_top_apb #(
           poll_go_seen <= 1'b0;
           if (xip_sel && in_psel && !in_penable && !in_pwrite) begin
             xip_addr <= in_paddr;
-            state    <= S_DIV;
           end
         end
-
-        S_DIV:  state <= S_SS;
-        S_SS:   state <= S_TX1;
-        S_TX1:  state <= S_TX0;
-        S_TX0:  state <= S_CTRL;
-        S_CTRL: state <= S_POLL;
 
         // wb_dat_o 是打了拍的: 刚写完 CTRL 那一拍看到的 GO 还是旧值,
         // 所以先确认见到 GO=1, 再等它掉 0
         S_POLL: begin
-          if (spi_dat_o[8]) poll_go_seen <= 1'b1;
-          else if (poll_go_seen) state <= S_RX;
+          if(spi_dat_o[8]) begin
+            poll_go_seen <= 1'b1;
+          end
         end
 
-        S_RX:    state <= S_RXLAT;
         S_RXLAT: begin
           xip_rdata <= rx_bswap;
-          state     <= S_UNSS;
         end
-
-        // flash 颗粒里是 "wire reset = ss;", 片选拉高才会复位它的状态机;
-        // 不放开的话下一次事务它还停在 data_t, 会把命令也当数据。
-        S_UNSS: state <= S_DONE;
 
         S_DONE: begin
           xip_ready <= 1'b1;
-          if (in_psel && in_penable) state <= S_IDLE;   // 本拍 APB 把数据取走
         end
 
-        default: state <= S_IDLE;
+        default: ;
       endcase
     end
   end
 
-  // flash 空间不支持写: 报错 + pslverr, 方便及时定位
   always @(posedge clock) begin
     if (xip_sel && in_psel && !in_penable && in_pwrite && !wr_err_seen) begin
-      $display("ERROR: spi_top_apb: flash 空间(0x%08x)不支持写操作", in_paddr);
+      $display("ERROR: spi_top_apb: [flash (0x%08x)] DO NOT SUPPORT WRITE", in_paddr);
       wr_err_seen <= 1'b1;
     end
   end

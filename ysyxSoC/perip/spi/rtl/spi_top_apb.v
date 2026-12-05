@@ -185,7 +185,7 @@ module spi_top_apb #(
     case(state)
       S_IDLE: begin
         if(xip_sel && in_psel && !in_penable && !in_pwrite) begin   // 选中flash(XIP), 进入XIP状态机, 发flash寄存器控制信号
-          next = S_DIV
+          next = S_DIV;
         end
       end
       S_DIV: begin
@@ -263,7 +263,7 @@ module spi_top_apb #(
     end else begin
       state <= next;
 
-      case (state)
+      case (state)  
         // APB 的 setup 阶段(psel=1, penable=0)代表一笔新事务的开始
 
         S_IDLE: begin
@@ -273,7 +273,7 @@ module spi_top_apb #(
             xip_addr <= in_paddr;
           end
         end
-
+  
         S_POLL: begin
           if(spi_dat_o[8]) begin
             poll_go_seen <= 1'b1;

@@ -61,23 +61,6 @@ module spi_top_apb #(
   output                  spi_irq_out
 );
 
-  // APB 目标地址是否落在 flash 空间
-  wire xip_sel = (in_paddr >= flash_addr_start) && (in_paddr <= flash_addr_end);
-
-  // SPI master 设备寄存器偏移(spi_defines.v: 寄存器由 wb_adr_i[4:2] 选择)
-  localparam [4:0] REG_TX0  = 5'h00;
-  localparam [4:0] REG_TX1  = 5'h04;
-  localparam [4:0] REG_RX0  = 5'h00;
-  localparam [4:0] REG_CTRL = 5'h10;
-  localparam [4:0] REG_DIV  = 5'h14;
-  localparam [4:0] REG_SS   = 5'h18;
-
-  // CTRL: [6:0] CHAR_LEN, [8] GO。CHAR_LEN 就是传输位数本身,
-  // 64 位 = 32 位(命令 0x03 + 24 位地址) + 32 位返回数据
-  localparam [31:0] CTRL_XFER64 = 32'd64;
-  localparam [31:0] CTRL_GO     = 32'h00000100;
-
-
  // APB -> xpi(flash)/spi -> Wishbone -> spi_top -> spi_signal
   wire [4:0]  spi_adr;
   wire [31:0] spi_dat_i;
@@ -91,6 +74,14 @@ module spi_top_apb #(
 
   wire        spi_ack;   // 当前这笔 Wishbone 读写正常完成
   wire        spi_err;   // 当前这笔 Wishbone 读写以错误结束
+
+
+  assign spi_adr   = xip_busy ? xip_adr   : in_paddr[4:0];
+  assign spi_dat_i = xip_busy ? xip_dat   : in_pwdata;
+  assign spi_sel   = xip_busy ? 4'hf      : in_pstrb;
+  assign spi_we    = xip_busy ? xip_we    : in_pwrite;
+  assign spi_stb   = xip_busy ? xip_req   : (in_psel    && !xip_sel);
+  assign spi_cyc   = xip_busy ? xip_req   : (in_penable && !xip_sel);
 
 
   spi_top u0_spi_top (
@@ -113,6 +104,13 @@ module spi_top_apb #(
     .mosi_pad_o(spi_mosi),
     .miso_pad_i(spi_miso)
   );
+
+  // 颗粒吐出来的是"低字节先出", 翻字节序
+  wire [31:0] rx_bswap = {spi_dat_o[7:0], spi_dat_o[15:8], spi_dat_o[23:16], spi_dat_o[31:24]};
+
+  assign in_prdata  = xip_sel ? xip_rdata : spi_dat_o;
+  assign in_pready  = xip_sel ? (in_psel && in_penable && (xip_ready || in_pwrite)) : spi_ack;
+  assign in_pslverr = xip_sel ? in_pwrite : spi_err;
 
 `ifdef FAST_FLASH
 
@@ -144,9 +142,12 @@ module spi_top_apb #(
 
 `else
 
-  // ------------------------------------------------------------------
-  // 真正的 XIP: 用状态机按顺序访问 SPI master 的寄存器
-  // ------------------------------------------------------------------
+
+// APB 目标地址是否落在 flash 空间
+  wire xip_sel = (in_paddr >= flash_addr_start) && (in_paddr <= flash_addr_end);
+
+// XIP 状态机 ==============================================================================
+
   localparam [3:0]
     S_IDLE  = 4'd0,   // 等 APB 上的 flash 读请求
     S_DIV   = 4'd1,   // 写 DIVIDER = 1
@@ -175,21 +176,26 @@ module spi_top_apb #(
   reg        xip_we;
   reg        xip_req;       // 只拉高一拍, 代表一次寄存器访问
 
-// 不是S_IDLE状态代表现在是XIP模式
+
+  // SPI master 设备寄存器偏移(spi_defines.v: 寄存器由 wb_adr_i[4:2] 选择)
+  localparam [4:0] REG_TX0  = 5'h00;
+  localparam [4:0] REG_TX1  = 5'h04;
+  localparam [4:0] REG_RX0  = 5'h00;
+  localparam [4:0] REG_CTRL = 5'h10;
+  localparam [4:0] REG_DIV  = 5'h14;
+  localparam [4:0] REG_SS   = 5'h18;
+
+  // CTRL: [6:0] CHAR_LEN, [8] GO。CHAR_LEN 就是传输位数本身,
+  // 64 位 = 32 位(命令 0x03 + 24 位地址) + 32 位返回数据
+  localparam [31:0] CTRL_XFER64 = 32'd64;
+  localparam [31:0] CTRL_GO     = 32'h00000100;
+
+
   wire xip_busy = (state != S_IDLE);
 
-  assign spi_adr   = xip_busy ? xip_adr   : in_paddr[4:0];
-  assign spi_dat_i = xip_busy ? xip_dat   : in_pwdata;
-  assign spi_sel   = xip_busy ? 4'hf      : in_pstrb;
-  assign spi_we    = xip_busy ? xip_we    : in_pwrite;
-  assign spi_stb   = xip_busy ? xip_req   : (in_psel    && !xip_sel);
-  assign spi_cyc   = xip_busy ? xip_req   : (in_penable && !xip_sel);
-
-  // flash 只认 03h 读命令: 8 位命令 + 24 位地址
+  // 03h 读命令: 8 位命令 + 24 位地址
   wire [31:0] xip_cmd = {8'h03, xip_addr[23:0]};
 
-  // 颗粒吐出来的是"低字节先出", 收完要翻一次字节序
-  wire [31:0] rx_bswap = {spi_dat_o[7:0], spi_dat_o[15:8], spi_dat_o[23:16], spi_dat_o[31:24]};
 
 
   always @(*) begin
@@ -223,7 +229,7 @@ module spi_top_apb #(
 
     case(state)
       S_IDLE: begin
-        if(xip_sel && in_psel && !in_penable && !in_pwrite) begin
+        if(xip_sel && in_psel && !in_penable && !in_pwrite) begin   // 选中flash(XIP), 进入XIP状态机, 发flash寄存器控制信号
           next = S_DIV
         end
       end
@@ -241,7 +247,9 @@ module spi_top_apb #(
         xip_req = 1'b1;
         next = S_TX1
       end
-
+      S_TX1: begin
+        
+      end
 
     endcase
   end
@@ -310,9 +318,6 @@ module spi_top_apb #(
     end
   end
 
-  assign in_prdata  = xip_sel ? xip_rdata : spi_dat_o;
-  assign in_pready  = xip_sel ? (in_psel && in_penable && (xip_ready || in_pwrite)) : spi_ack;
-  assign in_pslverr = xip_sel ? in_pwrite : spi_err;
 
 `endif // FAST_FLASH
 
